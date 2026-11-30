@@ -166,3 +166,7 @@ F0: produzir inventário técnico e ADRs da fundação, critérios quantitativos
 ## 13. F0 — registro de fundação
 
 Documentação detalhada em [docs/foundation](foundation/README.md), na branch `feat/registra-3-foundation`. Inventário, ADRs, metas, bibliotecas, compatibilidade, hospedagem e estratégia de branches elaborados. Remoção isolada somente do workflow legado alpha106.yml, preservando a suíte de testes e todos os arquivos de produção. Revisão do responsável pendente antes de F1. Main permanece intacta; nenhum código implementado nem dependência instalada.
+
+## 14. Grupo LEG — privacidade, conformidade e governança (aprovado em 30/11/2026)
+
+Aprovados LEG-001 a LEG-012 para planejamento, todos P0 para lançamento estável (banner/consentimento condicional à finalidade e base legal, com não aplicabilidade justificada). Detalhamento, dependências, critérios e matriz T10 em [Privacidade e conformidade](foundation/PRIVACIDADE-CONFORMIDADE.md). F1 inventário e requisitos; F4 aceite no suplemento; F5 central de privacidade e cookies conforme necessidade; F6 homologação; F7 revisão competente e documentos definitivos; F8 gate obrigatório de lançamento. Não criar contas, banco, rastreadores ou serviços pagos automaticamente. Separar ciência da política, aceite contratual e consentimento específico. Confirmar papéis e autorização empresarial. Esta atualização é exclusivamente documental, não autoriza implementar LEG nem iniciar F2. As seções anteriores permanecem como histórico; F0 já aprovada e F1 em andamento conforme registros F1 da fundação.
