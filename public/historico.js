@@ -145,7 +145,7 @@ async function carregar() {
             setTimeout(() => { status.style.display = "none"; }, 1200);
         }
     } catch (e) {
-        erro("Não foi possível carregar a consulta. " + (e?.message || "Verifique as abas Email, SMS e Config."));
+        erro("Não foi possível carregar a consulta. Verifique as abas Email, SMS e Config.");
     }
 }
 
@@ -294,7 +294,7 @@ async function irParaRegistro(r,button) {
             await context.sync();
         });
     } catch (e) {
-        erroRegistro(button,"Não foi possível ir para o registro. " + (e?.message || ""));
+        erroRegistro(button,"Não foi possível ir para o registro. Atualize a consulta e confira a planilha.");
     }
 }
 
