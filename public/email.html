@@ -14,7 +14,7 @@
 
     <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 
-<link rel="stylesheet" href="brand.css?v=alpha215"><script src="brand.js?v=alpha20-hml2"></script><script src="registro-security.js?v=20261126"></script><script src="feedback.js?v=alpha206"></script><script src="form-layout.js?v=alpha206"></script><script src="personal-prefs.js?v=alpha215"></script></head>
+<link rel="stylesheet" href="brand.css?v=alpha215"><script src="brand.js?v=alpha20-hml2"></script><script src="registro-security.js?v=20261126"></script><script src="feedback.js?v=alpha206"></script><script src="form-layout.js?v=alpha206"></script><script src="personal-prefs.js?v=alpha215"></script><link rel="stylesheet" href="design-foundation.css?v=registra3-f1"></head>
 
 <body>
 
@@ -33,7 +33,7 @@
 
     </div>
 
-    <details class="config-connection" open><summary>Conexão com Config</summary><div id="configLog" role="status" aria-live="polite"></div></details><div id="mensagemStatus" class="status"></div>
+    <details class="config-connection" open><summary>Conexão com Config</summary><div id="configLog" role="status" aria-live="polite"></div></details><div id="mensagemStatus" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <form id="formEmail" novalidate>
 
@@ -46,11 +46,11 @@
             <input
                 type="text"
                 id="realizadoPor"
-                list="listaRealizadoPor"
+                list="listaRealizadoPor" aria-describedby="statusUsuario"
                 placeholder="Realizado por" required aria-required="true">
 
             <datalist id="listaRealizadoPor"></datalist>
-            <small id="statusUsuario" class="ajuda-usuario">Identificação automática do usuário Microsoft 365.</small>
+            <small id="statusUsuario" class="ajuda-usuario" role="status" aria-live="polite">Identificação automática do usuário Microsoft 365.</small>
 
         </div>
 
@@ -219,7 +219,8 @@
 </div>
 
 <script src="perguntas.js?v=alpha215"></script>
-<script src="email.js?v=alpha215"></script>
+<script src="form-common.js?v=registra3-f1"></script>
+<script src="email.js?v=registra3-f1"></script>
 
 </body>
 </html>

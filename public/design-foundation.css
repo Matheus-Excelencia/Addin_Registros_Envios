@@ -1,0 +1,8 @@
+/* F1 shared tokens; legacy brand palette preserved. */
+:root{--registra-space-1:4px;--registra-space-2:8px;--registra-space-3:12px;--registra-radius:12px;--registra-focus:#075e55;--registra-target:32px}
+html[data-theme=dark]{--registra-focus:#72e3d1}
+:where(button,input,select,textarea,a,summary):focus-visible{outline:3px solid var(--registra-focus);outline-offset:3px}
+:where(button,summary){min-height:var(--registra-target)}
+.config-connection summary{padding-block:var(--registra-space-1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){:where(button,input,select,textarea,a,summary):focus-visible{outline:3px solid Highlight}}
