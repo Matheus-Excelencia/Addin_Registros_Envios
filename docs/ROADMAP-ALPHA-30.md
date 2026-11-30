@@ -154,3 +154,11 @@ Nomenclatura SemVer proposta, não altera versão atual. Nome comercial Registra
 ## 11. Próxima ação autorizável
 
 F0: produzir inventário técnico e ADRs da fundação, critérios quantitativos, proposta de branch e matriz de compatibilidade; apresentar para aprovação antes de instalar dependências ou alterar código. Estado atual: somente planejamento aprovado; 0 requisitos implementados neste commit. Alpha 2.1.5 permanece encerrada.
+
+## 12. Decisões complementares aprovadas — 30/11/2026
+
+- Versionamento: responsável aprovou a evolução da nomenclatura da seção 9, do desenvolvimento 3.0.0-alpha.N à versão estável 3.0.0. Preservar histórico Alpha 2.1.5.
+- Studio: primeira implementação obrigatoriamente dentro do suplemento Excel (painel ou diálogo Office compatível), mesmo que seja solução administrativa temporária. Garantir funcionamento completo, autorização real conforme STD-005 e homologação antes de estudar administração no portal. Separar motor de schema, regras, validações e componentes de UI para reaproveitamento futuro. Não tornar o portal administrativo dependência do núcleo 3.0.
+- Backlog de revisão posterior: WEB-012 (Studio administrativo autenticado no portal), Microsoft Graph e seleção de arquivos externos, banco independente, IA e automações externas. Relembrar expressamente ao responsável na revisão pós-estabilização 3.0.0, antes de definir próxima expansão; itens não descartados nem autorizados para implementação agora.
+- Contexto de utilização declarado: iniciativa de pequena escala, destinada ao próprio responsável e a um grupo restrito de colegas do backoffice, para facilitar rotinas internas, sem intenção declarada de comercializar o produto; aparência e padrões profissionais desejados. Esse contexto não comprova enquadramento no Hobby: uso ligado ao trabalho pode ser comercial segundo as regras Vercel, independentemente do número de usuários ou venda direta. Manter INFRA-002 como gate; consultar termos e suporte se necessário: https://vercel.com/docs/limits/fair-use-guidelines e https://vercel.com/docs/plans/hobby. Preferir custo zero e hospedagem compatível, sem contratação automática; não alterar domínio ou produção nesta etapa.
+- Nenhuma alteração de código, manifesto, SSO ou dependências autorizada. A Alpha 2.1.5 permanece encerrada.
