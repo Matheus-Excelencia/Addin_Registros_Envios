@@ -15,6 +15,8 @@ Baseline funcional Alpha 2.1.5: ba1b10c3530e18ad36e5a5da5f534569472308d0. Base d
 - [Incremento F1 — robustez](F1-INCREMENTO-04.md)
 - [Inventário preliminar LEG](INVENTARIO-PRIVACIDADE-LICENCAS.md)
 - [Revisão e gates F1](F1-REVISAO-GATES.md)
+- [Consolidação F1](F1-INCREMENTO-06.md)
+- [Roteiro de homologação manual](F1-HOMOLOGACAO-MANUAL.md)
 - [Roadmap aprovado](../ROADMAP-ALPHA-30.md)
 
 ## Gate F0 → F1

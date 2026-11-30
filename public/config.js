@@ -1,5 +1,8 @@
 const FORMATOS_COMPATIVEIS={text:["geral","texto"],int:["geral","inteiro","decimal","decimal4","contabil","moeda","percentual"],float:["geral","decimal","decimal4","contabil","moeda","percentual"],date:["geral","data"],time:["geral","hora"],datetime:["geral","datahora"],bool:["geral"]};
 function atualizarFormatos(){const t=document.getElementById("perguntaTipo"),f=document.getElementById("perguntaFormato");const a=FORMATOS_COMPATIVEIS[t.value]||[];for(const o of f.options)o.disabled=!a.includes(o.value);if(!a.includes(f.value))f.value=a[0]||"geral";}
+const configKnownErrors=new WeakSet();
+function configError(message){const e=new Error(message);configKnownErrors.add(e);return e;}
+function configErrorMessage(e,write=false){return e&&typeof e==="object"&&configKnownErrors.has(e)?e.message:write?"Não foi possível confirmar a alteração. Confira a aba Config antes de repetir.":"Não foi possível carregar as configurações. Confira a conexão e a aba Config.";}
 let cadastrandoPergunta=false;
 let info=null;
 let limiteMensagemSMS=160;
@@ -28,8 +31,8 @@ async function carregar(){
   await Excel.run(async context=>{
    const sh=context.workbook.worksheets.getItem("Config"),u=sh.getUsedRangeOrNullObject(true);
    u.load(["values","isNullObject","rowIndex","columnIndex"]);await context.sync();
-   if(u.isNullObject)throw new Error("A aba Config está vazia.");
-   info=head(u.values);if(!info)throw new Error("Cabeçalho do Config não encontrado.");
+   if(u.isNullObject)throw configError("A aba Config está vazia.");
+   info=head(u.values);if(!info)throw configError("Cabeçalho do Config não encontrado.");
    const il=idx(info.mapa,["LIMITE SMS","LIMITE_SMS"]);let lim=160;
    if(il!==-1)for(let i=info.linha+1;i<u.values.length;i++){const x=Number(u.values[i][il]);if(Number.isInteger(x)&&x>0){lim=x;break}}
    document.getElementById("limite").value=lim;limiteMensagemSMS=lim;atualizarContadorSMS();
@@ -38,7 +41,7 @@ async function carregar(){
    if(typeof FormLayout!=="undefined"){layoutQuestions=perguntas;layoutSaved={email:PersonalPrefs.getOrder("email"),sms:PersonalPrefs.getOrder("sms")};layoutReady=true;renderLayout();renderPersonalVisibility();}
   });
   status("✓ Configurações carregadas.",true);
- }catch(e){status(e.message||"Erro ao carregar.",false)}
+ }catch(e){status(configErrorMessage(e),false)}
 }
 function indicesPerguntas(mapa){return {
  pergunta:idx(mapa,["PERGUNTA PERSONALIZADA"]),
@@ -74,8 +77,8 @@ function renderizarPerguntas(perguntas){
 async function obterEstruturaConfig(context){
  const sh=context.workbook.worksheets.getItem("Config"),u=sh.getUsedRangeOrNullObject(true);
  u.load(["values","isNullObject","rowIndex","columnIndex"]);await context.sync();
- if(u.isNullObject)throw new Error("Config vazia.");
- const h=head(u.values);if(!h)throw new Error("Cabeçalho não encontrado.");
+ if(u.isNullObject)throw configError("Config vazia.");
+ const h=head(u.values);if(!h)throw configError("Cabeçalho não encontrado.");
  let cols=indicesPerguntas(h.mapa);
  const existentes=Object.values(h.mapa).filter(Number.isInteger);
  let proxima=Math.max(u.values[0].length-1,...existentes)+1;
@@ -116,9 +119,9 @@ async function adicionarPergunta(){
   await Excel.run(async context=>{
    const {sh,u,h,cols}=await obterEstruturaConfig(context);
    for(let i=h.linha+1;i<u.values.length;i++){
-    if(n(u.values[i][cols.pergunta])===n(nome))throw new Error("Já existe uma pergunta com esse nome.");
+    if(n(u.values[i][cols.pergunta])===n(nome))throw configError("Já existe uma pergunta com esse nome.");
     const existente=String(u.values[i][cols.coluna]||u.values[i][cols.pergunta]||"").trim();
-    if(existente&&n(existente)===n(coluna))throw new Error(`A coluna "${existente}" já está vinculada a outra pergunta. Escolha outro nome de coluna.`);
+    if(existente&&n(existente)===n(coluna))throw configError(`A coluna "${existente}" já está vinculada a outra pergunta. Escolha outro nome de coluna.`);
    }
    let linha=h.linha+1;
    while(linha<u.values.length&&String(u.values[linha][cols.pergunta]??"").trim())linha++;
@@ -128,7 +131,7 @@ async function adicionarPergunta(){
   document.getElementById("perguntaNome").value="";
   status("✓ Pergunta adicionada. Ela aparecerá no(s) formulário(s) selecionado(s).");
   await carregar();
- }catch(e){status(e.message||"Erro ao adicionar pergunta.",false,null,"statusPergunta")}
+ }catch(e){status(configErrorMessage(e,true),false,null,"statusPergunta")}
  } finally {cadastrandoPergunta=false;botao.disabled=false;}
 }
 // Cada lista de Config é independente; mensagens são ordenadas pelo nome, junto do texto.
@@ -139,11 +142,11 @@ async function adicionarCadastro(){
  try{await Excel.run(async context=>{
   const sh=context.workbook.worksheets.getItem("Config"),u=sh.getUsedRangeOrNullObject(true);
   u.load(["values","isNullObject","rowIndex","columnIndex"]);await context.sync();
-  if(u.isNullObject)throw new Error("Config vazia.");
-  const h=head(u.values);if(!h)throw new Error("Cabeçalho não encontrado.");const aliases={"EMPRESAS":["EMPRESAS","EMPRESA"],"EMAIL RESPOSTA":["EMAIL RESPOSTA","E-MAIL RESPOSTA","EMAILS_RESPOSTA","EMAILS RESPOSTA"],"SUPERVISORES":["SUPERVISORES","SUPERVISOR"],"REALIZADO POR":["REALIZADO POR"]};const col=idx(h.mapa,aliases[tipo]||[]);if(col===-1)throw new Error("Coluna não encontrada.");
-  for(let i=h.linha+1;i<u.values.length;i++)if(n(u.values[i][col])===n(valor))throw new Error("Esse valor já está cadastrado.");
+  if(u.isNullObject)throw configError("Config vazia.");
+  const h=head(u.values);if(!h)throw configError("Cabeçalho não encontrado.");const aliases={"EMPRESAS":["EMPRESAS","EMPRESA"],"EMAIL RESPOSTA":["EMAIL RESPOSTA","E-MAIL RESPOSTA","EMAILS_RESPOSTA","EMAILS RESPOSTA"],"SUPERVISORES":["SUPERVISORES","SUPERVISOR"],"REALIZADO POR":["REALIZADO POR"]};const col=idx(h.mapa,aliases[tipo]||[]);if(col===-1)throw configError("Coluna não encontrada.");
+  for(let i=h.linha+1;i<u.values.length;i++)if(n(u.values[i][col])===n(valor))throw configError("Esse valor já está cadastrado.");
   gravarCadastroOrdenado(sh,u,h,[col],[valor]);await context.sync();
- });document.getElementById("valorCadastro").value="";status("✓ Cadastro adicionado.",true,null,"statusCadastro")}catch(e){status(e.message||"Erro ao adicionar.",false,null,"statusCadastro")}
+ });document.getElementById("valorCadastro").value="";status("✓ Cadastro adicionado.",true,null,"statusCadastro")}catch(e){status(configErrorMessage(e,true),false,null,"statusCadastro")}
 }
 async function adicionarMensagem(){
  const tipo=document.getElementById("tipoMensagem").value,nome=document.getElementById("nomeMensagem").value.trim(),texto=document.getElementById("textoMensagem").value;
@@ -152,12 +155,12 @@ async function adicionarMensagem(){
  try{await Excel.run(async context=>{
   const sh=context.workbook.worksheets.getItem("Config"),u=sh.getUsedRangeOrNullObject(true);
   u.load(["values","isNullObject","rowIndex","columnIndex"]);await context.sync();
-  const h=head(u.values);if(!h)throw new Error("Cabeçalho não encontrado.");
+  const h=head(u.values);if(!h)throw configError("Cabeçalho não encontrado.");
   const nc=idx(h.mapa,[tipo==="email"?"NOME MENSAGEM EMAIL":"NOME MENSAGEM SMS"]),tc=idx(h.mapa,[tipo==="email"?"TEXTO MENSAGEM EMAIL":"TEXTO MENSAGEM SMS"]);
-  if(nc===-1||tc===-1)throw new Error("Colunas de mensagem não encontradas.");
-  for(let i=h.linha+1;i<u.values.length;i++)if(n(u.values[i][nc])===n(nome))throw new Error("Esse nome de mensagem já existe.");
+  if(nc===-1||tc===-1)throw configError("Colunas de mensagem não encontradas.");
+  for(let i=h.linha+1;i<u.values.length;i++)if(n(u.values[i][nc])===n(nome))throw configError("Esse nome de mensagem já existe.");
   gravarCadastroOrdenado(sh,u,h,[nc,tc],[nome,texto]);await context.sync();
- });document.getElementById("nomeMensagem").value="";document.getElementById("textoMensagem").value="";atualizarContadorSMS();status("✓ Mensagem adicionada.",true,null,"statusMensagem")}catch(e){status(e.message||"Erro ao adicionar.",false,null,"statusMensagem")}
+ });document.getElementById("nomeMensagem").value="";document.getElementById("textoMensagem").value="";atualizarContadorSMS();status("✓ Mensagem adicionada.",true,null,"statusMensagem")}catch(e){status(configErrorMessage(e,true),false,null,"statusMensagem")}
 }
 async function salvarLimite(){
  const limite=Number(document.getElementById("limite").value);
@@ -165,13 +168,13 @@ async function salvarLimite(){
  try{await Excel.run(async context=>{
   const sh=context.workbook.worksheets.getItem("Config"),u=sh.getUsedRangeOrNullObject(true);
   u.load(["values","isNullObject","rowIndex","columnIndex"]);await context.sync();
-  const h=head(u.values),col=idx(h.mapa,["LIMITE SMS","LIMITE_SMS"]);if(col===-1)throw new Error("Coluna LIMITE SMS não encontrada.");
+  const h=head(u.values),col=idx(h.mapa,["LIMITE SMS","LIMITE_SMS"]);if(col===-1)throw configError("Coluna LIMITE SMS não encontrada.");
   let r=h.linha+1;while(r<u.values.length&&!Number.isInteger(Number(u.values[r][col])))r++;
   sh.getRangeByIndexes(u.rowIndex+r,u.columnIndex+col,1,1).values=[[limite]];await context.sync();
- });limiteMensagemSMS=limite;atualizarContadorSMS();status("✓ Limite SMS atualizado.",true,null,"statusLimite")}catch(e){status(e.message||"Erro ao salvar.",false,null,"statusLimite")}
+ });limiteMensagemSMS=limite;atualizarContadorSMS();status("✓ Limite SMS atualizado.",true,null,"statusLimite")}catch(e){status(configErrorMessage(e,true),false,null,"statusLimite")}
 }
 
-async function alterarAtividade(q){try{await Excel.run(async context=>{const {sh,u,h,cols}=await obterEstruturaConfig(context);const matches=[];for(let i=h.linha+1;i<u.values.length;i++)if(n(u.values[i][cols.pergunta])===n(q.nome))matches.push(i);if(matches.length!==1)throw new Error("Pergunta não identificada de forma única.");sh.getRangeByIndexes(u.rowIndex+matches[0],u.columnIndex+cols.ativo,1,1).values=[[q.ativo?"NAO":"SIM"]];await context.sync();});await carregar();}catch(e){status(e.message,false);}}
+async function alterarAtividade(q){try{await Excel.run(async context=>{const {sh,u,h,cols}=await obterEstruturaConfig(context);const matches=[];for(let i=h.linha+1;i<u.values.length;i++)if(n(u.values[i][cols.pergunta])===n(q.nome))matches.push(i);if(matches.length!==1)throw configError("Pergunta não identificada de forma única.");sh.getRangeByIndexes(u.rowIndex+matches[0],u.columnIndex+cols.ativo,1,1).values=[[q.ativo?"NAO":"SIM"]];await context.sync();});await carregar();}catch(e){status(configErrorMessage(e,true),false);}}
 
 function iniciarEdicao(q){
  perguntaEmEdicao=q;
@@ -189,7 +192,7 @@ async function salvarEdicao(){
  if(!nome||/^[=+\-@]/.test(nome)||(!q.padrao&&/^QUAL VALOR TOTAL DOS PROCESSOS\??$/.test(n(nome)))||["DATA","REALIZADO POR","EMPRESA","QTDE","EMAIL RESPOSTA","E-MAIL RESPOSTA","SUPERVISOR","OBS","OBS.","HISTORICO EXTERNO","HISTORICOEXTERNO","MENSAGEM","ASSUNTO","ID REGISTRO","VALOR"].includes(n(nome))||!FORMATOS_COMPATIVEIS[q.tipo]?.includes(formato))return status("Nome ou formato inválido.",false,"perguntaNome");
  if(q.padrao&&!["geral","decimal","decimal4","contabil","moeda"].includes(formato))return status("Formato inválido para Valor.",false,"perguntaFormato");
  if((q.formato==="percentual")!==(formato==="percentual"))return status("Crie outra pergunta para alterar a escala percentual.",false,"perguntaFormato");
- try{await Excel.run(async context=>{const {sh,u,h,cols}=await obterEstruturaConfig(context);const rows=[];for(let i=h.linha+1;i<u.values.length;i++){const r=u.values[i];if(q.padrao?n(r[cols.coluna])==="VALOR":n(r[cols.pergunta])===n(q.nome)&&n(r[cols.coluna]||r[cols.pergunta])===n(q.coluna))rows.push(i);else if(n(r[cols.pergunta])===n(nome))throw new Error("Nome já cadastrado.");}if(q.padrao&&rows.length===0){let i=h.linha+1;while(i<u.values.length&&String(u.values[i][cols.pergunta]??"").trim())i++;rows.push(i);}if(rows.length!==1)throw new Error("Pergunta não identificada.");for(const [j,v] of [[cols.pergunta,nome],[cols.coluna,q.coluna],[cols.formato,formato],[cols.obrigatoria,obrigatoria],...(q.padrao?[[cols.formulario,"ambos"],[cols.tipo,"float"],[cols.ativo,"SIM"]]:[])])sh.getRangeByIndexes(u.rowIndex+rows[0],u.columnIndex+j,1,1).values=[[RegistroSecurity.cell(v)]];await context.sync();});encerrarEdicao();await carregar();status("Pergunta atualizada.",true,null,"statusPergunta");}catch(e){status(e.message,false);}
+ try{await Excel.run(async context=>{const {sh,u,h,cols}=await obterEstruturaConfig(context);const rows=[];for(let i=h.linha+1;i<u.values.length;i++){const r=u.values[i];if(q.padrao?n(r[cols.coluna])==="VALOR":n(r[cols.pergunta])===n(q.nome)&&n(r[cols.coluna]||r[cols.pergunta])===n(q.coluna))rows.push(i);else if(n(r[cols.pergunta])===n(nome))throw configError("Nome já cadastrado.");}if(q.padrao&&rows.length===0){let i=h.linha+1;while(i<u.values.length&&String(u.values[i][cols.pergunta]??"").trim())i++;rows.push(i);}if(rows.length!==1)throw configError("Pergunta não identificada.");for(const [j,v] of [[cols.pergunta,nome],[cols.coluna,q.coluna],[cols.formato,formato],[cols.obrigatoria,obrigatoria],...(q.padrao?[[cols.formulario,"ambos"],[cols.tipo,"float"],[cols.ativo,"SIM"]]:[])])sh.getRangeByIndexes(u.rowIndex+rows[0],u.columnIndex+j,1,1).values=[[RegistroSecurity.cell(v)]];await context.sync();});encerrarEdicao();await carregar();status("Pergunta atualizada.",true,null,"statusPergunta");}catch(e){status(configErrorMessage(e,true),false);}
 }
 
 function atualizarContadorSMS(){const tipo=document.getElementById("tipoMensagem"),campo=document.getElementById("textoMensagem"),contador=document.getElementById("contadorMensagemSMS"),botao=document.getElementById("btnMensagem");if(!tipo||!campo||!contador||!botao)return;const sms=tipo.value==="sms",n=campo.value.length,excesso=sms&&n>limiteMensagemSMS;contador.hidden=!sms;contador.textContent=n+" / "+limiteMensagemSMS+" caracteres"+(excesso?" — limite excedido":"");contador.className=excesso?"contador-sms excesso":"contador-sms";botao.disabled=excesso;}

@@ -6,13 +6,13 @@ const PersonalPrefs=(()=>{
  function claims(token){try{let p=String(token).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");p=p.padEnd(Math.ceil(p.length/4)*4,"=");return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p),c=>c.charCodeAt(0))));}catch{return {};}}
  function identity(c){return typeof c.tid==="string"&&c.tid&&typeof c.oid==="string"&&c.oid?JSON.stringify([c.tid,c.oid]):typeof c.iss==="string"&&c.iss&&typeof c.sub==="string"&&c.sub?JSON.stringify([c.iss,c.sub]):null;}
  async function silent(){let timer;try{return await Promise.race([Promise.resolve().then(()=>Office.auth.getAccessToken({allowSignInPrompt:false,allowConsentPrompt:false})),new Promise(resolve=>timer=setTimeout(()=>resolve(null),2200))]);}catch{return null;}finally{clearTimeout(timer);}}
- async function resolve(){try{const workbook=await RegistroSecurity.scope();if(!workbook)return;
+ async function resolve(){try{if(typeof Office!=="undefined"&&typeof Office.onReady==="function")await Office.onReady();const workbook=await RegistroSecurity.scope();if(!workbook)return;
  if(window.REGISTROS_DEMO===true){prefix="registra.prefs.v2.demo";store=sessionStorage;kind="demo";return;}
- if(!window.REGISTROS_HOMOLOGACAO&&typeof Office?.auth?.getAccessToken==="function"){const id=identity(claims(await silent()));if(id){prefix="registra.prefs.v2."+await hash(JSON.stringify([workbook,id]));store=localStorage;kind="account";try{sessionStorage.removeItem("registra.prefs.v2.session."+workbook);}catch{}return;}}
+ if(!window.REGISTROS_HOMOLOGACAO&&typeof Office!=="undefined"&&typeof Office.auth?.getAccessToken==="function"){const id=identity(claims(await silent()));if(id){prefix="registra.prefs.v2."+await hash(JSON.stringify([workbook,id]));store=localStorage;kind="account";try{sessionStorage.removeItem("registra.prefs.v2.session."+workbook);}catch{}return;}}
  prefix="registra.prefs.v2.session."+workbook;store=sessionStorage;kind="session";
  }catch{prefix=null;store=null;kind="memory";}}
  function init(){if(!pending)pending=resolve();return pending;}
- function read(){if(!store||!prefix)return memory;try{const o=JSON.parse(store.getItem(prefix)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{};}catch{return memory;}}
+ function read(){if(!store||!prefix)return memory;try{const o=JSON.parse(store.getItem(prefix)||"{}");const valid=o&&typeof o==="object"&&!Array.isArray(o)?o:{};memory=valid;return valid;}catch{store=null;kind="memory";return memory;}}
  function write(change){const next={...read(),...change};memory=next;if(!store||!prefix)return false;try{store.setItem(prefix,JSON.stringify(next));return true;}catch{store=null;kind="memory";return false;}}
  function getOrder(ch){const a=read().order?.[ch];return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,300):[];}
  function setOrder(ch,keys){if(!["email","sms"].includes(ch)||!Array.isArray(keys)||keys.length>300||keys.some(k=>typeof k!=="string"||k.length>256))return false;return write({order:{...read().order,[ch]:[...new Set(keys)]}});}
