@@ -16,15 +16,15 @@ A rotina lê e regrava a lista afetada; não oferece transação atômica entre 
 - Homologação manual: 31/31 itens aprovados por declaração do responsável técnico em 27/11/2026. Não houve execução independente pelo assistente no Excel Web nem coleta de capturas ou logs individuais dos testes manuais. O aceite funcional não substitui auditoria ou certificação.
 - Manifesto 2.0.0.0, produto Alpha 2.1.5, identidade Office, SSO e código funcional preservados.
 
-Consulte [matriz final](ALPHA-215-HOMOLOGACAO-FINAL.md). Pendências externas: aprovação e publicação documental no SharePoint, DOC-REG-007 e eventual autorização de distribuição/reabertura. Preenchimento automático de perguntas personalizadas pertence à Alpha 3.0 e não integra esta entrega.
+Consulte [matriz final](ALPHA-215-HOMOLOGACAO-FINAL.md). Aprovação documental das emissões vigentes DOC-REG-008 e MAN-REG-002, autorização de distribuição/reabertura (REL-001) e arquivamento no SharePoint das três emissões, incluindo REL-REG-001, confirmados pelo responsável. Nenhuma pendência de encerramento conhecida. Preenchimento automático de perguntas personalizadas pertence à Alpha 3.0 e não integra esta entrega.
 
 
 ## Autorização do responsável — 27/11/2026
 
-O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos Word foram revisados para Alpha 2.1.5; a publicação na pasta corporativa do SharePoint ainda depende de acesso autorizado e confirmação de envio. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
+O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos corporativos DOC-REG-008, MAN-REG-002 e REL-REG-001 foram emitidos em Word e PDF e seu arquivamento na pasta oficial do SharePoint foi confirmado pelo responsável na conversa; registro de encerramento em 30/11/2026. Não houve inspeção independente dos arquivos no SharePoint. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
 
 ## Termo de liberação operacional — REL-REG-001
 
 - Emissão corporativa de 27/11/2026, Alpha 2.1.5, em Word e PDF, vinculada ao [registro de liberação](REL-REG-001.md).
 - Formaliza REL-001 e a autorização já concedida pelo responsável, sem constituir assinatura digital certificada.
-- Arquivamento no SharePoint dos três documentos corporativos (DOC-REG-008, MAN-REG-002 e REL-REG-001) ainda não confirmado.
+- Arquivamento no SharePoint dos três documentos corporativos (DOC-REG-008, MAN-REG-002 e REL-REG-001) confirmado pelo responsável.

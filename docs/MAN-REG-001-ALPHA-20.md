@@ -1,6 +1,6 @@
 # MAN-REG-001 — Manual de instalação, atualização e utilização
 
-**Produto:** Registra · Alpha 2.1.5 | **Manifesto:** 2.0.0.0 | **Ambiente:** Excel Web / Microsoft 365 | **Situação:** homologação funcional aprovada pelo responsável em 27/11/2026; revisão e publicação documental corporativa pendentes.
+**Produto:** Registra · Alpha 2.1.5 | **Manifesto:** 2.0.0.0 | **Ambiente:** Excel Web / Microsoft 365 | **Situação:** homologação funcional aprovada pelo responsável em 27/11/2026; aprovação documental e arquivamento corporativo confirmados pelo responsável.
 
 ## 1. Requisitos
 Conta Microsoft 365 autorizada, permissão de edição no workbook e política que permita suplemento personalizado. Navegador atualizado. O suplemento não dispara E-mail ou SMS: registra envios já realizados. Não exige banco próprio.
@@ -26,7 +26,7 @@ O mesmo ID e endereço permanecem. O código web muda quando o deploy oficial é
 Atualizações de HTML/CSS/JS no domínio permanente não exigem XML novo. Mudança de permissões, comandos ou outro contrato do manifesto requer revisão e atualização. Em caso de erro de gravação, anotar ID/status e conferir a linha antes de repetir. Não compartilhar dados de clientes em chamados. Se o suplemento não abrir, atualizar a página e contactar suporte; não desativar segurança do navegador/Vercel.
 
 ## 6. Homologação e aprovação
-Preview protegido recusou abrir dentro do Excel Web segundo relato do usuário; não homologado. Teste controlado no domínio oficial somente após autorização, suspensão de uso e backup de dados. [Plano de publicação e rollback](PLANO-PUBLICACAO-ALPHA-20.md) e [matriz de testes](ALPHA-20-HOMOLOGACAO.md). Registro histórico do ambiente isolado. Aceite funcional posterior: 27/11/2026, conforme declaração do responsável; consulte [homologação final](ALPHA-215-HOMOLOGACAO-FINAL.md). Aprovação documental e autorização operacional são distintas.
+Preview protegido recusou abrir dentro do Excel Web segundo relato do usuário; não homologado. Teste controlado no domínio oficial somente após autorização, suspensão de uso e backup de dados. [Plano de publicação e rollback](PLANO-PUBLICACAO-ALPHA-20.md) e [matriz de testes](ALPHA-20-HOMOLOGACAO.md). Registro histórico do ambiente isolado. Aceite funcional posterior: 27/11/2026, conforme declaração do responsável; consulte [homologação final](ALPHA-215-HOMOLOGACAO-FINAL.md). Aprovação documental e autorização operacional são distintas e ambas foram concedidas pelo responsável.
 
 ## 7. Configurações e preferências pessoais
 
@@ -44,16 +44,16 @@ A página inicial e o artigo possuem botão flutuante de retorno ao topo, com ro
 
 ## 9. Controle documental
 
-Manual atualizado no GitHub; submissão, aprovação e publicação no SharePoint dependem do responsável autorizado. DOC-REG-008 e MAN-REG-002 foram autorizados pelo responsável. Não confundir o aceite funcional com aprovação do documento ou autorização de distribuição.
+Manual atualizado no GitHub; aprovação e arquivamento no SharePoint confirmados pelo responsável autorizado. DOC-REG-008 e MAN-REG-002 foram autorizados pelo responsável. Não confundir o aceite funcional com aprovação do documento ou autorização de distribuição.
 
 
 ## Autorização do responsável — 27/11/2026
 
-O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos Word foram revisados para Alpha 2.1.5; a publicação na pasta corporativa do SharePoint ainda depende de acesso autorizado e confirmação de envio. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
+O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos corporativos DOC-REG-008, MAN-REG-002 e REL-REG-001 foram emitidos em Word e PDF e seu arquivamento na pasta oficial do SharePoint foi confirmado pelo responsável na conversa; registro de encerramento em 30/11/2026. Não houve inspeção independente dos arquivos no SharePoint. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
 
 ## Numeração das emissões corporativas — Alpha 2.1.5
 
 - DOC-REG-008 — Documentação Técnica Profissional, sucessora da DOC-REG-007 (Alpha 1.06).
 - MAN-REG-002 — Manual de Instalação, sucessor do MAN-REG-001 (Alpha 1.06).
-- Ambas as novas emissões estão preparadas em DOCX e PDF. As anteriores permanecem preservadas. Publicação no SharePoint ainda não confirmada.
+- Ambas as novas emissões estão preparadas em DOCX e PDF. As anteriores permanecem preservadas. Arquivamento no SharePoint confirmado pelo responsável.
 - O caminho histórico deste manual Markdown no GitHub permanece estável para preservar links existentes; a numeração corporativa vigente é MAN-REG-002.

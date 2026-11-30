@@ -16,4 +16,8 @@ Distribuição e utilização operacional autorizadas para operadores com permis
 
 ## Arquivamento
 
-A publicação de DOC-REG-008, MAN-REG-002 e REL-REG-001 no SharePoint permanece pendente de confirmação. Não foram alterados código funcional, manifesto, SSO ou versão do produto.
+O arquivamento de DOC-REG-008, MAN-REG-002 e REL-REG-001 no SharePoint foi confirmado pelo responsável; registro de encerramento em 30/11/2026. Não foram alterados código funcional, manifesto, SSO ou versão do produto.
+
+## Encerramento definitivo — 30/11/2026
+
+O responsável confirmou o arquivamento no SharePoint de DOC-REG-008, MAN-REG-002 e REL-REG-001, emitidos em DOCX e PDF. DOC-008 e REL-001 encerrados; 31/31 validações manuais declaradas, 132/132 testes automatizados no baseline funcional `ba1b10c`, liberação operacional autorizada. Nenhuma pendência funcional ou documental de encerramento conhecida. Confirmação de arquivamento declarada pelo responsável, sem acesso independente ao SharePoint. Código funcional, manifesto 2.0.0.0, SSO e versão Alpha 2.1.5 preservados; Alpha 3.0 não iniciada. Riscos residuais e manutenção futura permanecem documentados.

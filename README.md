@@ -20,7 +20,7 @@ Anteriormente denominado Registros de Envios; o workbook mantém seu nome origin
 
 </div>
 
-> **Alpha 2.1.5 — homologação funcional aprovada pelo responsável em 27/11/2026.** 31/31 validações manuais declaradas e 132/132 testes automatizados aprovados. Aprovação documental e distribuição autorizadas pelo responsável; envio ao SharePoint pendente. Backup Alpha 1.06 preservado.
+> **Alpha 2.1.5 — encerrada em 30/11/2026; homologação funcional aprovada pelo responsável em 27/11/2026.** 31/31 validações manuais declaradas e 132/132 testes automatizados aprovados. Aprovação documental e distribuição autorizadas pelo responsável; arquivamento no SharePoint confirmado pelo responsável. Backup Alpha 1.06 preservado.
 
 ## Visão geral
 
@@ -169,7 +169,7 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para o fluxo de desenvolvimento e pu
 
 ## Documentação
 
-- [Manual Alpha 2.1.5 (autorizado; envio ao SharePoint pendente)](docs/MAN-REG-001-ALPHA-20.md)
+- [Manual Alpha 2.1.5 (autorizado; arquivamento no SharePoint confirmado pelo responsável)](docs/MAN-REG-001-ALPHA-20.md)
 - [Revisão de segurança](docs/ALPHA-20-SEGURANCA.md)
 - [Homologação histórica Alpha 2.0](docs/ALPHA-20-HOMOLOGACAO.md)
 - [Homologação final Alpha 2.1.5](docs/ALPHA-215-HOMOLOGACAO-FINAL.md)
@@ -177,7 +177,7 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para o fluxo de desenvolvimento e pu
 - [Política de atualização](docs/POLITICA-ATUALIZACAO.md)
 
 - [Pasta oficial de documentação — SharePoint](https://excelenciacobrancaempres629.sharepoint.com/:f:/s/backofficearquivos/IgB1hL4JmiUnRJ6PWKmwB5aQAVWwebeL5AhbYGjeiiRju2M?e=48kyBS) (acesso corporativo).
-- DOC-REG-008 — emissão Alpha 2.1.5 autorizada pelo responsável; envio ao SharePoint pendente.
+- DOC-REG-008 — emissão Alpha 2.1.5 autorizada pelo responsável; arquivamento no SharePoint confirmado pelo responsável.
 - [Aplicação hospedada](https://addin-registros-envios.vercel.app/).
 - [Histórico de commits](../../commits/main).
 
@@ -187,7 +187,7 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para o fluxo de desenvolvimento e pu
 
 **Grupo Excelência · Registra**  
 Responsabilidade técnica: Matheus Passos  
-Uso corporativo · Alpha 2.1.5 — aceite funcional registrado
+Uso corporativo · Alpha 2.1.5 — encerrada
 
 </div>
 
@@ -195,7 +195,7 @@ Uso corporativo · Alpha 2.1.5 — aceite funcional registrado
 [Instruções e manifesto exclusivo de teste](homologacao/README.md). Use apenas dados fictícios. O preview é protegido; SSO de produção não é reutilizado.
 
 ## Preparação para lançamento
-[Plano de publicação e rollback](docs/PLANO-PUBLICACAO-ALPHA-20.md) · [Backup Alpha 1.06](https://github.com/Matheus-Excelencia/Addin_Registros_Envios/tree/backup/alpha-1.06-pre-registra). Preview Office bloqueado; publicação controlada autorizada. Aceite funcional e autorização de distribuição/reabertura registrados.
+[Plano de publicação e rollback](docs/PLANO-PUBLICACAO-ALPHA-20.md) · [Backup Alpha 1.06](https://github.com/Matheus-Excelencia/Addin_Registros_Envios/tree/backup/alpha-1.06-pre-registra). Preview Office bloqueado; publicação controlada autorizada. Aceite funcional, autorização de distribuição/reabertura e arquivamento documental registrados; Alpha 2.1.5 encerrada.
 
 ## Licença
 
@@ -220,17 +220,21 @@ Uso corporativo · Alpha 2.1.5 — aceite funcional registrado
 
 ## Autorização do responsável — 27/11/2026
 
-O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos Word foram revisados para Alpha 2.1.5; a publicação na pasta corporativa do SharePoint ainda depende de acesso autorizado e confirmação de envio. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
+O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos corporativos DOC-REG-008, MAN-REG-002 e REL-REG-001 foram emitidos em Word e PDF e seu arquivamento na pasta oficial do SharePoint foi confirmado pelo responsável na conversa; registro de encerramento em 30/11/2026. Não houve inspeção independente dos arquivos no SharePoint. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
 
 ## Numeração das emissões corporativas — Alpha 2.1.5
 
 - DOC-REG-008 — Documentação Técnica Profissional, sucessora da DOC-REG-007 (Alpha 1.06).
 - MAN-REG-002 — Manual de Instalação, sucessor do MAN-REG-001 (Alpha 1.06).
-- Ambas as novas emissões estão preparadas em DOCX e PDF. As anteriores permanecem preservadas. Publicação no SharePoint ainda não confirmada.
+- Ambas as novas emissões estão preparadas em DOCX e PDF. As anteriores permanecem preservadas. Arquivamento no SharePoint confirmado pelo responsável.
 - O caminho histórico deste manual Markdown no GitHub permanece estável para preservar links existentes; a numeração corporativa vigente é MAN-REG-002.
 
 ## Termo de liberação operacional — REL-REG-001
 
 - Emissão corporativa de 27/11/2026, Alpha 2.1.5, em Word e PDF, vinculada ao [registro de liberação](docs/REL-REG-001.md).
 - Formaliza REL-001 e a autorização já concedida pelo responsável, sem constituir assinatura digital certificada.
-- Arquivamento no SharePoint dos três documentos corporativos (DOC-REG-008, MAN-REG-002 e REL-REG-001) ainda não confirmado.
+- Arquivamento no SharePoint dos três documentos corporativos (DOC-REG-008, MAN-REG-002 e REL-REG-001) confirmado pelo responsável.
+
+## Encerramento definitivo — 30/11/2026
+
+O responsável confirmou o arquivamento no SharePoint de DOC-REG-008, MAN-REG-002 e REL-REG-001, emitidos em DOCX e PDF. DOC-008 e REL-001 encerrados; 31/31 validações manuais declaradas, 132/132 testes automatizados no baseline funcional `ba1b10c`, liberação operacional autorizada. Nenhuma pendência funcional ou documental de encerramento conhecida. Confirmação de arquivamento declarada pelo responsável, sem acesso independente ao SharePoint. Código funcional, manifesto 2.0.0.0, SSO e versão Alpha 2.1.5 preservados; Alpha 3.0 não iniciada. Riscos residuais e manutenção futura permanecem documentados.

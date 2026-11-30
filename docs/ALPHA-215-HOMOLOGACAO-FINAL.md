@@ -65,24 +65,28 @@
 
 Não há pendência funcional conhecida no escopo homologado. A aprovação de DEV-002 não transforma gravações do Excel em transações atômicas; mantém-se o risco residual de concorrência e a necessidade de backup e recuperação. A aprovação de SSO não substitui permissões do Microsoft 365. A matriz anterior da Alpha 2.0 permanece como histórico; não se presumem evidências individuais adicionais além dos itens declarados acima.
 
-A documentação técnica no GitHub está consolidada. A aprovação documental e a autorização explícita de distribuição/reabertura foram concedidas pelo responsável em 27/11/2026. Publicação dos Word na pasta SharePoint pendente de acesso e confirmação; não houve alteração no SharePoint.
+A documentação técnica no GitHub está consolidada. A aprovação documental e a autorização explícita de distribuição/reabertura foram concedidas pelo responsável em 27/11/2026. Arquivamento das três emissões corporativas em Word e PDF confirmado pelo responsável; o assistente não realizou o envio nem inspecionou diretamente a pasta.
 
 Preenchimento automático de perguntas personalizadas pertence à Alpha 3.0 e está fora desta entrega. A proposta de carro de F1/som foi descartada. Não implementar nem alterar o roadmap nesta atualização.
 
 
 ## Autorização do responsável — 27/11/2026
 
-O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos Word foram revisados para Alpha 2.1.5; a publicação na pasta corporativa do SharePoint ainda depende de acesso autorizado e confirmação de envio. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
+O responsável técnico confirmou sua autorização para concluir as pendências, incluindo aprovação documental do DOC-REG-008 e MAN-REG-002 e distribuição/reabertura operacional (REL-001). Aceite funcional de 31/31 itens e baseline de 132/132 testes preservados. Os documentos corporativos DOC-REG-008, MAN-REG-002 e REL-REG-001 foram emitidos em Word e PDF e seu arquivamento na pasta oficial do SharePoint foi confirmado pelo responsável na conversa; registro de encerramento em 30/11/2026. Não houve inspeção independente dos arquivos no SharePoint. Não alterar manifesto, SSO, versão, código funcional ou escopo da Alpha 3.0. Em cada atualização futura, revisar README, documentação técnica, manual de instalação/uso, versões Word e necessidade de republicação no SharePoint, preservando histórico e evidências.
 
 ## Numeração das emissões corporativas — Alpha 2.1.5
 
 - DOC-REG-008 — Documentação Técnica Profissional, sucessora da DOC-REG-007 (Alpha 1.06).
 - MAN-REG-002 — Manual de Instalação, sucessor do MAN-REG-001 (Alpha 1.06).
-- Ambas as novas emissões estão preparadas em DOCX e PDF. As anteriores permanecem preservadas. Publicação no SharePoint ainda não confirmada.
+- Ambas as novas emissões estão preparadas em DOCX e PDF. As anteriores permanecem preservadas. Arquivamento no SharePoint confirmado pelo responsável.
 - O caminho histórico deste manual Markdown no GitHub permanece estável para preservar links existentes; a numeração corporativa vigente é MAN-REG-002.
 
 ## Termo de liberação operacional — REL-REG-001
 
 - Emissão corporativa de 27/11/2026, Alpha 2.1.5, em Word e PDF, vinculada ao [registro de liberação](REL-REG-001.md).
 - Formaliza REL-001 e a autorização já concedida pelo responsável, sem constituir assinatura digital certificada.
-- Arquivamento no SharePoint dos três documentos corporativos (DOC-REG-008, MAN-REG-002 e REL-REG-001) ainda não confirmado.
+- Arquivamento no SharePoint dos três documentos corporativos (DOC-REG-008, MAN-REG-002 e REL-REG-001) confirmado pelo responsável.
+
+## Encerramento definitivo — 30/11/2026
+
+O responsável confirmou o arquivamento no SharePoint de DOC-REG-008, MAN-REG-002 e REL-REG-001, emitidos em DOCX e PDF. DOC-008 e REL-001 encerrados; 31/31 validações manuais declaradas, 132/132 testes automatizados no baseline funcional `ba1b10c`, liberação operacional autorizada. Nenhuma pendência funcional ou documental de encerramento conhecida. Confirmação de arquivamento declarada pelo responsável, sem acesso independente ao SharePoint. Código funcional, manifesto 2.0.0.0, SSO e versão Alpha 2.1.5 preservados; Alpha 3.0 não iniciada. Riscos residuais e manutenção futura permanecem documentados.
