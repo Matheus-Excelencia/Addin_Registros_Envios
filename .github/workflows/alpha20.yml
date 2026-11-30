@@ -25,4 +25,5 @@ jobs:
       - run: npm run build:foundation
       - run: node scripts/sync-demo.cjs --check
       - run: node --test tests/*.test.cjs
+      - run: node scripts/benchmark-foundation.cjs
       - run: npm ls --all && node -p "require('./node_modules/typescript/package.json').license"
