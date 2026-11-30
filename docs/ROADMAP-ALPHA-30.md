@@ -1,9 +1,9 @@
-# Registra Alpha 3.0 — proposta, não implementada
+# Registra 3.0 — planejamento aprovado, implementação não iniciada
 
 ## Objetivo
 Evoluir de um registrador específico de E-mail/SMS para uma plataforma configurável de formulários conectados a pastas de trabalho Excel, inspirada na identificação e seleção de planilhas do projeto Campanhas.
 
-## Escopo proposto
+## Escopo original preservado
 1. Identificador de workbook, abas, tabelas, cabeçalhos e tipos. Detectar possíveis colunas automaticamente, mostrar confiança e alternativas; confirmar mapeamento manualmente. Prévia somente leitura, nunca criar/alterar dados sem confirmação.
 2. Construtor visual: criar múltiplos formulários do zero ou por modelo; adicionar, remover, reordenar e nomear campos; texto, número, moeda, porcentagem, data/hora, sim/não, seleção única/múltipla. Campos padrão atuais são apenas modelo legado, não obrigatórios em outros perfis. Data/hora automática ou manual, operador SSO ou seleção manual, ID automático, valores padrão, campo calculado somente com regras seguras e sem injetar fórmulas arbitrárias. Regras de obrigatoriedade, dependência/visibilidade condicional, validação por tipo/faixa, listas oriundas de outra aba, prévia antes de salvar.
 3. Perfil compartilhado versionado por workbook: formulário, esquema, colunas, destino, regras e modelos. Preferências pessoais independentes. Histórico de revisões, rascunho/publicação, permissões administrativas a definir com Microsoft 365; não confundir UI com autorização.
@@ -11,7 +11,7 @@ Evoluir de um registrador específico de E-mail/SMS para uma plataforma configur
 5. Segurança e robustez: detecção de mudanças de cabeçalho, mapeamento inválido bloqueia gravação, IDs estáveis, confirmação de destino, prevenção de fórmulas, isolamento de workbook, concorrência, registro de revisão e recuperação de configurações. Compatibilidade com o workbook atual, sem migração destrutiva.
 6. Modelos reutilizáveis: E-mail/SMS, atividades, produtividade, controle de qualidade, atendimento, sem obrigar campos não utilizados. Importar/exportar apenas configuração sem dados de clientes, com revisão e versão.
 
-## Fases sugeridas
+## Fases originalmente sugeridas
 A: inventário e prévia somente leitura. B: editor visual e schema versionado. C: motor de validação e gravação, compatibilidade legada. D: histórico/resumo dinâmico e gestão de perfis. E: testes em vários workbooks fictícios, segurança, SSO e homologação. Seleção de arquivos externos ao workbook aberto via SharePoint/OneDrive será avaliada separadamente, pois exige integração e permissões; não presumir acesso administrativo. Sem mudança de manifesto ou credenciais nesta proposta.
 
 ## INFRA-001 — Migração de domínio (planejada em 30/11/2026)
@@ -25,3 +25,132 @@ A: inventário e prévia somente leitura. B: editor visual e schema versionado. 
 - Etapa 5: após aceite e autorização, publicar de modo controlado, emitir novas revisões documentais pertinentes em Word/PDF, arquivar no SharePoint e manter o endereço antigo enquanto necessário à compatibilidade.
 - Critérios de aceite: custo de domínio zero; novo endereço HTTPS funcional; nenhuma regressão do suplemento/SSO; instalações existentes preservadas; CI aprovado; documentação atualizada; rollback viável.
 - Status: planejamento apenas. Disponibilidade não confirmada; nenhuma alteração de domínio, manifesto, SSO, código ou infraestrutura autorizada nesta etapa. Alpha 2.1.5 permanece encerrada.
+
+
+## 1. Aprovação e limites — 30/11/2026
+
+Responsável técnico aprovou sete grupos para planejamento: melhorias Alpha 2, Studio, suplemento, Histórico/Dashboard, site, domínio gratuito e arquitetura modular TypeScript. Aprovação de planejamento não autoriza implementação, instalação de dependências, mudança de manifesto, contratação, alteração de Entra ID ou publicação funcional. Baseline de referência: Alpha 2.1.5, commit funcional ba1b10c3530e18ad36e5a5da5f534569472308d0, 132 testes automatizados e 31 validações manuais declaradas. Encerramento documental 906ef22884718fe50dd5f14350f4d76473c6c6a4. Manter produção e dados existentes intactos; futura implementação em branch isolada e ambiente fictício. Microsoft Graph para arquivos externos, área administrativa web autenticada, IA, banco independente, automações externas e planos pagos não aprovados; somente estudo posterior mediante autorização específica. Studio pode operar dentro do suplemento ou diálogo Office, sem administração web externa.
+
+## 2. Priorização e critérios comuns
+
+P0 = indispensável para segurança, compatibilidade e núcleo da entrega; P1 = funcionalidade aprovada a entregar antes da versão estável; P2 = melhoria aprovada de menor prioridade, sujeita a decisão de faseamento explícita (não retirar silenciosamente). Todos os itens abaixo estão PLANEJADOS. Dependências são IDs ou fases; critérios são propostas verificáveis, não resultados de teste. Nenhuma estimativa de prazo ou custo de terceiros garantida.
+
+## 3. Melhorias técnicas herdadas da Alpha 2
+
+| ID | Prioridade | Requisito | Dependência | Teste / aceite |
+|---|---|---|---|---|
+| REV-001 | P1 | Unificar preferências de visualização, tema quando pertinente, filtros e layout; separar conta/workbook e demo | ARC-002 | Duas contas, dois arquivos, storage bloqueado, troca de usuário, sem token persistido |
+| REV-002 | P0 | Gravação idempotente por ID, bloquear clique duplicado, revalidar destino e esquema; detectar conflitos de Config, sem prometer atomicidade Excel | ARC-003, MAP-003 | Dois operadores concorrentes, reenvio, falha parcial, reconciliação sem sobrescrita silenciosa |
+| REV-003 | P0 | Ler somente colunas/intervalos necessários, paginação e processamento em lotes | MAP-001 | Medir 1k/10k/50k linhas fictícias; sem travamento, métricas e orçamento definidos antes do desenvolvimento |
+| REV-004 | P1 | Tratamento centralizado de erros, mensagens acionáveis, IDs de diagnóstico sem dados pessoais | ARC-002 | Falha de rede/Office, aba ausente, permissão negada; nenhum dado sensível no log |
+| REV-005 | P1 | Teclado, foco, leitores de tela, contraste e movimento reduzido | ARC-004 | Navegação completa por teclado, inspeção WCAG 2.2 AA aplicável e testes manuais |
+| REV-006 | P0 | Ampliar testes de componentes, integração, E2E demo e host Office | ARC-005 | Preservar regressões do baseline, CI verde e matriz manual real separada de mocks |
+| REV-007 | P0 | Inventariar dependências externas, CSP e cabeçalhos compatíveis com Office iframe e SSO; testar antes de impor | ARC-005, INFRA-001 | Sem bloqueio de Office.js/SSO, conteúdo misto ou vazamento de dados; revisar CSP report-only quando viável |
+| REV-008 | P0 | Extrair lógica comum Email/SMS, sem alteração de comportamento legado | ARC-002 | Testes de equivalência de validação, gravação, Config e duplicação |
+
+## 4. Arquitetura e fundação
+
+| ID | Prioridade | Requisito | Dependência | Teste / aceite |
+|---|---|---|---|---|
+| ARC-001 | P0 | Inventário, ADRs, contrato de dados, mapa de URLs, backup e estratégia de migração incremental | baseline | Aprovação técnica; nenhum dado real em fixtures |
+| ARC-002 | P0 | TypeScript estrito em módulos novos; separar domínio, UI, integração e persistência; migrar legado progressivamente | ARC-001 | typecheck, lint e testes; sem any indiscriminado |
+| ARC-003 | P0 | Adaptador Office.js com contrato testável e adaptador demo isolado; schema versionado e IDs estáveis | ARC-002 | Contratos reais/mocks, demo sem acesso ao workbook real |
+| ARC-004 | P1 | Design system compartilhado; preservar marca, light/dark e movimento reduzido | ARC-002 | Componentes responsivos e acessíveis; tema e navegação consistentes |
+| ARC-005 | P0 | CI com build, testes, typecheck, lint, auditoria de dependências/licenças, validação manifesto e paridade demo | ARC-001 | Branch protegida quando disponível; checks obrigatórios propostos; artefatos reproduzíveis e sem segredos |
+
+Candidatas, não instaladas: TypeScript, Vite, React (avaliar migração incremental), Fluent UI ou componentes próprios, Zod, dnd-kit, Chart.js, Lucide, Vitest, Playwright, axe-core. Selecionar somente após ADR de compatibilidade Office, tamanho de bundle, manutenção, licença e custo. Office.js permanece integração principal. MSAL/NAA somente se necessidade comprovada e autorização específica de configuração; manter SSO atual e fallback até homologação. Não adicionar plugins de ChatGPT ou suplemento separado como requisito. GitHub e Vercel já disponíveis; nenhuma conexão nova obrigatória para o núcleo.
+
+## 5. Motor de planilhas e Studio
+
+| ID | Prioridade | Requisito | Dependência | Teste / aceite |
+|---|---|---|---|---|
+| MAP-001 / SUP-003 | P0 | Inventariar workbook aberto, abas/tabelas/cabeçalhos, inferir tipos com confiança e alternativas, prévia somente leitura | ARC-003 | Arquivos vazios, cabeçalhos deslocados, duplicados, ausentes, tipos mistos; zero gravações durante descoberta |
+| MAP-002 | P0 | Mapeamento explícito de campos para colunas e destino; IDs de campo independentes do nome exibido | MAP-001 | Confirmar mapeamento, renomear/reordenar colunas, detectar ambiguidade; bloquear destino inválido |
+| MAP-003 / SUP-019 | P0 | Diagnóstico e assinatura do esquema, revalidação antes de gravação | MAP-002 | Alteração externa de coluna/aba bloqueia escrita e orienta reparo |
+| SUP-002 | P0 | Studio com criação/edição de vários formulários, arrastar e soltar e alternativa por teclado, prévia e mapeamento | MAP-002, ARC-004 | Criar do zero, editar, reordenar, excluir com confirmação e restaurar versão; prévia fiel |
+| STD-001 | P0 | Tipos texto curto/longo, inteiro/decimal, moeda, percentual, data/hora, booleano, seleção única/múltipla; lista de outra aba, formato e obrigatoriedade | SUP-002 | Tipos corretos Excel, zero/negativos, datas, vazio, caracteres especiais e limites |
+| STD-002 / SUP-006 | P0 | Regras condicionais, dependências, validação e cálculos seguros declarativos, sem execução de código arbitrário | STD-001 | Ciclos rejeitados, campos ocultos tratados por regra explícita, fórmulas não injetadas |
+| STD-003 | P0 | Perfis compartilhados por workbook, schema versionado, rascunho/publicação, revisão e rollback de configuração | ARC-003, SUP-002 | Dois usuários, versões conflitantes, restauração sem alterar registros anteriores |
+| STD-004 / SUP-017 | P1 | Modelos E-mail/SMS, atividades, produtividade, qualidade e atendimento; importar/exportar somente configuração | STD-003 | JSON versionado validado, sem dados reais, revisão de destino antes de publicar |
+| STD-005 | P0 | Definir autorização administrativa real; não tratar esconder botão ou proteção de aba como segurança | STD-003 | Usuário sem autorização não publica alteração; se workbook não oferecer controle confiável, bloquear publicação compartilhada até decisão de arquitetura |
+
+## 6. Suplemento operacional
+
+| ID | Prioridade | Requisito | Dependência | Teste / aceite |
+|---|---|---|---|---|
+| SUP-001 | P0 | Menu dinâmico por workbook, atalhos e formulários disponíveis | STD-003 | Workbook legado e novo, ausência de perfil, demo |
+| SUP-005 | P0 | Valores padrão, data/hora automática ou manual, operador SSO/fallback, ID automático; preenchimento automático de perguntas personalizadas compatíveis, sem texto longo automático por padrão | STD-001, STD-002 | Datas/fuso, operador, override permitido, campos manuais preservados |
+| SUP-007 | P1 | Rascunho recuperável com minimização de dados, escopo conta/arquivo e expiração; sem persistência de conteúdo sensível por padrão | REV-001 | Recuperação autorizada, expiração, troca de conta e limpeza |
+| SUP-008 | P2 | Modo compacto/detalhado | ARC-004 | Sem campos ou controles inacessíveis |
+| SUP-009 | P1 | Cadastro em lote com prévia, validação individual, limite e relatório de falhas | REV-002, MAP-003 | Dados mistos, repetição, falha parcial, sem duplicação silenciosa |
+| SUP-011 | P1 | Favoritos e recentes de formulários/modelos | REV-001, SUP-001 | Escopo pessoal, remoção de modelo inválido |
+| SUP-012 | P2 | Notificações locais de falha, mudança de perfil e versão | REV-004, STD-003 | Sem conteúdo pessoal; não exige push externo |
+| SUP-013 | P1 | Atalhos de teclado não conflitantes com Excel | REV-005 | Navegação e gravação sem acionamento acidental |
+| SUP-014 | P0 | Revisão e confirmação do destino antes da gravação conforme política; confirmação obrigatória em destino novo/lote | MAP-003 | Cancelar sem gravação, confirmar destino correto |
+| SUP-015 | P1 | Máscaras CPF/CNPJ, telefone, moeda, percentual e formatos configuráveis; distinguir máscara de validação | STD-001 | Colar dados, zeros à esquerda, formato regional e tipos |
+| SUP-016 | P1 | Histórico de configuração e alterações de registros quando permitido; sem alegar trilha inviolável em Excel | STD-003 | Identidade/versão/data, acesso autorizado, retenção a definir |
+| SUP-018 | P2 | Tutorial inicial descartável e reabrível | SUP-001 | Uma vez conforme preferência, acessibilidade |
+| SUP-020 | P0 | Diagnóstico de gravação incompleta e recuperação assistida, sem rollback destrutivo automático | REV-002 | Simular falha parcial, reconciliar ID, confirmar recuperação |
+
+## 7. Histórico e Dashboard
+
+| ID | Prioridade | Requisito | Dependência | Teste / aceite |
+|---|---|---|---|---|
+| SUP-004 | P1 | Painéis pessoais configuráveis: cards, gráficos, lista, agrupamentos, filtros e visibilidade | STD-001, REV-001 | Soma/contagem/média conferidas com fixtures, vazios e negativos |
+| SUP-010 | P1 | Pesquisa por ID e campos definidos, filtros combinados, paginação e navegação ao registro | MAP-002, REV-003 | Resultado correto em volume, campos ausentes, IDs duplicados tratados |
+| HIST-001 | P0 | Duplicação segura vinculada ao workbook, novo ID, expiração e validação do schema | REV-002, MAP-003 | Dois arquivos, expiração, consumo único, mudança de schema |
+| HIST-002 | P1 | Exportação autorizada com prévia de campos e minimização | SUP-010 | Sem exportar colunas ocultas por política ou conteúdo não autorizado; neutralizar fórmulas em CSV |
+| HIST-003 | P1 | Indicadores por tipo de campo, período e unidade; métricas sem misturar unidades incompatíveis | SUP-004 | Comparação com cálculos de referência, datas/fuso e filtros |
+
+## 8. Site oficial e domínio
+
+| ID | Prioridade | Requisito | Dependência | Teste / aceite |
+|---|---|---|---|---|
+| WEB-001 | P1 | Landing profissional mantendo identidade, artigo existente, temas e animações aprovadas | ARC-004 | Mobile/desktop, links, contraste, movimento reduzido |
+| WEB-002 / INFRA-001 | P0 | Domínio gratuito preferencial registra.vercel.app e compatibilidade paralela, conforme plano original acima | INFRA-002, ARC-001 | Disponibilidade, HTTPS, SSO, instalação antiga/nova, rollback |
+| WEB-003 | P0 | Demo 3.0 funcional com dados fictícios e reset, sem autenticação real | ARC-003, SUP-002 | Paridade de recursos aprovados, zero acesso real |
+| WEB-004 | P1 | Central de documentação versionada, manuais e acesso corporativo quando necessário | ARC-004 | Links válidos, sem exposição de documentos restritos |
+| WEB-005 | P1 | Tutorial de instalação com manifesto de produção correto | WEB-002 | Excel Web, menus alternativos e instrução para permissões |
+| WEB-006 | P1 | Changelog e versões com distinção estável/pré-release | ARC-005 | Versão, data, mudanças e links de evidência coerentes |
+| WEB-007 | P2 | Status verificável de build/site; não alegar saúde Microsoft sem fonte | ARC-005 | Estados erro/desconhecido e data da verificação |
+| WEB-008 | P1 | FAQ e suporte com canais corporativos autorizados | WEB-004 | Instruções corretas e sem dados de clientes |
+| WEB-009 | P1 | Galeria de modelos fictícios, importação apenas de schema | STD-004 | Downloads válidos, sem dados reais |
+| WEB-010 | P2 | Sugestões e reporte de erro via canal existente autorizado, sem backend novo obrigatório | WEB-008 | Orientação de privacidade e sem exposição de conteúdo |
+| WEB-011 | P2 | Apresentações animadas opcionais | WEB-001 | Reduced motion, desempenho |
+| WEB-013 | P1 | Acessibilidade e responsividade | REV-005 | Teclado, leitores de tela, contraste e mobile |
+| WEB-014 | P2 | Comparativo de versões | WEB-006 | Diferenciar recursos disponíveis e planejados |
+
+INFRA-002 (P0): verificar termos de uso comercial/corporativo do plano de hospedagem e alternativa gratuita autorizada. Subdomínio gratuito não implica direito de uso corporativo. Não assumir disponibilidade de registra.vercel.app, não contratar plano, não remover domínio antigo. Se custo zero e conformidade não forem conciliáveis, bloquear migração e apresentar opções ao responsável; preservar produção sem promover nova versão. WEB-012 (admin web autenticado), Graph/OneDrive externo e IA ficam fora desta aprovação.
+
+## 9. Sequência de execução e versionamento proposto
+
+| Fase | Versão proposta | Entregas | Dependências / gate |
+|---|---|---|---|
+| F0 | planejamento | Inventário, ADRs, matriz e branch proposta feat/registra-3-foundation | Aprovação específica de início; nenhum código agora |
+| F1 | 3.0.0-alpha.1 | ARC-001..005, REV-004..008, INFRA-002 e prova de compatibilidade | CI de base, rollback e hospedagem avaliados |
+| F2 | 3.0.0-alpha.2 | MAP-001..003, REV-002/003 | Leitura segura e gravação controlada em fixtures |
+| F3 | 3.0.0-alpha.3 | Studio STD-001..005, SUP-002/003/019 | Schema, autorização e legado aprovados |
+| F4 | 3.0.0-alpha.4 | Suplemento, Histórico, Dashboard, preferências e recuperação | Gates F2/F3; regressões Alpha 2 |
+| F5 | 3.0.0-alpha.5 | Web, demo e INFRA-001 em ambiente isolado | Hospedagem conforme, domínio disponível ou alternativa aprovada, SSO validável |
+| F6 | 3.0.0-beta.1 | Homologação integrada, desempenho, acessibilidade e segurança | P0/P1 concluídos; P2 entregues ou faseamento aprovado |
+| F7 | 3.0.0-rc.1 | Candidato imutável, documentação, backup, rollback e aceite | Aprovação operacional e publicação controlada separadas |
+| F8 | 3.0.0 | Versão estável Registra 3.0 | CI, Vercel/host autorizado, Excel Web e documentação aprovados |
+
+Nomenclatura SemVer proposta, não altera versão atual. Nome comercial Registra; projeto de expansão Registra 3.0. Versão do manifesto é contrato Office independente da versão comercial, a avaliar em ADR. Nenhum prazo fixado.
+
+## 10. Matriz de validação e liberação
+
+- T01 baseline: preservar os 132 testes existentes ou equivalentes rastreáveis e repetir os 31 casos manuais Alpha 2 no host real antes da liberação; não contar mocks como aceite manual.
+- T02 dados: fixtures vazias, legadas, cabeçalho deslocado, duplicado, renomeado, schema incompatível, cópias de mesmo nome, múltiplas tabelas/abas; nenhuma escrita durante leitura.
+- T03 gravação: textos semelhantes a fórmula, zero, negativo, datas, booleano, seleção múltipla, limite, lote, clique duplo, concorrência, perda de conexão e recuperação; sem perda silenciosa. Excel não oferece garantia transacional geral.
+- T04 identidade: duas contas e workbooks, SSO real, fallback manual, permissões negadas, mudança de origem/domínio, storage indisponível e isolamento demo.
+- T05 UI: Playwright no site/demo, teste manual Excel Web, teclado/leitor de tela, contraste, mobile, dark/light, reduced motion, atalhos.
+- T06 escala: medir 1k/10k/50k linhas fictícias em dispositivo/rede documentados, comparar baseline e definir limites quantitativos antes da implementação; reportar p50/p95, memória e falhas.
+- T07 segurança: validação de entrada e schema, dependências/licenças, XSS, injeção Excel/CSV, autorização, logs sem segredos, retenção de rascunhos e exportações, CSP compatível.
+- T08 infra: domínio antigo/novo, manifesto baixável, instalação existente/nova, SSO, HTTPS, rollback ensaiado; não testar destrutivamente no workbook real.
+- T09 publicação: main protegida conforme possibilidade, build aprovado, SHA do deploy conferido, backup recuperável confirmado pelo responsável, documentação e aprovação operacional. Novas emissões previstas DOC-REG-009, MAN-REG-003 e REL-REG-002 quando efetivamente emitidas; Word/PDF e SharePoint, preservar anteriores.
+- Cada requisito: evidência, responsável, estado, teste e aceite rastreáveis. Gate de lançamento: todos P0/P1 aprovados, P2 resolvidos ou faseamento autorizado, sem regressão crítica/alta conhecida não tratada, riscos residuais aceitos formalmente. Nenhum dado real em GitHub, demo ou testes.
+
+## 11. Próxima ação autorizável
+
+F0: produzir inventário técnico e ADRs da fundação, critérios quantitativos, proposta de branch e matriz de compatibilidade; apresentar para aprovação antes de instalar dependências ou alterar código. Estado atual: somente planejamento aprovado; 0 requisitos implementados neste commit. Alpha 2.1.5 permanece encerrada.
