@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc -p tsconfig.foundation.json",
-    "test:foundation": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/foundation-runtime.test.cjs"
+    "build:foundation": "tsc -p tsconfig.foundation.json --noEmit false --outDir foundation-dist --rootDir packages",
+    "test:foundation": "npm run build:foundation && node --test tests/foundation-runtime.test.cjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"
