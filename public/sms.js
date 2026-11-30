@@ -23,15 +23,7 @@ Office.onReady(async function () {
     await preencherDuplicacao();
 });
 
-function prepararLog() {
-    const elemento = document.getElementById("mensagemStatus");
-    if (!elemento) return;
-    elemento.style.whiteSpace = "pre-line";
-    elemento.style.fontSize = "12px";
-    elemento.style.lineHeight = "1.4";
-    elemento.style.padding = "8px 10px";
-    elemento.style.marginBottom = "12px";
-}
+
 
 function atualizarLog(){
  const texto=statusLog[statusLog.length-1]||"";
@@ -225,12 +217,7 @@ function atualizarContador() {
     campo.style.borderColor = quantidade > limiteSMS ? "red" : "";
 }
 
-function atualizarStatusUsuario(texto, tipo) {
-    const elemento = document.getElementById("statusUsuario");
-    if (!elemento) return;
-    elemento.textContent = texto;
-    elemento.className = "ajuda-usuario " + (tipo || "");
-}
+
 
 async function identificarUsuario() {
     if(window.REGISTROS_HOMOLOGACAO===true){const campo=document.getElementById("realizadoPor");if(campo)campo.readOnly=false;atualizarStatusUsuario("Homologação sem SSO: informe um operador fictício.","aviso");return;}
@@ -336,7 +323,7 @@ async function salvarSMS(event) {
         await identificarUsuario();
     } catch (erro) {
         // Não registrar objetos de erro do Office.
-        Feedback.showError(erro,document.getElementById("mensagemStatus"));
+        Feedback.showSaveError(erro,document.getElementById("mensagemStatus"));
     } finally {
         btn.disabled = false;
         btn.textContent = "Salvar";
@@ -477,11 +464,7 @@ async function adicionarRegistroSMS(context, dados) {
     }
 }
 
-function gerarIdRegistro() {
-    const agora = new Date();
-    const parte = Math.random().toString(36).slice(2, 7).toUpperCase();
-    return "ENV-" + agora.getFullYear() + String(agora.getMonth()+1).padStart(2,"0") + String(agora.getDate()).padStart(2,"0") + "-" + Date.now().toString().slice(-6) + "-" + parte;
-}
+
 
 function obterProximaLinhaDados(usado, quantidadeColunasEsperadas) {
     if (usado.isNullObject) return 1;

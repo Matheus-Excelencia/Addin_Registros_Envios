@@ -21,5 +21,8 @@ const PersonalPrefs=(()=>{
  function enabled(key,m){return read().enabled?.[m]?.[key]===true;}
  function setEnabled(key,m,v){if(!["historico","resumo"].includes(m))return false;const d=read().enabled||{};return write({enabled:{...d,[m]:{...d[m],[key]:v===true}}});}
  function label(){return kind==="account"?"Preferências da sua conta Microsoft, neste navegador e arquivo.":kind==="demo"?"Preferências da demonstração, nesta sessão.":kind==="session"?"Conta Microsoft não identificada. Preferências temporárias nesta aba; feche-a ao trocar de usuário.": "Preferências apenas nesta tela; armazenamento ou identidade do arquivo indisponível.";}
- return Object.freeze({init,getOrder,setOrder,mode,setMode,enabled,setEnabled,label,kind:()=>kind});
+ const summaryOptions=Object.freeze({summaryView:["cards","list","chart"],showValue:["true","false"],volumeShow:["true","false"],volumeChannel:["all","Email","SMS"],volumeMetric:["records","quantity","value"],volumeGroup:["day","week","month"]});
+ function summaryGet(key){if(!Object.hasOwn(summaryOptions,key))return null;const value=read().summary?.[key];return summaryOptions[key].includes(value)?value:null;}
+ function summarySet(key,value){if(!Object.hasOwn(summaryOptions,key)||!summaryOptions[key].includes(value))return false;return write({summary:{...read().summary,[key]:value}});}
+ return Object.freeze({summaryGet,summarySet,init,getOrder,setOrder,mode,setMode,enabled,setEnabled,label,kind:()=>kind});
 })();
