@@ -1,0 +1,12 @@
+{
+  "name": "registra-foundation",
+  "version": "3.0.0-alpha.1",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.foundation.json",
+    "test:foundation": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/foundation-runtime.test.cjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
