@@ -72,7 +72,7 @@ Candidatas, não instaladas: TypeScript, Vite, React (avaliar migração increme
 | STD-002 / SUP-006 | P0 | Regras condicionais, dependências, validação e cálculos seguros declarativos, sem execução de código arbitrário | STD-001 | Ciclos rejeitados, campos ocultos tratados por regra explícita, fórmulas não injetadas |
 | STD-003 | P0 | Perfis compartilhados por workbook, schema versionado, rascunho/publicação, revisão e rollback de configuração | ARC-003, SUP-002 | Dois usuários, versões conflitantes, restauração sem alterar registros anteriores |
 | STD-004 / SUP-017 | P1 | Modelos E-mail/SMS, atividades, produtividade, qualidade e atendimento; importar/exportar somente configuração | STD-003 | JSON versionado validado, sem dados reais, revisão de destino antes de publicar |
-| STD-005 | P0 | Definir autorização administrativa real; não tratar esconder botão ou proteção de aba como segurança | STD-003 | Usuário sem autorização não publica alteração; se workbook não oferecer controle confiável, bloquear publicação compartilhada até decisão de arquitetura |
+| STD-005 | P0 | Studio: edição e publicação exclusivas do Backoffice autenticado pela Microsoft, com autorização administrativa real; não tratar esconder botão ou proteção de aba como segurança | STD-003 | Usuário sem autorização não publica alteração; se workbook não oferecer controle confiável, bloquear publicação compartilhada até decisão de arquitetura |
 
 ## 6. Suplemento operacional
 
@@ -200,3 +200,7 @@ Planejamento aprovado pelo responsável; SUP-021 a SUP-023, P1, F4 (3.0.0-alpha.
 - T11.5: autorização prevalece sobre preferências e exportações; ausência de tokens/dados reais persistidos; contraste, foco, leitores de tela e regressões Alpha 2.1.5.
 
 Estado: PLANEJADO. F1 continua em homologação; nenhum componente funcional implementado neste commit. Main, manifesto, SSO e produção preservados.
+
+## 16. Decisões de continuidade e preparação do encerramento técnico F1 — 01/12/2026
+
+Aprovadas pelo responsável: preservar SSO Microsoft existente e fallback manual para identificação operacional; Studio editável exclusivamente pelo Backoffice autenticado pela Microsoft; manter Vercel atual, condicionada à conformidade dos termos e autorização empresarial antes de nova publicação. Não mudar manifesto, SSO, domínio, main ou produção. Fallback manual não concede privilégio administrativo. Código por e-mail ou login/senha somente eventual estudo posterior, sem autorização de implementação e sem reduzir exigência de autorização verificável. Faseamento explícito das validações reais em [F1 — preparação de encerramento](foundation/F1-ENCERRAMENTO-TECNICO.md). F1 tecnicamente preparada, aceite final ainda pendente; F2 não autorizada. Gates STD-005 e INFRA-002 não foram aprovados tecnicamente por esta decisão. Nenhuma validação real considerada executada. SUP-021..023 permanecem F4 e LEG permanece conforme planejamento.
