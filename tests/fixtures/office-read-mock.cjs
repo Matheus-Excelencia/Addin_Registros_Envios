@@ -1,6 +1,6 @@
 /** Strict load/sync simulator: property reads before sync throw. No write API. */
 function mockOffice(sheets,options={}){
- const trace=[];let pending=[],runs=0;
+ const trace=[];let pending=[],runs=0,syncs=0;
  const queue=f=>pending.push(f);
  const proxy=(data,allowed)=>{
   const loaded=new Set();
@@ -31,6 +31,6 @@ function mockOffice(sheets,options={}){
   x.getRangeByIndexes=(r,c,n,m)=>{trace.push(['range',s.id,r,c,n,m]);return range(s,r,c,n,m)};
   return x;
  });
- return {trace,get runs(){return runs},probe:{isSetSupported(n,v){trace.push(['probe',n,v]);return options.supported!==false}},runner:{async run(cb){runs++;if(options.error)throw options.error;pending=[];return cb({workbook:{worksheets:collection(items,['items/id','items/name'])},async sync(){trace.push(['sync']);const batch=pending;pending=[];for(const f of batch)f()}})}}};
+ return {trace,get runs(){return runs},probe:{isSetSupported(n,v){trace.push(['probe',n,v]);return options.supported!==false}},runner:{bindingKey(){return options.bindingKey?.()??'mock-instance'},async run(cb){runs++;if(options.error)throw options.error;pending=[];return cb({workbook:{worksheets:collection(items,['items/id','items/name'])},async sync(){trace.push(['sync']);const batch=pending;pending=[];for(const f of batch)f();options.onSync?.(++syncs)}})}}};
 }
 module.exports={mockOffice};

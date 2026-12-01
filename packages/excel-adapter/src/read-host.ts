@@ -25,4 +25,4 @@ export interface ReadContext {
   readonly workbook: { readonly worksheets: ReadCollection<ReadSheet> };
   sync(): Promise<unknown>;
 }
-export interface ReadRunner { run<T>(callback: (context: ReadContext) => Promise<T>): Promise<T>; }
+export interface ReadRunner { /** Trusted host bridge must supply a stable opaque instance key, never a URL or token. */ bindingKey?(): string | Promise<string>; run<T>(callback: (context: ReadContext) => Promise<T>): Promise<T>; }

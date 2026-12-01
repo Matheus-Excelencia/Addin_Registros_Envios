@@ -1,6 +1,6 @@
 import type { CellValue, Page, PageRequest, Result, SheetDescriptor, WorkbookScope } from '../../core/src/workbook';
 import { failure } from '../../core/src/errors';
-import { DISCOVERY_LIMITS as L, validMetadata, validPreview, validRegion, type InventoryReadPort, type PreviewRequest, type SheetMetadata, type TableDescriptor } from '../../core/src/inventory';
+import { DISCOVERY_LIMITS as L, validMetadata, validPreview, validRegion, type InventoryReadPort, type PreviewRequest, type PreviewSnapshot, type SheetMetadata, type TableDescriptor } from '../../core/src/inventory';
 import { FORMAT_LIMIT } from '../../core/src/number-format';
 import type { ReadContext, ReadRunner, ReadSheet, ReadRange } from './read-host';
 import type { RequirementProbe } from './capabilities';
@@ -21,21 +21,47 @@ function matrix<T>(data: unknown, rows:number, cols:number, accept:(v:unknown)=>
 }
 const cell = (v: unknown): v is CellValue => v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= L.textLength);
 const format = (v: unknown): v is string | null => v === null || (typeof v === 'string' && v.length <= FORMAT_LIMIT);
+/** Conservative decoded JSON upper-bound: UTF-16 code units may require six escaped bytes. */
+export const READ_BUDGET = Object.freeze({ responseBytes: 1024*1024, batchCells: 128 });
+function guardPayload(matrices: readonly (readonly (readonly CellValue[])[])[]): void {
+  let bytes=0;
+  for(const m of matrices) for(const row of m) for(const v of row) {
+    bytes+=typeof v==='string'?6*v.length+16:48;
+    check(bytes<=READ_BUDGET.responseBytes);
+  }
+}
+function equalMatrix(a:readonly (readonly CellValue[])[],b:readonly (readonly CellValue[])[]):boolean {
+  return a.length===b.length && a.every((r,i)=>r.length===b[i]?.length && r.every((v,j)=>Object.is(v,b[i]?.[j])));
+}
 const blankCell = (v: CellValue): CellValue => v;
 /** Caller supplies an opaque workbook-instance ID and runner bound to that workbook.
  * The ID is not authentication; real host binding has not been homologated. */
 export class OfficeInventoryReader implements InventoryReadPort {
   constructor(private readonly runner: ReadRunner, private readonly probe: RequirementProbe, private readonly scopeId: string) {}
+  private binding: string | null = null;
+  private busy=false;
+  private async assertBinding():Promise<void> {
+    if (!this.runner.bindingKey) throw new Rejected('unavailable');
+    const key=await this.runner.bindingKey();
+    check(typeof key==='string' && /^[a-zA-Z0-9_-]{1,128}$/.test(key));
+    if (this.binding===null) this.binding=key;
+    check(this.binding===key,'schema-changed');
+  }
   private async execute<T>(fn:(context:ReadContext)=>Promise<T>): Promise<Result<T>> {
+    if (this.busy) return failure('conflict');
+    this.busy=true;
     try {
       if (!label(this.scopeId) || !/^[a-zA-Z0-9_-]{1,128}$/.test(this.scopeId)) return failure('invalid-input');
       if (this.probe.isSetSupported('ExcelApi','1.4') !== true) return failure('unavailable');
-      return {ok:true,value:await this.runner.run(fn)};
+      await this.assertBinding();
+      const value=await this.runner.run(async ctx=>{await this.assertBinding();const result=await fn(ctx);await this.assertBinding();return result;});
+      await this.assertBinding();
+      return {ok:true,value};
     } catch(e) {
       if (e instanceof Rejected) return failure(e.reason);
       const code = typeof e === 'object' && e !== null && 'code' in e ? e.code : null;
       return failure(code === 'AccessDenied' || code === 'PermissionDenied' ? 'permission-denied' : code === 'ItemNotFound' ? 'schema-changed' : 'unavailable');
-    }
+    } finally { this.busy=false; }
   }
   async identify(): Promise<Result<WorkbookScope>> {
     return this.execute(async () => ({kind:'office',id:this.scopeId}));
@@ -87,7 +113,30 @@ export class OfficeInventoryReader implements InventoryReadPort {
       const s=await this.sheet(ctx,r.worksheetId);
       const range=s.getRangeByIndexes(r.startRow,r.startColumn,r.rowCount,r.columnCount);
       range.load(kind); await ctx.sync();
-      return matrix(range.values,r.rowCount,r.columnCount,cell);
+      const values=matrix(range.values,r.rowCount,r.columnCount,cell);guardPayload([values]);return values;
+    });
+  }
+  async previewSnapshot(r:PreviewRequest):Promise<Result<PreviewSnapshot>> {
+    if (!validPreview(r)) return failure('invalid-input');
+    return this.execute(async ctx=>{
+      const s=await this.sheet(ctx,r.worksheetId);
+      const read=async()=>{
+        const rows:CellValue[][]=[], formats:(string|null)[][]=[];
+        const step=Math.max(1,Math.floor(READ_BUDGET.batchCells/r.columnCount));
+        for(let offset=0;offset<r.rowCount;offset+=step){
+          const n=Math.min(step,r.rowCount-offset);
+          const range=s.getRangeByIndexes(r.startRow+offset,r.startColumn,n,r.columnCount);
+          range.load('values,numberFormat,'+geometryFields);await ctx.sync();
+          check(range.rowIndex===r.startRow+offset && range.columnIndex===r.startColumn && range.rowCount===n && range.columnCount===r.columnCount,'schema-changed');
+          rows.push(...matrix(range.values,n,r.columnCount,cell));
+          formats.push(...matrix(range.numberFormat,n,r.columnCount,format));
+          guardPayload([rows,formats]);await this.assertBinding();
+        }
+        return {rows,formats};
+      };
+      const first=await read(), second=await read();
+      check(equalMatrix(first.rows,second.rows)&&equalMatrix(first.formats,second.formats),'schema-changed');
+      return second;
     });
   }
   async preview(r:PreviewRequest): Promise<Result<readonly (readonly CellValue[])[]>> {return this.window(r,'values');}
@@ -97,7 +146,7 @@ export class OfficeInventoryReader implements InventoryReadPort {
       const s=await this.sheet(ctx,r.worksheetId);
       const range=s.getRangeByIndexes(r.startRow,r.startColumn,r.rowCount,r.columnCount);
       range.load('numberFormat');await ctx.sync();
-      return matrix(range.numberFormat,r.rowCount,r.columnCount,format);
+      const formats=matrix(range.numberFormat,r.rowCount,r.columnCount,format);guardPayload([formats]);return formats;
     });
   }
   async readPage(r:PageRequest): Promise<Result<Page>> {
@@ -112,9 +161,17 @@ export class OfficeInventoryReader implements InventoryReadPort {
       const end=Math.min(r.offset+r.limit,g.startRow+g.rowCount), n=Math.max(0,end-r.offset);
       if (!n) return {rows:[],nextOffset:null};
       // Each requested column is loaded independently; no unselected columns.
-      const ranges=r.columns.map(c=>{const x=s.getRangeByIndexes(r.offset,c,n,1);x.load('values');return x;});
-      await ctx.sync();
-      const columns=ranges.map(x=>matrix(x.values,n,1,cell));
+      const columns:CellValue[][][]=[];
+      const perBatch=Math.max(1,Math.floor(READ_BUDGET.batchCells/n));
+      for(let i=0;i<r.columns.length;i+=perBatch){
+        const selected=r.columns.slice(i,i+perBatch);
+        const ranges=selected.map(c=>{const x=s.getRangeByIndexes(r.offset,c,n,1);x.load('values');return x;});
+        await ctx.sync();
+        columns.push(...ranges.map(x=>matrix(x.values,n,1,cell)));
+        guardPayload(columns);await this.assertBinding();
+      }
+      const after=s.getUsedRangeOrNullObject(false);after.load(geometryFields);await ctx.sync();
+      check(!after.isNullObject && JSON.stringify(geometry(after))===JSON.stringify(g),'schema-changed');
       const rows=Array.from({length:n},(_,i)=>columns.map(c=>blankCell(c[i]![0]!)));
       return {rows,nextOffset:end<g.startRow+g.rowCount?end:null};
     });

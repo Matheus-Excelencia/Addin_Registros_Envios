@@ -15,9 +15,12 @@ export interface SheetMetadata extends SheetDescriptor {
   readonly tables: readonly TableDescriptor[];
 }
 export interface PreviewRequest { readonly worksheetId: string; readonly startRow: number; readonly startColumn: number; readonly rowCount: number; readonly columnCount: number; }
+export interface PreviewSnapshot { readonly rows: readonly (readonly CellValue[])[]; readonly formats: readonly (readonly (string | null)[])[]; }
 export interface InventoryReadPort extends WorkbookReadPort {
   describeSheet(worksheetId: string): Promise<Result<SheetMetadata>>;
   preview(request: PreviewRequest): Promise<Result<readonly (readonly CellValue[])[]>>;
+  /** Optional combined read; implementations may detect drift but must not promise atomicity. */
+  previewSnapshot?(request: PreviewRequest): Promise<Result<PreviewSnapshot>>;
   /** Optional format matrix, same coordinates and dimensions as preview. Null = no metadata. */
   previewFormats?(request: PreviewRequest): Promise<Result<readonly (readonly (string | null)[])[]>>;
 }
@@ -126,18 +129,25 @@ export async function inspectSheet(port: InventoryReadPort, worksheetId: string)
       rowCount: Math.min(used.rowCount, DISCOVERY_LIMITS.rows), columnCount: Math.min(used.columnCount, DISCOVERY_LIMITS.columns) };
     if (!validInt(used.rowCount) || !validInt(used.columnCount) || used.startRow + used.rowCount > 1048576 || used.startColumn + used.columnCount > 16384 || !validPreview(request)) return failure('invalid-input');
     const preview = await readWindow(port, request); if (!preview.ok) return preview;
+    if (port.previewSnapshot) { const after=await port.describeSheet(worksheetId); if (!after.ok) return after; if (!sameMetadata(metadata,after.value)) return failure('schema-changed'); }
     return { ok: true, value: { metadata, candidates: candidates(preview.value.rows, request.startRow, request.startColumn, request.columnCount, preview.value.formats),
       truncated: used.rowCount > request.rowCount || used.columnCount > request.columnCount, requiresConfirmation: true } };
   } catch { return failure('unavailable'); }
 }
 
+function sameMetadata(a:SheetMetadata,b:SheetMetadata):boolean {
+  const key=(m:SheetMetadata)=>JSON.stringify([m.id,m.name,m.used&&[m.used.startRow,m.used.startColumn,m.used.rowCount,m.used.columnCount],m.tables.map(t=>[t.id,t.name,t.startRow,t.startColumn,t.rowCount,t.columnCount]).sort((x,y)=>String(x[0]).localeCompare(String(y[0])))]);
+  return validMetadata(b) && key(a)===key(b);
+}
 async function readWindow(port: InventoryReadPort, request: PreviewRequest): Promise<Result<{rows: readonly (readonly CellValue[])[]; formats: readonly (readonly (string | null)[])[]}>> {
   if (!validPreview(request)) return failure('invalid-input');
-  const preview = await port.preview(request); if (!preview.ok) return preview;
+  const snapshot = port.previewSnapshot ? await port.previewSnapshot(request) : null;
+  if (snapshot && !snapshot.ok) return snapshot;
+  const preview = snapshot ? {ok:true as const,value:snapshot.value.rows} : await port.preview(request); if (!preview.ok) return preview;
   if (!Array.isArray(preview.value) || preview.value.length !== request.rowCount || preview.value.some(row => !Array.isArray(row) || row.length !== request.columnCount || Array.from(row).some(v => !(v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= DISCOVERY_LIMITS.textLength))))) return failure('invalid-input');
-  const formats = port.previewFormats ? await port.previewFormats(request) : {ok:true as const, value: []};
+  const formats = snapshot ? {ok:true as const,value:snapshot.value.formats} : port.previewFormats ? await port.previewFormats(request) : {ok:true as const, value: []};
   if (!formats.ok) return formats;
-  if (port.previewFormats && (!Array.isArray(formats.value) || formats.value.length !== request.rowCount || formats.value.some(row => !Array.isArray(row) || row.length !== request.columnCount || Array.from(row).some(v => !(v === null || (typeof v === 'string' && v.length <= FORMAT_LIMIT)))))) return failure('invalid-input');
+  if ((snapshot || port.previewFormats) && (!Array.isArray(formats.value) || formats.value.length !== request.rowCount || formats.value.some(row => !Array.isArray(row) || row.length !== request.columnCount || Array.from(row).some(v => !(v === null || (typeof v === 'string' && v.length <= FORMAT_LIMIT)))))) return failure('invalid-input');
   return {ok:true,value:{rows:preview.value,formats:formats.value}};
 }
 /** Read a selected table only; never scans all tables or persists a selection. */
@@ -149,6 +159,7 @@ export async function inspectTable(port: InventoryReadPort, worksheetId: string,
     const table=m.value.tables.find(t=>t.id===tableId); if (!table) return failure('invalid-input');
     const request={worksheetId,startRow:table.startRow,startColumn:table.startColumn,rowCount:Math.min(table.rowCount,DISCOVERY_LIMITS.rows),columnCount:Math.min(table.columnCount,DISCOVERY_LIMITS.columns)};
     const p=await readWindow(port,request); if (!p.ok) return p;
+    if (port.previewSnapshot) { const after=await port.describeSheet(worksheetId); if (!after.ok) return after; if (!sameMetadata(m.value,after.value)) return failure('schema-changed'); }
     return {ok:true,value:{table:{...table},candidate:candidates(p.value.rows,request.startRow,request.startColumn,request.columnCount,p.value.formats,true)[0] ?? null,truncated:table.rowCount>request.rowCount || table.columnCount>request.columnCount,requiresConfirmation:true}};
   } catch { return failure('unavailable'); }
 }

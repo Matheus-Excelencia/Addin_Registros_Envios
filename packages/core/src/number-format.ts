@@ -56,7 +56,7 @@ export function classifyNumberFormat(format: string): NumberFormatKind {
     if (/[a-z]/.test(code.replace(/[dymhs]/g, '').replace(/e[+-]?[0#?]+/g, ''))) return 'unknown';
     if ((currency || percent) && (date || time || elapsed || /m/.test(code))) return 'unknown';
     if (currency && percent) return 'unknown';
-    if (elapsed) return date || currency || percent ? 'unknown' : 'duration';
+    if (elapsed) return date || currency || percent || ampm ? 'unknown' : 'duration';
     if (date || time || /m/.test(code)) {
       if (date && time) return 'datetime';
       if (time) return 'time';
@@ -67,7 +67,7 @@ export function classifyNumberFormat(format: string): NumberFormatKind {
     if (percent) return 'percent';
     return 'number';
   };
-  const kinds = sections.slice(0, 3).filter(s => s.trim()).map(classify);
+  const kinds = sections.slice(0, 3).map(classify);
   // Conflicting numeric sections or unsupported directives are not guessed.
   return kinds.length && kinds.every(k => k === kinds[0]) ? kinds[0]! : 'unknown';
 }
