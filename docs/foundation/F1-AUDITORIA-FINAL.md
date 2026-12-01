@@ -8,3 +8,6 @@ Histórico ainda propagava duas exceções brutas do Office; substituídas por m
 - Infra: confirmar uso corporativo permitido, ambiente HTTPS autorizado, isolamento e rollback. Não alterar produção. STD-005: decisão de autoridade confiável pendente; publicação compartilhada bloqueada sem autorização verificável.
 - LEG: inventário preliminar registrado; revisão jurídica competente em fases futuras.
 F1 permanece aberta até gates e aprovação explícita; F2 não iniciar. Nenhuma contratação, publicação de produção ou alteração do manifesto/SSO.
+
+## Complemento de evidência — 01/12/2026
+CI 46632356743 no SHA 7c7bb418ff64b88634cdd94171dcf8dfa85193f5: 163/163 aprovados, zero falhas/ignorados/cancelados, audit npm zero vulnerabilidades conhecidas; Node 22.23.5, benchmark p95 1k/10k/50k 0.413245/0.514926/2.411267 ms. Responsável confirmou funcionamento geral da demonstração local; ver F1-EVIDENCIAS-ACEITE.md. Não equivale ao aceite de M01–M18 nem a homologação Office. F1 aberta.
