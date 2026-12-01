@@ -1,5 +1,5 @@
 # F0 — Fundação Registra 3.0
-Data de registro: 30/11/2026. Estado: F0 aprovada; F1 tecnicamente preparada para encerramento, com aceite funcional geral da demo local declarado em 01/12/2026 e decisões de continuidade aprovadas; encerramento formal e início F2 ainda pendentes. Validações reais, STD-005 e INFRA-002 abertas conforme faseamento. Grupo LEG aprovado somente para planejamento.
+Data de registro: 30/11/2026. Estado: F0 aprovada; F1 encerrada tecnicamente por aceite explícito em 01/12/2026; F2 autorizada, MAP-001 inicial em fixtures. Validações reais, STD-005 e INFRA-002 abertas conforme faseamento. Grupo LEG aprovado somente para planejamento.
 Baseline funcional Alpha 2.1.5: ba1b10c3530e18ad36e5a5da5f534569472308d0. Base documental desta branch: fafab123404933c39831f8ca841a0d47fe0d2667. Main e produção não serão alteradas nesta fase. Aceite histórico: 132 testes automatizados e 31 manuais declarados pelo responsável; não são novos resultados desta etapa.
 
 ## Índice
@@ -21,6 +21,7 @@ Baseline funcional Alpha 2.1.5: ba1b10c3530e18ad36e5a5da5f534569472308d0. Base d
 - [Auditoria final e gates](F1-AUDITORIA-FINAL.md)
 - [Registro de evidências e decisão de encerramento F1](F1-EVIDENCIAS-ACEITE.md)
 - [Preparação do encerramento técnico F1](F1-ENCERRAMENTO-TECNICO.md)
+- [F2 — arquitetura e incremento MAP-001](../motor-planilhas/F2-MAP-001.md)
 - [Roadmap aprovado](../ROADMAP-ALPHA-30.md)
 
 ## Gate F0 → F1

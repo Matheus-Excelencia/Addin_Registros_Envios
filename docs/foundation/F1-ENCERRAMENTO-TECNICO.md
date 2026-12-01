@@ -23,3 +23,6 @@ CI 46632356743: 163/163, zero falhas/ignorados, audit npm zero vulnerabilidades 
 | LEG | Fases do grupo LEG aprovadas | Nenhum componente agora; P0 de release |
 ## Critérios de encerramento
 Fundação automatizada, documentação, inventários preliminares e demo geral têm evidências positivas. Pendências reais acima permanecem abertas e rastreáveis, não aprovadas nem eliminadas. Responsável aprovou direcionamento e solicitou preparação do encerramento, não aprovação de início F2. Submeter aceite formal do encerramento técnico com faseamento explícito; se aprovado, não equivale a homologação integral, nem permite publicar ou dispensar gates P0/P1. F2 requer autorização expressa separada ou explícita no mesmo aceite. Não executar nenhuma ação funcional neste commit. Nenhuma alteração main, manifesto, SSO, produção, serviço ou componentes jurídicos.
+
+## Aceite formal — 01/12/2026
+Responsável aprovou expressamente encerramento técnico F1 e faseamento das validações pendentes, sem homologá-las, e autorizou início F2 3.0.0-alpha.2, inicialmente MAP-001 em planilhas fictícias somente leitura. F1 encerrada tecnicamente; todos gates reais permanecem rastreáveis. F3 não autorizada. Main, Alpha 2.1.5, manifesto, SSO e produção preservados.
