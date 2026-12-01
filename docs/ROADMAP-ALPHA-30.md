@@ -102,6 +102,10 @@ Candidatas, não instaladas: TypeScript, Vite, React (avaliar migração increme
 | HIST-002 | P1 | Exportação autorizada com prévia de campos e minimização | SUP-010 | Sem exportar colunas ocultas por política ou conteúdo não autorizado; neutralizar fórmulas em CSV |
 | HIST-003 | P1 | Indicadores por tipo de campo, período e unidade; métricas sem misturar unidades incompatíveis | SUP-004 | Comparação com cálculos de referência, datas/fuso e filtros |
 
+| SUP-021 | P1 | Personalizar exibição de todos os campos padrão e personalizados por formulário, independentemente no Histórico e Resumo | REV-001, STD-001, STD-003, MAP-002, SUP-004 | Sempre exibir, opcional e ocultar; restaurar padrão; isolamento conta/workbook/demo; sem escrita de dados ou configuração compartilhada |
+| SUP-022 | P1 | Ordenar campos visíveis no Histórico, por preferência pessoal | SUP-021, ARC-004, REV-005 | Reordenar por arrastar e soltar e por teclado, preservar ordem após reload e renomeação, restaurar padrão |
+| SUP-023 | P1 | Personalizar cards, totais, gráficos e indicadores do Resumo, conforme campos e tipos do formulário | SUP-021, SUP-004, HIST-003 | Seleção e ordem independentes, cálculos conferidos, unidades compatíveis, estado vazio útil, restaurar padrão |
+
 ## 8. Site oficial e domínio
 
 | ID | Prioridade | Requisito | Dependência | Teste / aceite |
@@ -130,7 +134,7 @@ INFRA-002 (P0): verificar termos de uso comercial/corporativo do plano de hosped
 | F1 | 3.0.0-alpha.1 | ARC-001..005, REV-004..008, INFRA-002 e prova de compatibilidade | CI de base, rollback e hospedagem avaliados |
 | F2 | 3.0.0-alpha.2 | MAP-001..003, REV-002/003 | Leitura segura e gravação controlada em fixtures |
 | F3 | 3.0.0-alpha.3 | Studio STD-001..005, SUP-002/003/019 | Schema, autorização e legado aprovados |
-| F4 | 3.0.0-alpha.4 | Suplemento, Histórico, Dashboard, preferências e recuperação | Gates F2/F3; regressões Alpha 2 |
+| F4 | 3.0.0-alpha.4 | Suplemento, Histórico, Dashboard, preferências e recuperação; SUP-021..023 | Gates F2/F3; regressões Alpha 2 |
 | F5 | 3.0.0-alpha.5 | Web, demo e INFRA-001 em ambiente isolado | Hospedagem conforme, domínio disponível ou alternativa aprovada, SSO validável |
 | F6 | 3.0.0-beta.1 | Homologação integrada, desempenho, acessibilidade e segurança | P0/P1 concluídos; P2 entregues ou faseamento aprovado |
 | F7 | 3.0.0-rc.1 | Candidato imutável, documentação, backup, rollback e aceite | Aprovação operacional e publicação controlada separadas |
@@ -170,3 +174,29 @@ Documentação detalhada em [docs/foundation](foundation/README.md), na branch `
 ## 14. Grupo LEG — privacidade, conformidade e governança (aprovado em 30/11/2026)
 
 Aprovados LEG-001 a LEG-012 para planejamento, todos P0 para lançamento estável (banner/consentimento condicional à finalidade e base legal, com não aplicabilidade justificada). Detalhamento, dependências, critérios e matriz T10 em [Privacidade e conformidade](foundation/PRIVACIDADE-CONFORMIDADE.md). F1 inventário e requisitos; F4 aceite no suplemento; F5 central de privacidade e cookies conforme necessidade; F6 homologação; F7 revisão competente e documentos definitivos; F8 gate obrigatório de lançamento. Não criar contas, banco, rastreadores ou serviços pagos automaticamente. Separar ciência da política, aceite contratual e consentimento específico. Confirmar papéis e autorização empresarial. Esta atualização é exclusivamente documental, não autoriza implementar LEG nem iniciar F2. As seções anteriores permanecem como histórico; F0 já aprovada e F1 em andamento conforme registros F1 da fundação.
+
+## 15. Personalização integral do Histórico e Resumo — aprovada em 01/12/2026
+
+Planejamento aprovado pelo responsável; SUP-021 a SUP-023, P1, F4 (3.0.0-alpha.4). Complementam SUP-004 e REV-001, não substituem requisitos existentes. Implementar somente após gates F2/F3 e autorização da F4. Esta alteração não inicia F2 ou F4.
+
+### Comportamento e interface
+- Configurações → Minhas preferências → Exibição no Histórico e Resumo: lista de campos do formulário selecionado, padrão e personalizados, identificados por ID estável. Para modelos legados: Data, ID Registro, Realizado por, Empresa, Quantidade, E-mail resposta, Supervisor, Observações, Histórico externo, Mensagem, Assunto, Valor e todas as perguntas personalizadas efetivamente cadastradas. Respeitar campos aplicáveis ao canal; não impor campos legados aos novos perfis.
+- Modos independentes por tela: Sempre exibir (visível por padrão), Opcional (disponível para ativação/desativação na consulta), Ocultar (não apresentar na consulta normal). Modo opcional e estado de seleção devem persistir separadamente. Preferências não são autorização nem controle de acesso; políticas de acesso prevalecem. Ocultar não apaga dados, não modifica obrigatoriedade, schema, mapeamento, filtros ou gravação. Manter ações essenciais, identificação acessível do registro e navegação utilizáveis mesmo quando campos forem ocultos; sem impor exibição de conteúdo ocultado. 
+- Ordem de campos no Histórico configurável por formulário e usuário, com alternativa por teclado; no Resumo, seleção e ordenação de cards, totais e gráficos, sem agregar texto como número ou misturar unidades. Indicadores existentes permanecem padrão até personalização. Permitir restaurar padrão por tela/formulário, sem apagar outras preferências.
+- Persistência em módulo pessoal por conta/workbook/perfil/formulário/tela, IDs estáveis, sem conteúdo de registros ou tokens. Isolar demo; fallback de sessão/memória transparente. Manter escolhas existentes de perguntas personalizadas onde houver mapeamento inequívoco, sem importar chaves globais de identidade desconhecida. Campos novos/removidos/renomeados: reconciliar IDs, usar padrões compatíveis, ignorar referências obsoletas sem apagar registros. Não alterar planilha Config compartilhada para salvar preferências.
+
+### Etapas F4 e aceite
+1. Inventariar campos e indicadores por tipo, definir padrões legados e novos perfis; revisar protótipo de duas colunas Histórico/Resumo com responsável.
+2. Implementar contrato versionado de preferências e migração segura, restaurar padrão e estado opcional (SUP-021).
+3. Integrar renderização e ordenação acessível no Histórico (SUP-022); manter busca, duplicação, ir ao registro e exportação autorizada conforme HIST-001/002 e SUP-010.
+4. Integrar seleção/ordem de indicadores e agregações no Resumo (SUP-023); garantir estado sem indicadores, sem dados e campos incompatíveis.
+5. Validar na demo e Excel Web autorizado, sem dados reais; incorporar T11 abaixo e regressões cumulativas. Não instalar dependências automaticamente, não alterar SSO/manifesto ou serviços nesta atualização documental.
+
+### T11 — testes de personalização
+- T11.1: todos os campos aplicáveis padrão e personalizados, modos independentes, opcional ativável na tela, ocultação sem alteração do workbook, nenhuma gravação de preferência no perfil compartilhado.
+- T11.2: duas contas, dois workbooks, vários formulários, reload, demo, storage bloqueado, fallback; restauração seletiva; migração de preferências existentes sem vazamento.
+- T11.3: reordenar por teclado e ponteiro, manter IDs ao renomear, lidar com inclusão/remoção, estado sem campos visíveis, ações essenciais acessíveis.
+- T11.4: cards/gráficos/totais por tipo, zero/vazio/negativo, unidade e filtros, cálculos de referência; ocultar indicador não altera registros nem outros cálculos.
+- T11.5: autorização prevalece sobre preferências e exportações; ausência de tokens/dados reais persistidos; contraste, foco, leitores de tela e regressões Alpha 2.1.5.
+
+Estado: PLANEJADO. F1 continua em homologação; nenhum componente funcional implementado neste commit. Main, manifesto, SSO e produção preservados.
