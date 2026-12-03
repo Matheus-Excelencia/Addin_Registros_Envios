@@ -3,13 +3,15 @@
 const { createHmac, randomUUID, timingSafeEqual } = require('node:crypto');
 const { get, put, BlobPreconditionFailedError } = require('@vercel/blob');
 
-const boards = new Set(['corrida', 'sequencia', 'memoria-4', 'memoria-6', 'memoria-8']);
+const boards = new Set(['corrida', 'sequencia', 'memoria-4', 'memoria-6', 'memoria-8',
+  'pares-livre','pares-tempo','pares-jogadas','sequencia-tempo',
+  'triagem-livre','triagem-tempo','conferencia-livre','conferencia-tempo']);
 const limit = 10;
 const day = 86400000;
 
 function signature(board, stamp, id) {
   return createHmac('sha256', process.env.BLOB_READ_WRITE_TOKEN)
-    .update(['registra-arcade-v1', board, stamp, id].join(':')).digest('hex');
+    .update([process.env.VERCEL_ENV === 'production' ? 'registra-arcade-prod-v1' : 'registra-arcade-v1', board, stamp, id].join(':')).digest('hex');
 }
 function startRun(board) {
   const stamp = String(Date.now());
@@ -28,8 +30,14 @@ function validScore(board, score, seconds) {
   if (!Number.isSafeInteger(score) || score <= 0) return false;
   // A pequena margem permite começar a jogar enquanto o pedido de início está em trânsito.
   if (board === 'corrida') return score <= 22 * (seconds + 5);
-  if (board === 'sequencia') return score * (score + 1) * .22 <= seconds + 5;
-  return score >= Number(board.split('-')[1]) && score <= 100000;
+  if (board.startsWith('sequencia')) return score * (score + 1) * .22 <= seconds + 5;
+  if (board.startsWith('pares-')) return score >= 100 && score <= 1950;
+  if (board.startsWith('memoria-')) return score >= Number(board.split('-')[1]) && score <= 100000;
+  return score <= Math.ceil((seconds+5)/.45);
+}
+function boardPath(board) {
+  const prefix = process.env.VERCEL_ENV === 'production' ? 'fliperama/producao/v1/' : 'fliperama/v1/';
+  return prefix + board + '.json';
 }
 async function readBoard(path) {
   const file = await get(path, { access: 'private', useCache: false });
@@ -38,7 +46,7 @@ async function readBoard(path) {
 }
 function display(rows) { return rows.map(({ name, score }) => ({ name, score })); }
 async function place(board, entry) {
-  const path = 'fliperama/v1/' + board + '.json';
+  const path = boardPath(board);
   for (let attempt = 0; attempt < 5; attempt++) {
     const { rows, etag } = await readBoard(path);
     const existing = rows.findIndex(row => row.id === entry.id);
@@ -74,7 +82,7 @@ module.exports = async function ranking(req, res) {
   const board = req.method === 'POST' ? body?.board : req.query.board;
   if (!boards.has(board)) return res.status(400).end();
   try {
-    if (req.method === 'GET') return res.json({ rows: display((await readBoard('fliperama/v1/' + board + '.json')).rows) });
+    if (req.method === 'GET') return res.json({ rows: display((await readBoard(boardPath(board))).rows) });
     if (body.action === 'start') return res.json({ token: startRun(board) });
     const run = readRun(board, body.token);
     const name = typeof body.name === 'string' ? body.name.normalize('NFC').trim() : '';

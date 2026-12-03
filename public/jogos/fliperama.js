@@ -52,3 +52,38 @@ const Fliperama = (() => {
   }
   return { record };
 })();
+
+(() => {
+  const button = document.querySelector('.full-toggle');
+  if (!button) return;
+  const stage = button.closest('.console');
+  function sync() {
+    const on = document.fullscreenElement === stage || stage.classList.contains('expanded');
+    button.textContent = on ? '↙ Sair da tela cheia' : '⛶ Tela cheia';
+    button.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('stage-expanded', on);
+  }
+  function collapse() {
+    stage.classList.remove('expanded'); sync();
+  }
+  button.addEventListener('click', async () => {
+    if (document.fullscreenElement === stage) { await document.exitFullscreen(); return; }
+    if (stage.classList.contains('expanded')) { collapse(); return; }
+    try {
+      if (!stage.requestFullscreen) throw new Error();
+      await stage.requestFullscreen();
+    } catch { stage.classList.add('expanded'); }
+    sync();
+  });
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && stage.classList.contains('expanded')) collapse();
+  });
+  document.querySelector('.rank-link')?.addEventListener('click', async event => {
+    if (!document.fullscreenElement && !stage.classList.contains('expanded')) return;
+    event.preventDefault();
+    if (document.fullscreenElement === stage) await document.exitFullscreen();
+    collapse();
+    document.getElementById('ranking').scrollIntoView();
+  });
+})();

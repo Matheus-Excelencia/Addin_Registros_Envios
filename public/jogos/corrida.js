@@ -25,11 +25,35 @@
   let nextGap = 0;
   let previous;
   let frame;
+  let spawned = 0;
+  let duckHeld = false;
+  let rollTime = 0;
+  let cooldown = 0;
+  const cue = document.getElementById('cue');
+  const duck = document.getElementById('duck');
+  const posture = () => height > 0 ? 'normal' : rollTime > 0 ? 'rolando' : duckHeld ? 'abaixado' : 'normal';
+  function drawObstacle(item) {
+    const clearance = Pista.alturas[item.faixa].base;
+    const bottom = ground - clearance;
+    if (clearance) {
+      const roof = ground - Math.max(37, clearance+item.type.height+4);
+      ctx.fillStyle = '#304c5a';
+      ctx.fillRect(item.x+2,roof+2,2,bottom-item.type.height-roof);
+      ctx.fillRect(item.x+item.type.width-4,roof+2,2,bottom-item.type.height-roof);
+      ctx.fillRect(item.x,roof,item.type.width,4);
+      ctx.fillStyle = '#ffe2a8';
+      ctx.fillRect(item.x+2,roof+1,3,1); ctx.fillRect(item.x+item.type.width-5,roof+1,3,1);
+    }
+    item.type.draw(ctx,item.x,bottom);
+  }
 
   function draw() {
     ArcadeArt.landscape(ctx, distance);
     if (phase === 'ready') ArcadeArt.obstacles.spreadsheet.draw(ctx, 280, ground);
-    for (const obstacle of obstacles) obstacle.type.draw(ctx, obstacle.x, ground);
+    for (const obstacle of obstacles) drawObstacle(obstacle);
+    const next = obstacles.find(item => item.x+item.type.width >= playerX);
+    const hint = next ? Pista.alturas[next.faixa].dica : 'Pista livre';
+    if (phase === 'running' && cue.textContent !== hint) cue.textContent = hint;
     const stride = height === 0 && Math.floor(distance/9)%2 === 1;
     const shadow = Math.max(4, 17-height*.3);
     ctx.save();
@@ -38,7 +62,14 @@
     ctx.translate(playerX, ground-height);
     const lean = Math.max(-.06, Math.min(.07, -velocity/2200));
     ctx.rotate(height > 0 ? lean : 0);
-    ArcadeArt.dinosaur(ctx, 0, 0, stride);
+    if (posture() === 'rolando') {
+      ctx.fillStyle = '#244b42'; ctx.beginPath(); ctx.ellipse(11,-3.5,8,3.5,0,0,7); ctx.fill();
+      ctx.fillStyle = '#8dd0a4'; ctx.fillRect(6,-5,9,2);
+      ctx.fillStyle = '#ffb37a'; ctx.fillRect(7+(Math.floor(rollTime*19)%6),-4,3,2);
+    } else {
+      if (posture() === 'abaixado') ctx.scale(1.08,.55);
+      ArcadeArt.dinosaur(ctx, 0, 0, stride);
+    }
     ctx.restore();
     const level = ArcadeArt.routeAt(distance);
     const label = (level+1) + ' · ' + ArcadeArt.routes[level % ArcadeArt.routes.length].name;
@@ -59,7 +90,8 @@
     const speed = Math.min(171, 94 + distance/77);
     const travelled = speed*dt;
     distance += travelled;
-    if (bufferedJump > 0 && height === 0) { velocity = 155; bufferedJump = 0; }
+    cooldown = Math.max(0,cooldown-dt); rollTime = Math.max(0,rollTime-dt);
+    if (bufferedJump > 0 && height === 0 && !duckHeld && rollTime === 0) { velocity = 155; bufferedJump = 0; }
     bufferedJump = Math.max(0, bufferedJump-dt);
     if (height > 0 || velocity > 0) {
       height = Math.max(0, height + velocity*dt - 182.5*dt*dt);
@@ -68,17 +100,15 @@
     nextGap -= travelled;
     if (nextGap <= 0) {
       const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
-      obstacles.push({ x: 364, type });
-      nextGap = speed*(1.43 + Math.random()*.72);
+      obstacles.push({ x: 364, type, faixa: Pista.proximo(distance, spawned++) });
+      const recovery = Math.max(1.25,1.75-distance/18000);
+      nextGap = speed*(recovery + Math.random()*.60);
     }
     for (const obstacle of obstacles) obstacle.x -= travelled;
     obstacles = obstacles.filter(obstacle => obstacle.x + obstacle.type.width > 0);
     const formatted = format(Math.floor(distance/8));
     if (score.textContent !== formatted) score.textContent = formatted;
-    const hit = obstacles.some(obstacle =>
-      obstacle.x + obstacle.type.width - 2 > playerX + 6 && obstacle.x + 2 < playerX + 18 &&
-      height + 2 < obstacle.type.height
-    );
+    const hit = obstacles.some(item => Pista.colide(item, playerX, height, posture()));
     if (hit) finish();
   }
   function tick(now) {
@@ -106,6 +136,7 @@
     if (phase !== 'running') return;
     cancelAnimationFrame(frame);
     phase = 'paused';
+    releaseDuck();
     track.disabled = true;
     pause.textContent = 'Continuar';
     status.textContent = 'Corrida pausada.';
@@ -116,6 +147,7 @@
   start.addEventListener('click', () => {
     ranking.start();
     distance = height = velocity = nextGap = bufferedJump = 0;
+    spawned = rollTime = cooldown = 0; releaseDuck();
     obstacles = [];
     score.textContent = format(0);
     run();
@@ -123,12 +155,36 @@
   pause.addEventListener('click', () => phase === 'paused' ? run() : freeze());
   track.addEventListener('pointerdown', event => { if (event.isPrimary && event.button === 0) jump(); });
   track.addEventListener('click', event => { if (event.detail === 0) jump(); });
-  track.addEventListener('keydown', event => {
-    if (event.code === 'Space' || event.key === 'ArrowUp' || event.key === 'Enter') {
-      event.preventDefault();
-      if (!event.repeat) jump();
+  function releaseDuck() { duckHeld = false; duck.classList.remove('active'); }
+  function lower() {
+    if (phase !== 'running') return;
+    duckHeld = true; bufferedJump = 0; duck.classList.add('active');
+  }
+  function roll() {
+    if (phase !== 'running' || height > 0 || cooldown > 0) return;
+    bufferedJump = 0; rollTime = .60; cooldown = .85;
+  }
+  document.getElementById('jump').addEventListener('click', jump);
+  document.getElementById('roll').addEventListener('click', roll);
+  duck.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    duck.setPointerCapture(event.pointerId); lower();
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) duck.addEventListener(type,releaseDuck);
+  duck.addEventListener('keydown', e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); lower(); } });
+  duck.addEventListener('keyup', e => { if (['Enter',' '].includes(e.key)) releaseDuck(); });
+  duck.addEventListener('blur',releaseDuck);
+  const consoleEl = track.closest('.console');
+  consoleEl.addEventListener('keydown', event => {
+    if (phase !== 'running' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key.toLowerCase();
+    const action = { arrowdown:lower, s:lower, r:roll, arrowup:jump, w:jump }[key];
+    if (action || (event.target === track && [' ','enter'].includes(key))) {
+      event.preventDefault(); if (!event.repeat) (action || jump)();
     }
   });
+  window.addEventListener('keyup', event => { if (['ArrowDown','s','S'].includes(event.key)) releaseDuck(); });
+  window.addEventListener('blur', () => { releaseDuck(); freeze(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) freeze();
   });

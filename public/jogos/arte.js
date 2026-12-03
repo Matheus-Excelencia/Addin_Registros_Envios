@@ -172,18 +172,6 @@ const ArcadeArt = (() => {
       ctx.save(); ctx.globalAlpha=blend*blend*(3-2*blend); ctx.drawImage(dissolve,0,0); ctx.restore();
     } else paintRoute(ctx,distance,level);
   }
-  const icons = [
-    ['    aa     ','   abba    ','  abbcca   ','  abccca   ','  abbbba   ',' aabbbbaa  ','aabbccbbaa ','aa aaaa aa ','    ff     ','    f      '],
-    ['           ','    ooo    ','   oyyyo   ','  oyoyyyo  ','  oyyyyoo r','  oyyooorr ',' rrorrroy  ','rr oyyyo   ','    ooo    '],
-    ['    y      ','    yy     ','   yyyy    ','yyyyyyyyy  ',' yyyyyyy   ','  yyyyyn   ','  yyyyy    ',' yy  yyy   ',' y     y   '],
-    ['   ccccc   ','  cbbccbc  ',' cbbccccbc ',' cccbbccbc ',' cccbbcccc ','  ccccccc  ','   ccccc   '],
-    ['       oo  ','     oooy  ','   oooyy   ','  oooyy    ',' cyyyy     ','cbbbcc     ','cbbccc     ',' cccc      '],
-    ['    nn     ','   nccn    ','   nccn    ','  nccccn   ',' nccccccn  ','nncnnnncnn ','yyyyyyyyyy ','  y    y   '],
-    ['    rr    ','   rccr   ','  rcbccr  ',' rcbbcccr ','rccccccccr',' ryccccyr ','  ryyyy r ','   ryy r  ','    rr    '],
-    [' bb    bb  ',' bcb  bcb  ','  ccccc    ',' cbbccbbc  ','cbbnccnbbc ',' cccccccc  ','  ccppcc   ','   cccc    ']
-  ];
-  const iconPalette={a:'#31445c',b:'#83b9cb',c:'#a799d2',f:'#e98861',o:'#bb7058',y:'#f6c783',r:'#f4e4a1',n:'#29475c'};
-  function token(ctx,index,x,y,scale) { sprite(ctx,icons[index],iconPalette,x,y,scale); }
   function stars(ctx,color) {
     for (let i=0;i<58;i++) {
       const x=(i*79+11)%240,y=(i*i*7+17*i+9)%139;
@@ -197,7 +185,8 @@ const ArcadeArt = (() => {
       rect(ctx,x+3,y+4,39,51,'#16223b');
       rect(ctx,x,y,39,50,edge); rect(ctx,x+2,y+2,35,46,bg);
       rect(ctx,x+5,y+5,29,40,edge); rect(ctx,x+6,y+6,27,38,bg);
-      token(ctx,icon,x+8,y+14,2);
+      const item = icon === 2 ? obstacles.spreadsheet : obstacles.email;
+      ctx.save(); ctx.translate(x+7,y+35); ctx.scale(1.4,1.4); item.draw(ctx,0,0); ctx.restore();
     };
     card(82,34,'#657b90','#a1bbbe',2);
     card(112,52,'#eadbb3','#ffefcd',1);
@@ -215,8 +204,26 @@ const ArcadeArt = (() => {
       ctx.fillText(symbols[i],x+20,y+21);
     }
   }
+  function deskCover(ctx,check) {
+    rect(ctx,0,0,240,140,check?'#494667':'#205259');
+    stars(ctx,check?'#a89ebc':'#76aba3');
+    if (check) {
+      for(const [x,y] of [[77,31],[112,50]]) {
+        rect(ctx,x+3,y+4,45,55,'#272f46'); rect(ctx,x,y,45,55,'#f8edcd');
+        rect(ctx,x,y,45,10,'#927dae');
+        for(let i=0;i<4;i++){rect(ctx,x+6,y+17+i*8,6,3,'#75a597');rect(ctx,x+17,y+17+i*8,21,3,'#86928b');}
+      }
+    } else {
+      ctx.save(); ctx.translate(94,70); ctx.scale(2.8,2.8); obstacles.email.draw(ctx,0,0); ctx.restore();
+      for(let i=0;i<3;i++){
+        const x=77+i*30; rect(ctx,x,87,25,17,['#e8b36f','#7fb4aa','#a79acb'][i]);
+        rect(ctx,x+5,92,14,3,'#31474c');
+      }
+    }
+  }
   function cover(canvas,kind) {
     const ctx=canvas.getContext('2d');
+    if(kind==='triagem' || kind==='conferencia') return deskCover(ctx,kind==='conferencia');
     if(kind==='memoria') return spaceCover(ctx);
     if(kind==='sequencia') return neonCover(ctx);
     landscape(ctx,0);
@@ -226,5 +233,5 @@ const ArcadeArt = (() => {
     obstacles.email.draw(ctx,241,115);
     obstacles.sms.draw(ctx,302,115);
   }
-  return { cover, landscape, routes, routeAt, dinosaur, obstacles, token };
+  return { cover, landscape, routes, routeAt, dinosaur, obstacles };
 })();

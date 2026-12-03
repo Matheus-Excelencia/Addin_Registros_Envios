@@ -69,3 +69,16 @@ test('Comprimento, apelido, pontuações, origem e vínculo da partida são vali
   assert.equal((await request(await result('sequencia','Dino',900))).code,422);
   assert.equal((await request(null,'inexistente')).code,400);
 });
+
+test('Modos da expansão mantêm classificações separadas e ordenam pelo maior resultado',async()=>{
+  const {request,result}=fixture();
+  for(const board of ['pares-livre','pares-tempo','pares-jogadas','sequencia-tempo','triagem-livre','triagem-tempo','conferencia-livre','conferencia-tempo']){
+    const score=board.startsWith('pares-')?100:1;
+    const first=await request(await result(board,'Lua',score));
+    assert.equal(first.code,200);assert.equal(first.value.rows.length,1);
+    assert.equal((await request(null,board)).value.rows[0].score,score);
+  }
+  await request(await result('pares-tempo','Sol',300));
+  assert.deepEqual((await request(null,'pares-tempo')).value.rows.map(r=>r.score),[300,100]);
+  assert.equal((await request(await result('pares-tempo','Sol',99999))).code,422);
+});
