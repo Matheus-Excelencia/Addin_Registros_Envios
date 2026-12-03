@@ -1,0 +1,138 @@
+import type { Result, FieldType } from './workbook';
+import { failure } from './errors';
+import { DISCOVERY_LIMITS, validRegion, type InventoryReadPort, type InferredType } from './inventory';
+import type { NumberFormatKind } from './number-format';
+import { selectDestination, validateDraft, createDraft, editDraft, FIELD_TYPES, type DestinationSelection, type MappingDraft, type DraftField } from './mapping';
+
+/** MAP-003 v1: structural evidence, not authorization or a write token. */
+export const SCHEMA_VERSION = 1 as const;
+export const SCHEMA_LIMITS = Object.freeze({ columns: DISCOVERY_LIMITS.columns, fields: DISCOVERY_LIMITS.columns, canonicalChars: 262144 });
+export interface SchemaColumn {
+  readonly index: number;
+  readonly header: string;
+  readonly normalizedHeader: string;
+  readonly inferredType: InferredType;
+  readonly formats: readonly NumberFormatKind[];
+}
+export interface SchemaBinding {
+  readonly fieldId: string;
+  readonly columnIndex: number;
+  readonly type: FieldType;
+}
+export interface SchemaSnapshot {
+  readonly version: typeof SCHEMA_VERSION;
+  readonly scope: 'demo';
+  readonly workbookId: string;
+  readonly worksheetId: string;
+  readonly worksheetName: string;
+  readonly tableId: string | null;
+  readonly tableName: string | null;
+  readonly startRow: number;
+  readonly startColumn: number;
+  readonly headerRow: number;
+  readonly columnCount: number;
+  readonly columns: readonly SchemaColumn[];
+  readonly bindings: readonly SchemaBinding[];
+}
+export type SchemaIssueCode = 'unsupported-version' | 'invalid-snapshot' | 'workbook-changed' | 'worksheet-changed' | 'table-changed' | 'geometry-changed' | 'column-added' | 'column-removed' | 'header-changed' | 'type-changed' | 'format-changed' | 'binding-changed';
+export interface SchemaIssue { readonly code: SchemaIssueCode; readonly columnIndex?: number; }
+export interface SchemaComparison { readonly compatible: boolean; readonly issues: readonly SchemaIssue[]; }
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= DISCOVERY_LIMITS.textLength;
+const id = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+const normalize = (v: string) => v.normalize('NFKC').trim().toLowerCase();
+const types: readonly InferredType[] = ['empty','text','integer','decimal','boolean','mixed','currency','percent','date','time','datetime','duration'];
+const formats: readonly NumberFormatKind[] = ['number','currency','percent','date','time','datetime','duration','unknown'];
+const ordered = <T extends string>(values: readonly T[]): T[] => [...new Set(values)].sort();
+const byId = (a: SchemaBinding,b: SchemaBinding) => a.fieldId < b.fieldId ? -1 : a.fieldId > b.fieldId ? 1 : 0;
+
+/** Reject incomplete width and ambiguous headers, including unbound columns. */
+export function snapshotDraft(draft: MappingDraft): Result<SchemaSnapshot> {
+  try {
+    if(draft.state !== 'confirmed' || validateDraft(draft).length) return failure('invalid-input');
+    return fromDraft(draft);
+  }catch{return failure('invalid-input');}
+}
+function fromDraft(draft: MappingDraft): Result<SchemaSnapshot> {
+  const d=draft.destination;
+  if(d.scope.kind!=='demo'||d.region.columnCount>SCHEMA_LIMITS.columns||d.columns.length!==d.region.columnCount||!validRegion(d.region))return failure('invalid-input');
+  const columns: SchemaColumn[]=[];
+  const seen=new Set<string>();
+  for(let i=0;i<d.columns.length;i++){
+    const c=d.columns[i];
+    if(!c||c.columnIndex!==d.region.startColumn+i||!text(c.header)||c.duplicate||!types.includes(c.type)||!Array.isArray(c.formatKinds)||c.formatKinds.length>formats.length||c.formatKinds.some(f=>!formats.includes(f)))return failure('invalid-input');
+    const key=normalize(c.header);
+    if(!text(key)||seen.has(key))return failure('invalid-input');
+    seen.add(key);
+    columns.push({index:c.columnIndex,header:c.header,normalizedHeader:key,inferredType:c.type,formats:ordered(c.formatKinds)});
+  }
+  const s:SchemaSnapshot={version:SCHEMA_VERSION,scope:'demo',workbookId:d.scope.id,worksheetId:d.worksheetId,worksheetName:d.worksheetName,tableId:d.tableId,tableName:d.tableName,startRow:d.region.startRow,startColumn:d.region.startColumn,headerRow:d.headerRow,columnCount:d.region.columnCount,columns,bindings:draft.fields.map(f=>({fieldId:f.id,columnIndex:f.columnIndex,type:f.type})).sort(byId)};
+  return canonicalSchema(s).ok?{ok:true,value:s}:failure('invalid-input');
+}
+
+/** Fixed positional encoding, no locale-dependent sort, no record values or labels.
+ * Full canonical text is compared in v1; no digest or persistence. */
+export function canonicalSchema(s: SchemaSnapshot): Result<string> {
+  try{
+    if(!s||s.version!==SCHEMA_VERSION||s.scope!=='demo'||!id(s.workbookId)||!text(s.worksheetId)||!text(s.worksheetName)||
+       (s.tableId===null?s.tableName!==null:!text(s.tableId)||!text(s.tableName))||
+       !Number.isSafeInteger(s.headerRow)||s.headerRow<s.startRow||s.headerRow>=1048576||
+       !validRegion({startRow:s.startRow,startColumn:s.startColumn,rowCount:1,columnCount:s.columnCount})||
+       s.columnCount>SCHEMA_LIMITS.columns||!Array.isArray(s.columns)||s.columns.length!==s.columnCount||
+       !Array.isArray(s.bindings)||!s.bindings.length||s.bindings.length>SCHEMA_LIMITS.fields)return failure('invalid-input');
+    if(s.tableId!==null&&s.headerRow!==s.startRow)return failure('invalid-input');
+    const names=new Set<string>(), indices=new Set<number>(), ids=new Set<string>(), bound=new Set<number>();
+    const columns=Array.from(s.columns,(c,i)=>{
+      if(!c||c.index!==s.startColumn+i||!text(c.header)||!text(c.normalizedHeader)||c.normalizedHeader!==normalize(c.header)||names.has(c.normalizedHeader)||!types.includes(c.inferredType)||!Array.isArray(c.formats)||c.formats.length>formats.length||Array.from(c.formats).some(f=>!formats.includes(f)))throw Error('invalid');
+      names.add(c.normalizedHeader);indices.add(c.index);
+      return [c.index,c.header,c.normalizedHeader,c.inferredType,ordered(c.formats)];
+    });
+    const bindings=Array.from(s.bindings,b=>{
+      if(!b||!id(b.fieldId)||ids.has(b.fieldId)||!indices.has(b.columnIndex)||bound.has(b.columnIndex)||!FIELD_TYPES.includes(b.type))throw Error('invalid');
+      ids.add(b.fieldId);bound.add(b.columnIndex);return {fieldId:b.fieldId,columnIndex:b.columnIndex,type:b.type};
+    }).sort(byId).map(b=>[b.fieldId,b.columnIndex,b.type]);
+    const value=JSON.stringify([SCHEMA_VERSION,s.scope,s.workbookId,s.worksheetId,s.worksheetName,s.tableId,s.tableName,s.startRow,s.startColumn,s.headerRow,s.columnCount,columns,bindings]);
+    return value.length<=SCHEMA_LIMITS.canonicalChars?{ok:true,value}:failure('invalid-input');
+  }catch{return failure('invalid-input');}
+}
+export function compareSchemas(expected:SchemaSnapshot,current:SchemaSnapshot):SchemaComparison {
+  const fail=(code:SchemaIssueCode):SchemaComparison=>({compatible:false,issues:[{code}]});
+  if(!expected||!current)return fail('invalid-snapshot');
+  if(expected.version!==SCHEMA_VERSION||current.version!==SCHEMA_VERSION)return fail('unsupported-version');
+  const a=canonicalSchema(expected),b=canonicalSchema(current);
+  if(!a.ok||!b.ok)return fail('invalid-snapshot');
+  if(expected.workbookId!==current.workbookId)return fail('workbook-changed');
+  if(expected.worksheetId!==current.worksheetId||expected.worksheetName!==current.worksheetName)return fail('worksheet-changed');
+  if(expected.tableId!==current.tableId||expected.tableName!==current.tableName)return fail('table-changed');
+  if(a.value===b.value)return {compatible:true,issues:[]};
+  const issues:SchemaIssue[]=[];
+  if(expected.startRow!==current.startRow||expected.startColumn!==current.startColumn||expected.headerRow!==current.headerRow||expected.columnCount!==current.columnCount)issues.push({code:'geometry-changed'});
+  const old=new Map(expected.columns.map(c=>[c.index,c])), now=new Map(current.columns.map(c=>[c.index,c]));
+  for(const c of expected.columns){
+    const n=now.get(c.index);
+    if(!n){issues.push({code:'column-removed',columnIndex:c.index});continue;}
+    if(c.header!==n.header)issues.push({code:'header-changed',columnIndex:c.index});
+    if(c.inferredType!==n.inferredType)issues.push({code:'type-changed',columnIndex:c.index});
+    if(JSON.stringify(ordered(c.formats))!==JSON.stringify(ordered(n.formats)))issues.push({code:'format-changed',columnIndex:c.index});
+  }
+  for(const c of current.columns)if(!old.has(c.index))issues.push({code:'column-added',columnIndex:c.index});
+  const bindingKey=(s:SchemaSnapshot)=>JSON.stringify([...s.bindings].sort(byId).map(f=>[f.fieldId,f.columnIndex,f.type]));
+  if(bindingKey(expected)!==bindingKey(current))issues.push({code:'binding-changed'});
+  return {compatible:false,issues:issues.length?issues:[{code:'invalid-snapshot'}]};
+}
+/** Bounded read using MAP-001/002. Captures evidence, not a confirmed profile.
+ * Type review is a separate MAP-002 decision; changed types must remain observable. */
+export async function captureSchema(port:InventoryReadPort,selection:DestinationSelection,fields:readonly DraftField[]):Promise<Result<SchemaSnapshot>> {
+  try{
+    if(selection.scope.kind!=='demo'||!Array.isArray(fields)||!fields.length||fields.length>SCHEMA_LIMITS.fields)return failure('invalid-input');
+    const copied=fields.map(f=>({...f}));
+    const selected=await selectDestination(port,{...selection,scope:{...selection.scope}});
+    if(!selected.ok)return selected;
+    const draft=editDraft(createDraft(selected.value),copied);
+    if(validateDraft(draft).some(i=>i.code!=='review-type'))return failure('invalid-input');
+    return fromDraft(draft);
+  }catch{return failure('unavailable');}
+}
+export function schemaMessage(code:SchemaIssueCode):string {
+  const messages:Record<SchemaIssueCode,string>={'unsupported-version':'Versão de esquema incompatível.','invalid-snapshot':'Estrutura incompleta ou inválida.','workbook-changed':'A pasta de trabalho mudou.','worksheet-changed':'A aba mudou.','table-changed':'A tabela mudou.','geometry-changed':'A região de destino mudou.','column-added':'Coluna adicionada.','column-removed':'Coluna removida.','header-changed':'Cabeçalho alterado.','type-changed':'Tipo identificado alterado.','format-changed':'Formato identificado alterado.','binding-changed':'Vínculo alterado.'};
+  return messages[code];
+}
