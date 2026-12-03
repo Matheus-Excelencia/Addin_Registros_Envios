@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrida Jurássica | Registra</title>
+  <link rel="icon" href="../assets/brand-registros.svg">
+  <link rel="stylesheet" href="../design-foundation.css">
+  <link rel="stylesheet" href="fliperama.css">
+  <script defer src="arte.js"></script>
+  <script defer src="fliperama.js"></script>
+  <script defer src="corrida.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topinner">
+      <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
+      <span class="divider" aria-hidden="true"></span><a class="arcade-brand" href="../jogos.html">Fliperama</a>
+      <div class="nav-actions"><a class="back" href="../jogos.html">← <span>Voltar aos jogos</span></a>
+      <button id="theme" class="theme" type="button" aria-label="Alternar tema"><span aria-hidden="true">◐</span></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="game-head">
+      <span class="genre corrida"><i aria-hidden="true"></i>Corrida</span>
+      <h1>Corrida Jurássica<span>.</span></h1><p>Salte os cactos e veja até onde seu dinossauro consegue chegar.</p>
+    </div>
+    <section class="console corrida" aria-label="Área do jogo">
+      <div class="scores">
+        <div><span>Distância</span><strong id="score">0 m</strong></div>
+        <div><span>Recorde</span><strong id="record">—</strong></div>
+      </div>
+      <button type="button" class="track" id="track" aria-label="Pista. Pular com espaço, seta para cima ou toque." disabled>
+        <canvas width="360" height="140" id="scene" aria-hidden="true"></canvas>
+      </button>
+      <div class="controls">
+        <p id="status" role="status">Pronto para correr?</p>
+        <div class="buttons"><button id="start" class="primary" type="button">Começar</button><button type="button" class="secondary" id="pause" hidden>Pausar</button></div>
+      </div>
+    </section>
+    <p class="instructions"><strong>Como jogar</strong> Pule com a barra de espaço, a seta ↑ ou um toque na pista.</p>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </main>
+  <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>
+</body>
+</html>
