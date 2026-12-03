@@ -244,3 +244,6 @@ O responsável declarou aprovação de 5/5 critérios na demonstração local: b
 
 ## 25. MAP-003 incremento 01 — 03/12/2026
 Autorizado exclusivamente em fixtures após aceite MAP-002 (254 testes, 25 critérios visuais). Implementação core/schema.ts: snapshot v1, representação canônica integral, comparação estrutural e diagnóstico, limites e isolamento demo. [Plano e limitações](motor-planilhas/F2-MAP-003-PLANO.md). CI deve confirmar 12 cenários novos. Sem remapeamento, escrita, UI de produção, publicação, F3/F4. Excel real pendente.
+
+## 26. MAP-003 incremento 02 — 03/12/2026
+Base 6732594, CI 47114360094: 266/266. Revalidação por duas observações limitadas, diagnóstico de bloqueios e divergências, identidade demo e metadados verificados, sem remapeamento ou escrita. [Plano e limitações](motor-planilhas/F2-MAP-003-PLANO.md). 14 testes novos propostos, CI deve confirmar. Office real e MAP-001/MAP-002 integral pendentes; sem UI, REV-002, F3/F4 ou publicação.

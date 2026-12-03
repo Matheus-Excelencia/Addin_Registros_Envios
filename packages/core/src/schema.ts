@@ -1,12 +1,12 @@
-import type { Result, FieldType } from './workbook';
+import type { Result, FieldType, FailureCode } from './workbook';
 import { failure } from './errors';
-import { DISCOVERY_LIMITS, validRegion, type InventoryReadPort, type InferredType } from './inventory';
+import { DISCOVERY_LIMITS, validRegion, validMetadata, inspectWindow, inspectTable, type InventoryReadPort, type InferredType, type HeaderCandidate } from './inventory';
 import type { NumberFormatKind } from './number-format';
 import { selectDestination, validateDraft, createDraft, editDraft, FIELD_TYPES, type DestinationSelection, type MappingDraft, type DraftField } from './mapping';
 
 /** MAP-003 v1: structural evidence, not authorization or a write token. */
 export const SCHEMA_VERSION = 1 as const;
-export const SCHEMA_LIMITS = Object.freeze({ columns: DISCOVERY_LIMITS.columns, fields: DISCOVERY_LIMITS.columns, canonicalChars: 262144 });
+export const SCHEMA_LIMITS = Object.freeze({ columns: DISCOVERY_LIMITS.columns, fields: DISCOVERY_LIMITS.columns, canonicalChars: 262144, revalidationPasses: 2 });
 export interface SchemaColumn {
   readonly index: number;
   readonly header: string;
@@ -132,6 +132,95 @@ export async function captureSchema(port:InventoryReadPort,selection:Destination
     return fromDraft(draft);
   }catch{return failure('unavailable');}
 }
+/** Independent observation: missing bindings must not hide structural divergence. */
+export type ObservationIssueCode = 'invalid-baseline' | 'identity-mismatch' | 'destination-missing' | 'invalid-metadata' | 'width-limit' | 'header-unavailable' | 'ambiguous-header' | 'read-failed' | 'unstable-observation' | 'binding-unavailable';
+export interface ObservationIssue { readonly code: ObservationIssueCode; readonly cause?: FailureCode; }
+export type RevalidationResult =
+  | { readonly status: 'compatible'; readonly issues: readonly [] }
+  | { readonly status: 'incompatible'; readonly issues: readonly SchemaIssue[] }
+  | { readonly status: 'blocked'; readonly issues: readonly ObservationIssue[] };
+type Observation = { readonly ok:true; readonly snapshot:SchemaSnapshot; readonly missingBindings:boolean } | { readonly ok:false; readonly issue:ObservationIssue };
+const blocked = (code:ObservationIssueCode,cause?:FailureCode):Observation => ({ok:false,issue:cause===undefined?{code}:{code,cause}});
+
+/** Two bounded observations; never expands the window or scans for a replacement header.
+ * Uses only the selected sheet/table and the original absolute header row. */
+async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<Observation>{
+  try{
+    const scope=await port.identify();
+    if(!scope.ok)return blocked('read-failed',scope.code);
+    if(scope.value.kind!=='demo'||scope.value.id!==baseline.workbookId)return blocked('identity-mismatch');
+    const meta=await port.describeSheet(baseline.worksheetId);
+    if(!meta.ok)return blocked(meta.code==='invalid-input'?'destination-missing':'read-failed',meta.code);
+    if(!validMetadata(meta.value)||meta.value.id!==baseline.worksheetId)return blocked('invalid-metadata');
+    const table=baseline.tableId===null?null:meta.value.tables.find(t=>t.id===baseline.tableId);
+    if(baseline.tableId!==null&&!table)return blocked('destination-missing');
+    const region=table??meta.value.used;
+    if(!region)return blocked('destination-missing');
+    if(region.columnCount>SCHEMA_LIMITS.columns)return blocked('width-limit');
+    const headerRow=table?table.startRow:baseline.headerRow;
+    if(headerRow<region.startRow||headerRow>=region.startRow+region.rowCount)return blocked('header-unavailable');
+    let candidate:HeaderCandidate|null|undefined;
+    if(table){
+      const result=await inspectTable(port,baseline.worksheetId,table.id);
+      if(!result.ok)return blocked(result.code==='schema-changed'?'unstable-observation':'read-failed',result.code);
+      candidate=result.value.candidate;
+    }else{
+      const result=await inspectWindow(port,{worksheetId:baseline.worksheetId,startRow:headerRow,startColumn:region.startColumn,rowCount:Math.min(DISCOVERY_LIMITS.rows,region.startRow+region.rowCount-headerRow),columnCount:region.columnCount});
+      if(!result.ok)return blocked(result.code==='schema-changed'?'unstable-observation':'read-failed',result.code);
+      candidate=result.value.find(c=>c.rowIndex===headerRow);
+    }
+    if(!candidate||candidate.rowIndex!==headerRow||candidate.columns.length!==region.columnCount)return blocked('header-unavailable');
+    const columns:SchemaColumn[]=[];
+    const names=new Set<string>();
+    for(const c of candidate.columns){
+      if(!text(c.header)||c.duplicate)return blocked('ambiguous-header');
+      const key=normalize(c.header);
+      if(names.has(key))return blocked('ambiguous-header');
+      names.add(key);
+      columns.push({index:c.columnIndex,header:c.header,normalizedHeader:key,inferredType:c.type,formats:ordered(c.formatKinds)});
+    }
+    const after=await port.describeSheet(baseline.worksheetId);
+    if(!after.ok)return blocked('read-failed',after.code);
+    if(!validMetadata(after.value)||after.value.id!==baseline.worksheetId)return blocked('invalid-metadata');
+    const afterScope=await port.identify();
+    if(!afterScope.ok)return blocked('read-failed',afterScope.code);
+    if(afterScope.value.kind!=='demo'||afterScope.value.id!==baseline.workbookId)return blocked('unstable-observation');
+    const shape=(m:typeof meta.value)=>{
+      const t=baseline.tableId===null?null:m.tables.find(x=>x.id===baseline.tableId);
+      const r=t??m.used;
+      return JSON.stringify([m.id,m.name,t?.id??null,t?.name??null,r&&[r.startRow,r.startColumn,r.rowCount,r.columnCount]]);
+    };
+    if(shape(meta.value)!==shape(after.value))return blocked('unstable-observation');
+    const indices=new Set(columns.map(c=>c.index));
+    const bindings=baseline.bindings.filter(b=>indices.has(b.columnIndex)).map(b=>({...b}));
+    const missingBindings=bindings.length!==baseline.bindings.length;
+    // A removed last binding cannot be encoded as a valid v1 schema. Fail closed.
+    if(!bindings.length)return blocked('binding-unavailable');
+    const snapshot:SchemaSnapshot={version:SCHEMA_VERSION,scope:'demo',workbookId:baseline.workbookId,worksheetId:meta.value.id,worksheetName:meta.value.name,tableId:table?.id??null,tableName:table?.name??null,startRow:region.startRow,startColumn:region.startColumn,headerRow,columnCount:region.columnCount,columns,bindings};
+    if(!canonicalSchema(snapshot).ok)return blocked('invalid-metadata');
+    return {ok:true,snapshot,missingBindings};
+  }catch{return blocked('read-failed','unavailable');}
+}
+
+/** No retries, writes, persistence or remapping. Equal observations do not prove atomicity. */
+export async function revalidateSchema(port:InventoryReadPort,expected:SchemaSnapshot):Promise<RevalidationResult>{
+  const stop=(issue:ObservationIssue):RevalidationResult=>({status:'blocked',issues:[issue]});
+  if(!canonicalSchema(expected).ok)return stop({code:'invalid-baseline'});
+  // Copy before any await: caller mutations cannot redefine the baseline mid-read.
+  const baseline:SchemaSnapshot={...expected,columns:expected.columns.map(c=>({...c,formats:[...c.formats]})),bindings:expected.bindings.map(b=>({...b}))};
+  const first=await observe(port,baseline);
+  if(!first.ok)return stop(first.issue);
+  const second=await observe(port,baseline);
+  if(!second.ok)return stop(second.issue);
+  if(!compareSchemas(first.snapshot,second.snapshot).compatible||first.missingBindings!==second.missingBindings)return stop({code:'unstable-observation'});
+  const comparison=compareSchemas(baseline,second.snapshot);
+  return comparison.compatible&&!second.missingBindings?{status:'compatible',issues:[]}:{status:'incompatible',issues:comparison.issues};
+}
+export function observationMessage(code:ObservationIssueCode):string{
+  const messages:Record<ObservationIssueCode,string>={'invalid-baseline':'Configuração estrutural inválida ou versão incompatível.','identity-mismatch':'Pasta de trabalho diferente da configurada.','destination-missing':'Destino original indisponível.','invalid-metadata':'Informações da planilha inconsistentes.','width-limit':'Não foi possível conferir todas as colunas.','header-unavailable':'Cabeçalho original não encontrado.','ambiguous-header':'Cabeçalhos vazios ou repetidos.','read-failed':'Não foi possível consultar a estrutura.','unstable-observation':'A estrutura mudou durante a consulta. Tente novamente.','binding-unavailable':'Colunas vinculadas não estão disponíveis.'};
+  return messages[code];
+}
+
 export function schemaMessage(code:SchemaIssueCode):string {
   const messages:Record<SchemaIssueCode,string>={'unsupported-version':'Versão de esquema incompatível.','invalid-snapshot':'Estrutura incompleta ou inválida.','workbook-changed':'A pasta de trabalho mudou.','worksheet-changed':'A aba mudou.','table-changed':'A tabela mudou.','geometry-changed':'A região de destino mudou.','column-added':'Coluna adicionada.','column-removed':'Coluna removida.','header-changed':'Cabeçalho alterado.','type-changed':'Tipo identificado alterado.','format-changed':'Formato identificado alterado.','binding-changed':'Vínculo alterado.'};
   return messages[code];
