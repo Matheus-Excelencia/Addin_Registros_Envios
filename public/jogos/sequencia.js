@@ -6,6 +6,9 @@
   const status = document.getElementById('status');
   const score = document.getElementById('score');
   const record = Fliperama.record('sequencia', String);
+  const ranking = sharedRanking('sequencia', value => value + (value === 1 ? ' rodada' : ' rodadas'));
+  const level = document.getElementById('level');
+  const tempos = [{ name: 'Calmo', ms: 890 }, { name: 'Groove', ms: 740 }, { name: 'Turbo', ms: 620 }];
   const timers = new Set();
   let phase = 'ready';
   let sequence = [];
@@ -33,7 +36,10 @@
     phase = 'show';
     input(false);
     status.textContent = 'Observe a sequência da rodada ' + sequence.length + '.';
-    const step = Math.max(610, 900 - sequence.length*17);
+    const tier = Math.min(2, Math.floor((sequence.length-1)/4));
+    const step = tempos[tier].ms;
+    level.textContent = (tier+1) + ' · ' + tempos[tier].name;
+    document.getElementById('pads').dataset.tempo = tier;
     sequence.forEach((which, index) => {
       const time = 450 + index*step;
       later(() => {
@@ -57,6 +63,7 @@
     if (which !== sequence[position]) {
       clear();
       phase = 'over';
+      ranking.finish(sequence.length-1);
       input(false);
       status.textContent = 'Fim de jogo. A próxima tecla era ' + (sequence[position]+1) + '.';
       start.textContent = 'Jogar de novo';
@@ -88,6 +95,7 @@
   }
   start.addEventListener('click', () => {
     if (phase !== 'paused') {
+      ranking.start();
       sequence = [];
       score.textContent = '0';
       newRound();
@@ -99,6 +107,7 @@
   });
   pads.forEach((pad,index) => pad.addEventListener('click', () => choose(index)));
   document.addEventListener('keydown', event => {
+    if (event.target.closest('input, select, textarea, [contenteditable]')) return;
     if (event.altKey || event.ctrlKey || event.metaKey || !/^[1-4]$/.test(event.key) || phase !== 'input') return;
     event.preventDefault();
     if (!event.repeat) choose(Number(event.key)-1);

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="fliperama.css">
   <script defer src="arte.js"></script>
   <script defer src="fliperama.js"></script>
+  <script defer src="ranking.js"></script>
   <script defer src="memoria.js"></script>
 </head>
 <body>
@@ -23,20 +24,34 @@
   <main class="wrap">
     <div class="game-head">
       <span class="genre memoria"><i aria-hidden="true"></i>Memória</span>
-      <h1>Pares em Órbita<span>.</span></h1><p>Vire as cartas e encontre os seis pares da galáxia.</p>
+      <h1>Pares em Órbita<span>.</span></h1><p>Vire as cartas e encontre os pares da galáxia.</p>
     </div>
     <section class="console memoria" aria-label="Área do jogo">
       <div class="scores">
         <div><span>Jogadas</span><strong id="score">0</strong></div>
+        <label class="level"><span>Nível</span><select id="difficulty"><option value="4">Fácil · 4 pares</option><option value="6" selected>Médio · 6 pares</option><option value="8">Difícil · 8 pares</option></select></label>
         <div><span>Melhor partida</span><strong id="record">—</strong></div>
       </div>
       <div class="memory-board" id="board" role="group" aria-label="Cartas do jogo"></div>
       <div class="controls">
-        <p id="status" role="status">Encontre os seis pares.</p>
-        <div class="buttons"><button id="start" class="primary" type="button">Começar</button></div>
+        <p id="status" role="status">Escolha o nível e encontre os pares.</p>
+        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
     <p class="instructions"><strong>Como jogar</strong> Escolha duas cartas por vez. Use o toque, o mouse ou Tab e Enter.</p>
+    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
+        <h2 id="ranking-title">Ranking de partidas</h2></div>
+        <button class="secondary refresh" type="button">Atualizar</button></div>
+      <p class="rank-rule">Vence quem encontrar todos os pares em menos jogadas no nível escolhido.</p>
+      <form hidden>
+        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
+        <button class="primary" type="submit">Enviar partida</button>
+        <output aria-live="polite"></output>
+      </form>
+      <p class="rank-message" role="status">Carregando…</p>
+      <ol aria-label="Melhores partidas"></ol>
+    </section>
     <noscript>Ative o JavaScript para jogar.</noscript>
   </main>
   <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>

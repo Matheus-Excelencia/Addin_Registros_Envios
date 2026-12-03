@@ -1,12 +1,19 @@
 'use strict';
 
 (() => {
-  const names = ['Foguete', 'Planeta com anéis', 'Estrela', 'Lua', 'Cometa', 'Disco voador'];
+  const names = ['Foguete', 'Planeta com anéis', 'Estrela', 'Lua', 'Cometa', 'Disco voador', 'Cristal', 'Alienígena'];
   const board = document.getElementById('board');
   const start = document.getElementById('start');
   const status = document.getElementById('status');
   const score = document.getElementById('score');
-  const record = Fliperama.record('memoria', value => value + (value === 1 ? ' jogada' : ' jogadas'), true);
+  const format = value => value + ' jogadas';
+  const difficulty = document.getElementById('difficulty');
+  let target = Number(difficulty.value);
+  const ranking = sharedRanking('memoria-' + target, format);
+  function personalBest() {
+    return Fliperama.record(target === 6 ? 'memoria' : 'memoria-' + target, format, true);
+  }
+  let record = personalBest();
   let deck = [];
   let first = null;
   let pending;
@@ -19,20 +26,8 @@
     button.classList.toggle('open', face);
     button.classList.toggle('matched', matched);
     button.setAttribute('aria-disabled', String(!playing || face));
-    let label = 'Carta ' + (index+1);
-    if (face) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 16; canvas.height = 14;
-      canvas.className = 'tile-art';
-      canvas.setAttribute('aria-hidden','true');
-      ArcadeArt.token(canvas.getContext('2d'),deck[index],2,2,1);
-      button.replaceChildren(canvas);
-      label += ', ' + names[deck[index]] + (matched ? ', par encontrado' : '');
-    } else {
-      button.textContent = '✦';
-      label += ', virada para baixo';
-    }
-    button.setAttribute('aria-label', label);
+    const side = face ? names[deck[index]] + (matched ? ', par encontrado' : '') : 'virada para baixo';
+    button.setAttribute('aria-label', 'Carta ' + (index+1) + ', ' + side);
   }
   function turn(index) {
     if (!playing || pending !== undefined || board.children[index].classList.contains('open')) return;
@@ -50,13 +45,13 @@
       show(previous,true,true);
       show(index,true,true);
       pairs++;
-      if (pairs === names.length) {
+      if (pairs === target) {
         playing = false;
         status.textContent = 'Você encontrou todos os pares em ' + moves + ' jogadas!';
-        record(moves);
+        record(moves); ranking.finish(moves);
         start.textContent = 'Jogar de novo';
       } else {
-        status.textContent = 'Par de ' + names[deck[index]].toLowerCase() + '! ' + pairs + ' de 6 pares.';
+        status.textContent = 'Par de ' + names[deck[index]].toLowerCase() + '! ' + pairs + ' de ' + target + ' pares.';
       }
     } else {
       status.textContent = names[deck[previous]] + ' e ' + names[deck[index]] + '. Tente outro par.';
@@ -73,7 +68,7 @@
     first = null;
     moves = pairs = 0;
     score.textContent = '0';
-    deck = names.flatMap((_,i) => [i,i]);
+    deck = names.slice(0,target).flatMap((_,i) => [i,i]);
     for (let i=deck.length-1;i>0;i--) {
       const j = Math.floor(Math.random()*(i+1));
       [deck[i],deck[j]] = [deck[j],deck[i]];
@@ -84,16 +79,34 @@
       button.type = 'button';
       button.className = 'memory-tile';
       button.disabled = !active;
-      board.append(button);
+      const sides = document.createElement('span');
+      sides.className = 'card-sides';
+      sides.setAttribute('aria-hidden','true');
+      const back = document.createElement('span');
+      back.className = 'card-back'; back.textContent = '✦';
+      const face = document.createElement('span'); face.className = 'card-face';
+      const art = document.createElement('canvas');
+      art.width = 16; art.height = 14; art.className = 'tile-art';
+      ArcadeArt.token(art.getContext('2d'),deck[index],2,2,1);
+      face.append(art); sides.append(back, face); button.append(sides); board.append(button);
       show(index,false);
       button.addEventListener('click', () => turn(index));
     });
     if (active) {
+      ranking.start('memoria-' + target);
       start.textContent = 'Recomeçar';
       status.textContent = 'Escolha a primeira carta.';
       board.firstElementChild.focus({preventScroll:true});
     }
   }
+  difficulty.addEventListener('change', () => {
+    target = Number(difficulty.value);
+    ranking.reset('memoria-' + target);
+    record = personalBest();
+    reset(false);
+    start.textContent = 'Começar';
+    status.textContent = 'Encontre ' + target + ' pares.';
+  });
   start.addEventListener('click', () => reset(true));
   reset(false);
 })();

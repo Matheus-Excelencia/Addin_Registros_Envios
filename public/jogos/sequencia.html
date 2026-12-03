@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="fliperama.css">
   <script defer src="arte.js"></script>
   <script defer src="fliperama.js"></script>
+  <script defer src="ranking.js"></script>
   <script defer src="sequencia.js"></script>
 </head>
 <body>
@@ -28,6 +29,7 @@
     <section class="console sequencia" aria-label="Área do jogo">
       <div class="scores">
         <div><span>Rodadas completas</span><strong id="score">0</strong></div>
+        <div class="level"><span>Ritmo</span><strong id="level">1 · Calmo</strong></div>
         <div><span>Recorde</span><strong id="record">—</strong></div>
       </div>
       <div class="pads" id="pads" role="group" aria-label="Teclas de sequência">
@@ -38,10 +40,23 @@
       </div>
       <div class="controls">
         <p id="status" role="status">Pronto para o primeiro pulso?</p>
-        <div class="buttons"><button id="start" class="primary" type="button">Começar</button></div>
+        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
-    <p class="instructions"><strong>Como jogar</strong> Observe a ordem. Depois, toque nos símbolos ou use as teclas de 1 a 4.</p>
+    <p class="instructions"><strong>Como jogar</strong> Observe a ordem. Depois, toque nos símbolos ou use as teclas de 1 a 4. O ritmo muda nas rodadas 5 e 9.</p>
+    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
+        <h2 id="ranking-title">Ranking de partidas</h2></div>
+        <button class="secondary refresh" type="button">Atualizar</button></div>
+      <p class="rank-rule">Vence quem completar mais rodadas.</p>
+      <form hidden>
+        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
+        <button class="primary" type="submit">Enviar partida</button>
+        <output aria-live="polite"></output>
+      </form>
+      <p class="rank-message" role="status">Carregando…</p>
+      <ol aria-label="Melhores partidas"></ol>
+    </section>
     <noscript>Ative o JavaScript para jogar.</noscript>
   </main>
   <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>

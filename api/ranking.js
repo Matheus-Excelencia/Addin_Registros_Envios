@@ -1,0 +1,88 @@
+'use strict';
+
+const { createHmac, randomUUID, timingSafeEqual } = require('node:crypto');
+const { get, put, BlobPreconditionFailedError } = require('@vercel/blob');
+
+const boards = new Set(['corrida', 'sequencia', 'memoria-4', 'memoria-6', 'memoria-8']);
+const limit = 10;
+const day = 86400000;
+
+function signature(board, stamp, id) {
+  return createHmac('sha256', process.env.BLOB_READ_WRITE_TOKEN)
+    .update(['registra-arcade-v1', board, stamp, id].join(':')).digest('hex');
+}
+function startRun(board) {
+  const stamp = String(Date.now());
+  const id = randomUUID();
+  return [stamp, id, signature(board, stamp, id)].join('.');
+}
+function readRun(board, token) {
+  const parts = /^(\d{13})\.([a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(String(token));
+  if (!parts) return null;
+  const [, stamp, id, mac] = parts;
+  if (!timingSafeEqual(Buffer.from(mac), Buffer.from(signature(board, stamp, id)))) return null;
+  const seconds = (Date.now() - Number(stamp)) / 1000;
+  return seconds >= 0 && seconds < day / 1000 ? { id, seconds } : null;
+}
+function validScore(board, score, seconds) {
+  if (!Number.isSafeInteger(score) || score <= 0) return false;
+  // A pequena margem permite começar a jogar enquanto o pedido de início está em trânsito.
+  if (board === 'corrida') return score <= 22 * (seconds + 5);
+  if (board === 'sequencia') return score * (score + 1) * .22 <= seconds + 5;
+  return score >= Number(board.split('-')[1]) && score <= 100000;
+}
+async function readBoard(path) {
+  const file = await get(path, { access: 'private', useCache: false });
+  if (!file) return { rows: [], etag: null };
+  return { rows: await new Response(file.stream).json(), etag: file.blob.etag };
+}
+function display(rows) { return rows.map(({ name, score }) => ({ name, score })); }
+async function place(board, entry) {
+  const path = 'fliperama/v1/' + board + '.json';
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { rows, etag } = await readBoard(path);
+    const existing = rows.findIndex(row => row.id === entry.id);
+    if (existing !== -1) return { rows: display(rows), position: existing + 1 };
+    const ordered = [...rows, entry].sort((a, b) =>
+      (board.startsWith('memoria-') ? a.score - b.score : b.score - a.score) || a.time - b.time || a.id.localeCompare(b.id)
+    ).slice(0, limit);
+    const position = ordered.indexOf(entry) + 1;
+    if (!position) return { rows: display(ordered), position: null };
+    try {
+      await put(path, JSON.stringify(ordered), {
+        access: 'private', addRandomSuffix: false, contentType: 'application/json',
+        allowOverwrite: Boolean(etag), ...(etag ? { ifMatch: etag } : {})
+      });
+      return { rows: display(ordered), position };
+    } catch (error) {
+      // Dois primeiros resultados podem tentar criar o mesmo arquivo simultaneamente.
+      if (!(error instanceof BlobPreconditionFailedError) && (etag || !/already exists/i.test(error.message))) throw error;
+    }
+  }
+  throw new Error('Concurrent update');
+}
+module.exports = async function ranking(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!['GET', 'POST'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST');
+    return res.status(405).end();
+  }
+  const origin = req.headers.origin;
+  if (req.method === 'POST' && (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '') ||
+      (origin && origin !== 'https://' + req.headers.host && origin !== 'http://' + req.headers.host))) return res.status(403).end();
+  const body = req.method === 'POST' ? req.body : null;
+  const board = req.method === 'POST' ? body?.board : req.query.board;
+  if (!boards.has(board)) return res.status(400).end();
+  try {
+    if (req.method === 'GET') return res.json({ rows: display((await readBoard('fliperama/v1/' + board + '.json')).rows) });
+    if (body.action === 'start') return res.json({ token: startRun(board) });
+    const run = readRun(board, body.token);
+    const name = typeof body.name === 'string' ? body.name.normalize('NFC').trim() : '';
+    if (body.action !== 'finish' || !run || !validScore(board, body.score, run.seconds) ||
+        !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._-]{0,19}$/u.test(name)) return res.status(422).end();
+    return res.json(await place(board, { name, score: body.score, id: run.id, time: Date.now() }));
+  } catch (error) {
+    console.error('Ranking indisponível', error.name);
+    return res.status(503).json({ error: 'Ranking temporariamente indisponível.' });
+  }
+};

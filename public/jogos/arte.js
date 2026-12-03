@@ -37,7 +37,8 @@ const ArcadeArt = (() => {
     return {
       width: rows[0].length, height,
       draw(ctx, x, ground) {
-        sprite(ctx, rows, officeColors, x, ground - height);
+        ctx.save(); ctx.translate(x, ground - height);
+        sprite(ctx, rows, officeColors, 0, 0); ctx.restore();
       }
     };
   }
@@ -77,43 +78,99 @@ const ArcadeArt = (() => {
       rect(ctx,x-half,y+dy,2*half+1,1,'#fff0ad');
     }
   }
-  function ridge(ctx, points, color, base, offset, period) {
-    // Colunas estreitas produzem a escada característica da paisagem pixelada.
-    ctx.fillStyle=color;
-    for (let tile=-1; tile<=2; tile++) {
-      const left=tile*period-Math.floor(offset)%period;
-      if (left+period<0 || left>360) continue;
-      for (let i=1;i<points.length;i++) {
-        const [x0,y0]=points[i-1], [x1,y1]=points[i];
-        for (let x=x0;x<x1;x+=2) {
-          const y=Math.round(y0+(y1-y0)*(x-x0)/(x1-x0));
-          ctx.fillRect(left+x,y,2,base-y);
-        }
+  const routes = [
+    { name: 'Vale Dourado', sky: ['#eea08b','#ffdaa2'], hills: '#d78c83', near: '#ab7068', soil: '#dfaa77', rim: '#98664e' },
+    { name: 'Bosque de Menta', sky: ['#79c5bf','#ebedac'], hills: '#86bda5', near: '#498c78', soil: '#a7bb86', rim: '#4f7861' },
+    { name: 'Porto Neon', sky: ['#3f416b','#efa195'], hills: '#827396', near: '#454f74', soil: '#8794a4', rim: '#47526c' },
+    { name: 'Órbita Lunar', sky: ['#202b50','#7a76a1'], hills: '#686a96', near: '#505778', soil: '#aba7c0', rim: '#656781' }
+  ];
+  function surface() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 360; canvas.height = 140;
+    return canvas;
+  }
+  function hill(ctx, points, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, 115);
+    for (const [x,y] of points) ctx.lineTo(x,y);
+    ctx.lineTo(360,115); ctx.fill();
+  }
+  function buildRoute(index) {
+    const route = routes[index];
+    const layers = Array.from({length:4}, surface);
+    const [sky, far, near, floor] = layers.map(layer => layer.getContext('2d'));
+    const gradient = sky.createLinearGradient(0,0,0,115);
+    gradient.addColorStop(0,route.sky[0]); gradient.addColorStop(1,route.sky[1]);
+    sky.fillStyle = gradient; sky.fillRect(0,0,360,140);
+    if (index < 2) {
+      sun(sky,248,42,23); cloud(sky,44,20); cloud(sky,166,33); cloud(sky,303,15);
+    } else {
+      for (let i=0; i<48; i++) rect(sky,(i*97)%360,5+(i*37)%72,1+i%2,1,'#e8dfc8');
+      sky.fillStyle = index === 2 ? '#ffd29b' : '#e8d7cd';
+      sky.beginPath(); sky.arc(255,38,index===2?19:15,0,Math.PI*2); sky.fill();
+      if (index === 3) {
+        sky.strokeStyle='#c7aaca'; sky.lineWidth=2;
+        sky.beginPath(); sky.ellipse(255,38,25,5,-.32,0,Math.PI*2); sky.stroke();
       }
     }
-  }
-  const distant=[[0,89],[25,81],[45,83],[58,69],[68,68],[82,52],[89,53],[102,73],[116,77],[132,88],[155,76],[171,65],[188,69],[203,87],[220,81],[240,74],[254,75],[276,58],[291,57],[308,79],[325,79],[341,88],[360,89]];
-  const mesas=[[0,104],[18,95],[34,94],[40,84],[51,84],[59,72],[81,72],[85,81],[93,82],[104,96],[127,97],[147,88],[157,88],[165,79],[176,79],[183,93],[194,96],[215,104],[245,99],[258,86],[281,86],[288,71],[307,71],[316,92],[333,94],[340,101],[360,104]];
-  function landscape(ctx, distance) {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const scroll = still ? 0 : distance;
-    rect(ctx,0,0,360,140,'#e8a082');
-    rect(ctx,0,28,360,26,'#edac84');
-    rect(ctx,0,54,360,31,'#f4ba89');
-    rect(ctx,0,85,360,55,'#f7cd97');
-    sun(ctx,248,47,26);
-    cloud(ctx,47,20); cloud(ctx,181,32); cloud(ctx,311,17);
-    ridge(ctx,distant,'#d48f82',112,scroll*.08,360);
-    ridge(ctx,mesas,'#b47770',112,scroll*.17,360);
-    ridge(ctx,[[0,103],[30,99],[52,102],[85,96],[121,100],[152,94],[187,99],[222,96],[254,102],[287,99],[321,104],[360,103]],'#c58b72',114,scroll*.24,360);
-    rect(ctx,0,110,360,5,'#ebbc83');
-    rect(ctx,0,115,360,2,'#95684d');
-    rect(ctx,0,117,360,23,'#dca271');
-    for (let i=0;i<54;i++) {
-      const x=((i*71 - Math.floor(scroll))%367+367)%367-4;
-      const y=120+(i*17)%19;
-      rect(ctx,x,y,2+i%5,1,i%3 ? '#bc8564':'#f1bd83');
+    hill(far,[[0,88],[31,79],[57,82],[84,53],[111,79],[135,88],[182,61],[214,86],[248,71],[280,76],[302,58],[334,81],[360,88]],route.hills);
+    if (index === 0) {
+      hill(near,[[0,101],[28,94],[43,94],[53,77],[75,77],[88,93],[112,97],[151,85],[163,85],[180,97],[208,103],[249,95],[268,84],[286,84],[292,68],[308,68],[320,91],[360,101]],route.near);
+    } else if (index === 1) {
+      for (let i=0; i<18; i++) {
+        const x=i*20, top=62+(i*17)%30;
+        rect(near,x+8,top+21,4,34,'#4e7771');
+        for (let j=0;j<3;j++) {
+          near.fillStyle=j===0?'#639d82':route.near; near.beginPath();
+          near.moveTo(x+10,top+j*8); near.lineTo(x+20,top+17+j*8); near.lineTo(x,top+17+j*8); near.fill();
+        }
+      }
+    } else if (index === 2) {
+      for (let i=0;i<15;i++) {
+        const x=i*24, y=57+(i*13)%33;
+        rect(near,x,y,19,115-y,route.near); rect(near,x+3,y-3,12,3,'#605a7b');
+        for (let row=y+5;row<105;row+=8) for(let col=3;col<17;col+=6) {
+          rect(near,x+col,row,3,3,(row+col)%3 ? '#e0ac9a' : '#83b9ba');
+        }
+      }
+    } else {
+      hill(near,[[0,102],[24,91],[44,86],[62,94],[96,99],[133,80],[154,77],[183,100],[222,92],[248,84],[274,91],[292,101],[325,94],[360,102]],route.near);
+      for (const x of [38,197,306]) {
+        rect(near,x,82,2,27,'#4b5173'); rect(near,x-6,82,14,3,'#cdafd3');
+        rect(near,x-4,85,10,3,'#9a92b6'); rect(near,x-2,88,6,2,'#777799');
+      }
     }
+    rect(near,0,106,360,9,route.near);
+    rect(floor,0,114,360,26,route.soil); rect(floor,0,115,360,2,route.rim);
+    floor.globalAlpha = .38;
+    for (let i=0;i<55;i++) rect(floor,(i*73)%360,119+(i*17)%20,2+i%4,1,i%3?route.rim:'#fff8d5');
+    return layers;
+  }
+  const landscapes = new Map();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const sceneLength = 800; // 100 metros de placar.
+  const routeAt = distance => Math.floor(distance / sceneLength);
+  function paintRoute(ctx, distance, level) {
+    const index = level % routes.length;
+    if (!landscapes.has(index)) landscapes.set(index,buildRoute(index));
+    const layers = landscapes.get(index);
+    ctx.drawImage(layers[0],0,0);
+    const scroll = reduced.matches ? 0 : distance;
+    [0.075,0.24,1].forEach((speed,i) => {
+      const shift=(scroll*speed)%360;
+      ctx.drawImage(layers[i+1],-shift,0); ctx.drawImage(layers[i+1],360-shift,0);
+    });
+  }
+  let dissolve;
+  function landscape(ctx, distance) {
+    const level = routeAt(distance);
+    const blend = Math.min(1,(distance % sceneLength)/85);
+    if (level && blend<1 && !reduced.matches) {
+      if (!dissolve) dissolve = surface();
+      paintRoute(ctx,distance,level-1);
+      paintRoute(dissolve.getContext('2d'),distance,level);
+      ctx.save(); ctx.globalAlpha=blend*blend*(3-2*blend); ctx.drawImage(dissolve,0,0); ctx.restore();
+    } else paintRoute(ctx,distance,level);
   }
   const icons = [
     ['    aa     ','   abba    ','  abbcca   ','  abccca   ','  abbbba   ',' aabbbbaa  ','aabbccbbaa ','aa aaaa aa ','    ff     ','    f      '],
@@ -121,7 +178,9 @@ const ArcadeArt = (() => {
     ['    y      ','    yy     ','   yyyy    ','yyyyyyyyy  ',' yyyyyyy   ','  yyyyyn   ','  yyyyy    ',' yy  yyy   ',' y     y   '],
     ['   ccccc   ','  cbbccbc  ',' cbbccccbc ',' cccbbccbc ',' cccbbcccc ','  ccccccc  ','   ccccc   '],
     ['       oo  ','     oooy  ','   oooyy   ','  oooyy    ',' cyyyy     ','cbbbcc     ','cbbccc     ',' cccc      '],
-    ['    nn     ','   nccn    ','   nccn    ','  nccccn   ',' nccccccn  ','nncnnnncnn ','yyyyyyyyyy ','  y    y   ']
+    ['    nn     ','   nccn    ','   nccn    ','  nccccn   ',' nccccccn  ','nncnnnncnn ','yyyyyyyyyy ','  y    y   '],
+    ['    rr    ','   rccr   ','  rcbccr  ',' rcbbcccr ','rccccccccr',' ryccccyr ','  ryyyy r ','   ryy r  ','    rr    '],
+    [' bb    bb  ',' bcb  bcb  ','  ccccc    ',' cbbccbbc  ','cbbnccnbbc ',' cccccccc  ','  ccppcc   ','   cccc    ']
   ];
   const iconPalette={a:'#31445c',b:'#83b9cb',c:'#a799d2',f:'#e98861',o:'#bb7058',y:'#f6c783',r:'#f4e4a1',n:'#29475c'};
   function token(ctx,index,x,y,scale) { sprite(ctx,icons[index],iconPalette,x,y,scale); }
@@ -167,5 +226,5 @@ const ArcadeArt = (() => {
     obstacles.email.draw(ctx,241,115);
     obstacles.sms.draw(ctx,302,115);
   }
-  return { cover, landscape, dinosaur, obstacles, token };
+  return { cover, landscape, routes, routeAt, dinosaur, obstacles, token };
 })();
