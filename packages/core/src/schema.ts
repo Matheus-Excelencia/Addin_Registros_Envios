@@ -82,7 +82,7 @@ export function canonicalSchema(s: SchemaSnapshot): Result<string> {
     if(s.tableId!==null&&s.headerRow!==s.startRow)return failure('invalid-input');
     const names=new Set<string>(), indices=new Set<number>(), ids=new Set<string>(), bound=new Set<number>();
     const columns=Array.from(s.columns,(c,i)=>{
-      if(!c||c.index!==s.startColumn+i||!text(c.header)||!text(c.normalizedHeader)||c.normalizedHeader!==normalize(c.header)||names.has(c.normalizedHeader)||!types.includes(c.inferredType)||!Array.isArray(c.formats)||c.formats.length>formats.length||Array.from(c.formats).some(f=>!formats.includes(f)))throw Error('invalid');
+      if(!c||c.index!==s.startColumn+i||!text(c.header)||!text(c.normalizedHeader)||c.normalizedHeader!==normalize(c.header)||names.has(c.normalizedHeader)||!types.includes(c.inferredType)||!Array.isArray(c.formats)||c.formats.length>formats.length||Array.from(c.formats).some(f=>typeof f!=='string'||!formats.includes(f as NumberFormatKind)))throw Error('invalid');
       names.add(c.normalizedHeader);indices.add(c.index);
       return [c.index,c.header,c.normalizedHeader,c.inferredType,ordered(c.formats)];
     });
