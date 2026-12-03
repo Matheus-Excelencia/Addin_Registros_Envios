@@ -216,3 +216,6 @@ Transição documental: preparar MAP-002 exclusivamente em fixtures, com gate de
 
 ## 19. MAP-002 — autorização e início em fixtures — 03/12/2026
 Responsável autorizou incremento 01 exclusivamente fictício, sem homologar MAP-001 integralmente. Contratos de destino, rascunho de perguntas e vínculo explícito, IDs de campo fornecidos pelo chamador, tipos editáveis, obrigatoriedade, validação e comparação estrutural inicial implementados conforme [plano MAP-002](motor-planilhas/F2-MAP-002-PLANO.md). Sem assinatura definitiva, gravação, persistência, Office real, publicação ou F3. Diretrizes de simplicidade preservadas; interface definitiva permanece F3. MAP-002 parcial, sujeito a CI e revisão.
+
+## 20. MAP-002 incremento 02 — 03/12/2026
+Editor funcional local de perguntas e prévia integrada ao motor fictício, diagnóstico simplificado e detalhes técnicos separados. Reforço de contratos e testes conforme plano MAP-002. Homologação visual pendente; sem gravação, publicação, Office real ou F3.

@@ -32,4 +32,4 @@ async function explore(params){
  }
  return {ok:true,value:{metadata:meta.value,region,candidates,selected:candidate,preview,truncated:r.value.truncated,requiresConfirmation:true}};
 }
-module.exports={explore};
+module.exports={explore,workbook};

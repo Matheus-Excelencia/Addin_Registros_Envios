@@ -1,6 +1,6 @@
 import type { FieldType, FieldDefinition, Result, WorkbookScope } from './workbook';
 import { failure } from './errors';
-import { inspectSheet, inspectTable, validMetadata, type InventoryReadPort, type ColumnCandidate } from './inventory';
+import { inspectSheet, inspectTable, inspectWindow, validRegion, validMetadata, DISCOVERY_LIMITS, type InventoryReadPort, type ColumnCandidate } from './inventory';
 
 /** MAP-002 increment 01: demo-only in-memory drafts, not publishable profiles. */
 export interface DestinationSelection {
@@ -49,8 +49,12 @@ export async function selectDestination(port:InventoryReadPort,s:DestinationSele
     if(!region||s.headerRow<region.startRow||s.headerRow>=region.startRow+region.rowCount)return failure('invalid-input');
     let candidate;
     if(table){const r=await inspectTable(port,s.worksheetId,table.id);if(!r.ok)return r;candidate=r.value.candidate;}
-    else {const r=await inspectSheet(port,s.worksheetId);if(!r.ok)return r;candidate=r.value.candidates.find(c=>c.rowIndex===s.headerRow);}
+    else {const r=await inspectSheet(port,s.worksheetId);if(!r.ok)return r;candidate=r.value.candidates.find(c=>c.rowIndex===s.headerRow);
+      if(!candidate){const w=await inspectWindow(port,{worksheetId:s.worksheetId,startRow:s.headerRow,startColumn:region.startColumn,rowCount:Math.min(DISCOVERY_LIMITS.rows,region.startRow+region.rowCount-s.headerRow),columnCount:Math.min(DISCOVERY_LIMITS.columns,region.columnCount)});if(!w.ok)return w;candidate=w.value.find(c=>c.rowIndex===s.headerRow);}}
     if(!candidate||candidate.rowIndex!==s.headerRow)return failure('invalid-input');
+    const latest=await port.describeSheet(s.worksheetId);if(!latest.ok)return latest;
+    const shape=(x:typeof meta.value)=>JSON.stringify([x.id,x.name,x.used,x.tables]);
+    if(!validMetadata(latest.value)||shape(latest.value)!==shape(meta.value))return failure('schema-changed');
     const after=await port.identify();if(!after.ok)return after;
     if(!sameScope(after.value,s.scope))return failure('schema-changed');
     return {ok:true,value:cloneDestination({...s,worksheetName:meta.value.name,tableName:table?.name??null,region:{startRow:region.startRow,startColumn:region.startColumn,rowCount:region.rowCount,columnCount:region.columnCount},columns:candidate.columns})};
@@ -66,7 +70,8 @@ export function editDraft(draft:MappingDraft,fields:readonly DraftField[]):Mappi
 export function validateDraft(draft:MappingDraft):readonly MappingIssue[] {
   const issues:MappingIssue[]=[];
   const d=draft.destination;
-  if(d.scope.kind!=='demo'||!stableId(d.scope.id)||!nonempty(d.worksheetId)||!d.columns.length)issues.push({code:'invalid-destination'});
+  if(d.scope.kind!=='demo'||!stableId(d.scope.id)||!nonempty(d.worksheetId)||!validRegion(d.region)||!Number.isSafeInteger(d.headerRow)||d.headerRow<d.region.startRow||d.headerRow>=d.region.startRow+d.region.rowCount||!d.columns.length||d.columns.length>DISCOVERY_LIMITS.columns||new Set(d.columns.map(c=>c.columnIndex)).size!==d.columns.length)issues.push({code:'invalid-destination'});
+  if(draft.fields.length>DISCOVERY_LIMITS.columns)issues.push({code:'invalid-field'});
   if(!draft.fields.length)issues.push({code:'empty-form'});
   const ids=new Set<string>(),columns=new Set<number>();
   for(const f of draft.fields){
@@ -91,7 +96,22 @@ export async function confirmDraft(port:InventoryReadPort,draft:MappingDraft):Pr
   const current=await selectDestination(port,draft.destination);
   if(!current.ok)return current.code==='invalid-input'?failure('schema-changed'):current;
   if(layout(current.value)!==layout(draft.destination))return failure('schema-changed');
+  // Acknowledgement applies to the observed suggestion, not an altered format.
+  for(const f of draft.fields){
+    const before=draft.destination.columns.find(c=>c.columnIndex===f.columnIndex);
+    const after=current.value.columns.find(c=>c.columnIndex===f.columnIndex);
+    const evidence=(c:ColumnCandidate|undefined)=>JSON.stringify(c&&[c.type,c.formatKinds.slice().sort(),c.alternatives.slice().sort(),c.confidence==='low'||c.confidence==='none']);
+    if(evidence(before)!==evidence(after))return failure('schema-changed');
+  }
   const updated=editDraft(createDraft(current.value),draft.fields);
   if(validateDraft(updated).length)return failure('schema-changed');
   return {ok:true,value:{...updated,state:'confirmed'}};
 }
+
+/** Human-readable diagnostics; no raw host data or exception messages. */
+export function mappingMessage(code:MappingIssueCode):string {
+  const messages:Record<MappingIssueCode,string>={'invalid-destination':'Selecione um destino válido.','empty-form':'Adicione pelo menos uma pergunta.','invalid-field':'Confira o nome e o tipo da pergunta.','duplicate-id':'Identificador repetido. Recrie a pergunta.','duplicate-column':'Esta coluna já recebe outra pergunta.','unknown-column':'Selecione uma coluna disponível.','ambiguous-header':'Escolha uma coluna com cabeçalho único e preenchido.','review-type':'Confira e confirme o tipo escolhido.','destination-changed':'A estrutura mudou. Revise o destino.'};
+  return messages[code];
+}
+/** Local sequence, scoped to a draft editor. Deleted IDs are never reused in that editor. */
+export function createFieldIdSequence():()=>string {let next=0;return ()=> 'field-'+(++next);}
