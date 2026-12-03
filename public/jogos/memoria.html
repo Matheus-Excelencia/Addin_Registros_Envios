@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pares em Órbita | Registra</title>
+  <link rel="icon" href="../assets/brand-registros.svg">
+  <link rel="stylesheet" href="../design-foundation.css">
+  <link rel="stylesheet" href="fliperama.css">
+  <script defer src="arte.js"></script>
+  <script defer src="fliperama.js"></script>
+  <script defer src="desafios.js"></script>
+  <script defer src="ranking.js"></script>
+  <script defer src="memoria.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topinner">
+      <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
+      <span class="divider" aria-hidden="true"></span><a class="arcade-brand" href="../jogos.html">Fliperama</a>
+      <div class="nav-actions"><a class="back" href="../jogos.html">← <span>Voltar aos jogos</span></a>
+      <button id="theme" class="theme" type="button" aria-label="Alternar tema"><span aria-hidden="true">◐</span></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="game-head">
+      <span class="genre memoria"><i aria-hidden="true"></i>Memória</span>
+      <h1>Pares em Órbita<span>.</span></h1><p>Encontre os pares de ferramentas do Registra em três tabuleiros crescentes.</p>
+    </div>
+    <section class="console memoria" aria-label="Área do jogo">
+      <div class="stage-tools"><label>Modo <select id="mode"><option value="livre">Livre</option><option value="tempo">Tempo por par</option><option value="jogadas">Jogadas limitadas</option></select></label><span id="budget" class="game-counter"></span><span id="clock" class="game-counter" hidden></span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="scores">
+        <div><span>Pontos</span><strong id="score">0</strong></div>
+        <div class="level"><span>Fase</span><strong id="level">1 · 4 pares</strong></div>
+        <div><span>Melhor partida</span><strong id="record">—</strong></div>
+      </div>
+      <div class="memory-board" id="board" role="group" aria-label="Cartas do jogo"></div>
+      <div class="controls">
+        <p id="status" role="status">Comece com quatro pares. A próxima fase tem seis, e a última, oito.</p>
+        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
+      </div>
+    </section>
+    <p class="instructions"><strong>Como jogar</strong> Vire duas cartas de cada vez. No modo de tempo, cada acerto renova o prazo para formar o próximo par. No modo de jogadas, cada tentativa usa uma jogada.</p>
+    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
+        <h2 id="ranking-title">Ranking de partidas</h2></div>
+        <button class="secondary refresh" type="button">Atualizar</button></div>
+      <p class="rank-rule">Cada par vale 100 pontos. Ao fechar uma fase, você ganha um bônus de até 50 pontos pela eficiência.</p>
+      <form hidden>
+        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
+        <button class="primary" type="submit">Enviar partida</button>
+        <output aria-live="polite"></output>
+      </form>
+      <p class="rank-message" role="status">Carregando…</p>
+      <ol aria-label="Melhores partidas"></ol>
+    </section>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </main>
+  <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>
+</body>
+</html>

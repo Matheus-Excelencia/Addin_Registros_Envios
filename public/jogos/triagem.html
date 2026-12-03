@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triagem Expressa | Registra</title>
+  <link rel="icon" href="../assets/brand-registros.svg">
+  <link rel="stylesheet" href="../design-foundation.css">
+  <link rel="stylesheet" href="fliperama.css">
+  <script defer src="arte.js"></script>
+  <script defer src="fliperama.js"></script>
+  <script defer src="desafios.js"></script>
+  <script defer src="ranking.js"></script>
+  <script defer src="operacoes.js"></script>
+</head>
+<body data-game="triagem">
+  <header class="topbar">
+    <div class="wrap topinner">
+      <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
+      <span class="divider" aria-hidden="true"></span><a class="arcade-brand" href="../jogos.html">Fliperama</a>
+      <div class="nav-actions"><a class="back" href="../jogos.html">← <span>Voltar aos jogos</span></a>
+      <button id="theme" class="theme" type="button" aria-label="Alternar tema"><span aria-hidden="true">◐</span></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="game-head">
+      <span class="genre triagem"><i aria-hidden="true"></i>Agilidade</span>
+      <h1>Triagem Expressa<span>.</span></h1><p>Escolha o canal certo para cada solicitação de envio.</p>
+    </div>
+    <section class="console triagem" aria-label="Área do jogo">
+      <div class="stage-tools"><label>Modo <select id="mode"><option value="livre">Livre</option><option value="tempo">Contra o relógio</option></select></label><span class="game-counter" id="lives">3 de 3 chances</span><span id="clock" class="game-counter" hidden></span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="scores">
+        <div><span>Acertos</span><strong id="score">0</strong></div>
+        <div class="level"><span>Nível</span><strong id="level">1</strong></div>
+        <div><span>Recorde</span><strong id="record">—</strong></div>
+      </div>
+      <div class="desk-board">
+        <div class="ticket" id="ticket"><small id="ticket-tag"></small><div id="ticket-body"></div></div>
+        <div class="desk-keys" aria-label="Respostas"><button type="button" data-choice="0" data-label="E-mail" disabled>1 · E-mail</button><button type="button" data-choice="1" data-label="SMS" disabled>2 · SMS</button><button type="button" data-choice="2" data-label="URA" disabled>3 · URA</button></div>
+      </div>
+      <div class="controls">
+        <p id="status" role="status">Você tem três chances.</p>
+        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
+      </div>
+    </section>
+    <p class="instructions"><strong>Como jogar</strong> Três chances. Escolha E-mail, SMS ou URA pelo botão ou pelas teclas 1, 2 e 3. O nível sobe a cada cinco acertos.</p>
+    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
+        <h2 id="ranking-title">Ranking de partidas</h2></div>
+        <button class="secondary refresh" type="button">Atualizar</button></div>
+      <p class="rank-rule">Vence quem somar mais acertos no modo escolhido.</p>
+      <form hidden>
+        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
+        <button class="primary" type="submit">Enviar partida</button>
+        <output aria-live="polite"></output>
+      </form>
+      <p class="rank-message" role="status">Carregando…</p>
+      <ol aria-label="Melhores partidas"></ol>
+    </section>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </main>
+  <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>
+</body>
+</html>

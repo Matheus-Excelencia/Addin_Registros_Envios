@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulso Neon | Registra</title>
+  <link rel="icon" href="../assets/brand-registros.svg">
+  <link rel="stylesheet" href="../design-foundation.css">
+  <link rel="stylesheet" href="fliperama.css">
+  <script defer src="arte.js"></script>
+  <script defer src="fliperama.js"></script>
+  <script defer src="desafios.js"></script>
+  <script defer src="ranking.js"></script>
+  <script defer src="sequencia.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topinner">
+      <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
+      <span class="divider" aria-hidden="true"></span><a class="arcade-brand" href="../jogos.html">Fliperama</a>
+      <div class="nav-actions"><a class="back" href="../jogos.html">← <span>Voltar aos jogos</span></a>
+      <button id="theme" class="theme" type="button" aria-label="Alternar tema"><span aria-hidden="true">◐</span></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="game-head">
+      <span class="genre sequencia"><i aria-hidden="true"></i>Sequência</span>
+      <h1>Pulso Neon<span>.</span></h1><p>Repita os sinais dos canais do Registra. A cada rodada, uma nova sequência e um sinal a mais.</p>
+    </div>
+    <section class="console sequencia" aria-label="Área do jogo">
+      <div class="stage-tools"><label>Modo <select id="mode"><option value="livre">Livre</option><option value="tempo">Tempo por tecla</option></select></label><span id="clock" class="game-counter" hidden></span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="scores">
+        <div><span>Rodadas completas</span><strong id="score">0</strong></div>
+        <div class="level"><span>Ritmo</span><strong id="level">1 · Calmo</strong></div>
+        <div><span>Recorde</span><strong id="record">—</strong></div>
+      </div>
+      <div class="pads" id="pads" role="group" aria-label="Teclas de sequência">
+        <button type="button" class="pad pad-a" data-pad="0" aria-label="1, E-mail, círculo" disabled><b>●</b><span class="pad-label">E-mail</span><small>1</small></button>
+        <button type="button" class="pad pad-b" data-pad="1" aria-label="2, SMS, triângulo" disabled><b>▲</b><span class="pad-label">SMS</span><small>2</small></button>
+        <button type="button" class="pad pad-c" data-pad="2" aria-label="3, URA, quadrado" disabled><b>■</b><span class="pad-label">URA</span><small>3</small></button>
+        <button type="button" class="pad pad-d" data-pad="3" aria-label="4, Planilha, losango" disabled><b>◆</b><span class="pad-label">Planilha</span><small>4</small></button>
+      </div>
+      <div class="controls">
+        <p id="status" role="status">Pronto para o primeiro pulso?</p>
+        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
+      </div>
+    </section>
+    <p class="instructions"><strong>Como jogar</strong> Observe a ordem. Depois, toque nos símbolos ou use as teclas de 1 a 4. O ritmo muda nas rodadas 5 e 9.</p>
+    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
+        <h2 id="ranking-title">Ranking de partidas</h2></div>
+        <button class="secondary refresh" type="button">Atualizar</button></div>
+      <p class="rank-rule">Vence quem completar mais rodadas.</p>
+      <form hidden>
+        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
+        <button class="primary" type="submit">Enviar partida</button>
+        <output aria-live="polite"></output>
+      </form>
+      <p class="rank-message" role="status">Carregando…</p>
+      <ol aria-label="Melhores partidas"></ol>
+    </section>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </main>
+  <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>
+</body>
+</html>

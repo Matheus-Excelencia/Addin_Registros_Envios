@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrida Jurássica | Registra</title>
+  <link rel="icon" href="../assets/brand-registros.svg">
+  <link rel="stylesheet" href="../design-foundation.css">
+  <link rel="stylesheet" href="fliperama.css">
+  <script defer src="arte.js"></script>
+  <script defer src="fliperama.js"></script>
+  <script defer src="desafios.js"></script>
+  <script defer src="ranking.js"></script>
+  <script defer src="pista.js"></script>
+  <script defer src="corrida.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topinner">
+      <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
+      <span class="divider" aria-hidden="true"></span><a class="arcade-brand" href="../jogos.html">Fliperama</a>
+      <div class="nav-actions"><a class="back" href="../jogos.html">← <span>Voltar aos jogos</span></a>
+      <button id="theme" class="theme" type="button" aria-label="Alternar tema"><span aria-hidden="true">◐</span></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="game-head">
+      <span class="genre corrida"><i aria-hidden="true"></i>Corrida</span>
+      <h1>Corrida Jurássica<span>.</span></h1><p>Pule planilhas, envelopes de e-mail e balões de SMS com o dino do Registra.</p>
+    </div>
+    <section class="console corrida" aria-label="Área do jogo">
+      <div class="stage-tools"><span>Controles da pista</span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="scores">
+        <div><span>Distância</span><strong id="score">0 m</strong></div>
+        <div class="level"><span>Fase</span><strong id="level">1 · Vale Dourado</strong></div>
+        <div><span>Recorde</span><strong id="record">—</strong></div>
+      </div>
+      <button type="button" class="track" id="track" aria-label="Pista. Pular com espaço, seta para cima ou toque." disabled>
+        <canvas width="360" height="140" id="scene" aria-hidden="true"></canvas>
+      </button>
+      <p id="cue" class="race-cue">No chão: pule • No ar: observe a altura</p>
+      <div class="runner-keys" aria-label="Comandos da corrida">
+        <button type="button" class="secondary" id="jump">↑ Pular</button>
+        <button type="button" class="secondary" id="duck">↓ Abaixar</button>
+        <button type="button" class="secondary" id="roll">R · Rolar</button>
+      </div>
+      <div class="controls">
+        <p id="status" role="status">Pronto para correr?</p>
+        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button><button type="button" class="secondary" id="pause" hidden>Pausar</button></div>
+      </div>
+    </section>
+    <p class="instructions"><strong>Como jogar</strong> Pule com a barra de espaço, a seta ↑ ou um toque na pista. Segure ↓ ou S para abaixar e pressione R para rolar. No celular, use os botões da pista. A cada 100 m o cenário muda.</p>
+    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
+        <h2 id="ranking-title">Ranking de partidas</h2></div>
+        <button class="secondary refresh" type="button">Atualizar</button></div>
+      <p class="rank-rule">Vence quem percorrer a maior distância.</p>
+      <form hidden>
+        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
+        <button class="primary" type="submit">Enviar partida</button>
+        <output aria-live="polite"></output>
+      </form>
+      <p class="rank-message" role="status">Carregando…</p>
+      <ol aria-label="Melhores partidas"></ol>
+    </section>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </main>
+  <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>
+</body>
+</html>

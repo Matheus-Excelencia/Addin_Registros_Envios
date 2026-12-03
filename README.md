@@ -238,3 +238,7 @@ O responsável técnico confirmou sua autorização para concluir as pendências
 ## Encerramento definitivo — 30/11/2026
 
 O responsável confirmou o arquivamento no SharePoint de DOC-REG-008, MAN-REG-002 e REL-REG-001, emitidos em DOCX e PDF. DOC-008 e REL-001 encerrados; 31/31 validações manuais declaradas, 132/132 testes automatizados no baseline funcional `ba1b10c`, liberação operacional autorizada. Nenhuma pendência funcional ou documental de encerramento conhecida. Confirmação de arquivamento declarada pelo responsável, sem acesso independente ao SharePoint. Código funcional, manifesto 2.0.0.0, SSO e versão Alpha 2.1.5 preservados; Alpha 3.0 não iniciada. Riscos residuais e manutenção futura permanecem documentados.
+
+## Fliperama do Registra
+
+Os jogos abrem pelo menu Fliperama do site. Consulte o [guia do Fliperama](docs/FLIPERAMA.md) para os modos, rankings e instruções de continuidade na Alpha 3.0.
