@@ -41,3 +41,6 @@ Aceite visual dos incrementos 02 e 03 aprovado. MAP-002 ainda sujeito a revisão
 
 ## Auditoria final — 03/12/2026
 [Relatório de auditoria](F2-MAP-002-AUDITORIA.md) e [planejamento MAP-003](F2-MAP-003-PLANO.md). Correções de contratos, snapshot de confirmação, comparação de evidência visual e recuperação de consulta. Aceite técnico preparado, condicionado a CI e revisão direcionada; Office real pendente.
+
+## Aceite técnico MAP-002 — 03/12/2026
+Responsável aprovou expressamente o encerramento técnico exclusivamente no escopo simulado, com 254/254 testes automatizados (CI 47104690979, commit 5022ac3, zero falhas/cancelamentos/ignorados e audit npm zero vulnerabilidades conhecidas) e 20/20 critérios visuais declarados nos incrementos 02/03, anteriores às correções finais. Revisão visual direcionada das últimas correções, incluindo recuperação de consulta e botão Atualizar destino, permanece pendente; não foi dispensada nem considerada aprovada. Homologação integral MAP-001/MAP-002 no Excel real, identidade/binding, acessibilidade formal e desempenho real permanecem pendentes. Aceite técnico simulado não autoriza produção. MAP-003 preparado para autorização específica em fixtures, ainda não autorizado nem implementado. Preservar main, Alpha 2.1.5, manifesto, SSO; sem gravação, publicação, serviços ou início F3/F4.
