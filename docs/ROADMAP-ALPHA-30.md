@@ -219,3 +219,6 @@ Responsável autorizou incremento 01 exclusivamente fictício, sem homologar MAP
 
 ## 20. MAP-002 incremento 02 — 03/12/2026
 Editor funcional local de perguntas e prévia integrada ao motor fictício, diagnóstico simplificado e detalhes técnicos separados. Reforço de contratos e testes conforme plano MAP-002. Homologação visual pendente; sem gravação, publicação, Office real ou F3.
+
+## 21. Aceite visual MAP-002 incremento 02 — 03/12/2026
+Responsável aprovou 12/12 critérios manuais na demonstração local. CI 47096946795: 243/243. Ver [registro de homologação](motor-planilhas/F2-MAP-002-PLANO.md). Melhorias de visualização do destino e planejamento de preenchimento automático/condicionais permanecem pendentes; incremento 03 não autorizado nesta confirmação. Excel real e aceite integral MAP-001/MAP-002 pendentes. Sem alteração funcional ou publicação.
