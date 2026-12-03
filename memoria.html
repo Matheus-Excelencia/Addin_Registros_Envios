@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pares em Órbita | Registra</title>
+  <link rel="icon" href="../assets/brand-registros.svg">
+  <link rel="stylesheet" href="../design-foundation.css">
+  <link rel="stylesheet" href="fliperama.css">
+  <script defer src="arte.js"></script>
+  <script defer src="fliperama.js"></script>
+  <script defer src="memoria.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topinner">
+      <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
+      <span class="divider" aria-hidden="true"></span><a class="arcade-brand" href="../jogos.html">Fliperama</a>
+      <div class="nav-actions"><a class="back" href="../jogos.html">← <span>Voltar aos jogos</span></a>
+      <button id="theme" class="theme" type="button" aria-label="Alternar tema"><span aria-hidden="true">◐</span></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="game-head">
+      <span class="genre memoria"><i aria-hidden="true"></i>Memória</span>
+      <h1>Pares em Órbita<span>.</span></h1><p>Vire as cartas e encontre os seis pares da galáxia.</p>
+    </div>
+    <section class="console memoria" aria-label="Área do jogo">
+      <div class="scores">
+        <div><span>Jogadas</span><strong id="score">0</strong></div>
+        <div><span>Melhor partida</span><strong id="record">—</strong></div>
+      </div>
+      <div class="memory-board" id="board" role="group" aria-label="Cartas do jogo"></div>
+      <div class="controls">
+        <p id="status" role="status">Encontre os seis pares.</p>
+        <div class="buttons"><button id="start" class="primary" type="button">Começar</button></div>
+      </div>
+    </section>
+    <p class="instructions"><strong>Como jogar</strong> Escolha duas cartas por vez. Use o toque, o mouse ou Tab e Enter.</p>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </main>
+  <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>
+</body>
+</html>
