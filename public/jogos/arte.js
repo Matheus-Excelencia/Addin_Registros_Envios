@@ -28,14 +28,43 @@ const ArcadeArt = (() => {
       ['       ggg gg        ','        gg gg        ','        gg gggg      '];
     sprite(ctx, legs, palette, x, y+14*scale, scale);
   }
-  function cactus(ctx, x, ground, tall = false) {
-    const rows = ['      gg     ','     gGGg    ','     gGGg  g ',' gg  gGGg gGg','gGg  gGGg gGg','gGg  gGGggGGg','gGGgggGGGGGg ',' gGGGGGGggg  ','  ggggGGg    ','     gGGg    ','     gGGg    ','     gGGg    '];
-    ctx.save();
-    ctx.translate(Math.round(x),ground);
-    ctx.scale(1,tall ? 1.65 : 1.18);
-    sprite(ctx,rows,{g:'#35584a',G:'#7e9b64'},0,-12);
-    ctx.restore();
+  const officeColors = {
+    k: '#203d46', g: '#187964', m: '#9ed6b1', p: '#fff3d3',
+    y: '#edb857', o: '#a2633e', b: '#437baa', l: '#a9d8ee'
+  };
+  function obstacle(rows) {
+    const height = rows.length;
+    return {
+      width: rows[0].length, height,
+      draw(ctx, x, ground) {
+        sprite(ctx, rows, officeColors, x, ground - height);
+      }
+    };
   }
+  const obstacles = {
+    email: obstacle([
+      'kkkkkkkkkkkkkkkkkk', 'kppppppppppppppppk', 'koppppppppppppppok',
+      'kyooppppppppppooyk', 'kyyyooppppppooyyyk', 'kyyyyyooppooyyyyyk',
+      'kyyyyyyyooyyyyyyyk', 'kyyyyyooyyooyyyyyk', 'kyyyooyyyyyyooyyyk',
+      'kyooyyyyyyyyyyooyk', 'koyyyyyyyyyyyyyyok', 'kkkkkkkkkkkkkkkkkk'
+    ]),
+    sms: obstacle([
+      '  kkkkkkkkkkkkk  ', ' klllllllllllllk ', 'kllbbbbbbbbbbbllk',
+      'klbbbbbbbbbbbbblk', 'klbbbbbbbbbbbbblk', 'klbppbbppbbppbblk',
+      'klbppbbppbbppbblk', 'klbbbbbbbbbbbbblk', 'kllbbbbbbbbbbblkk',
+      ' kllllllllllllkk ', '  kkklllkkkkkkk  ', '    kllk         ',
+      '    klk          ', '    kk           '
+    ]),
+    spreadsheet: obstacle([
+      'kkkkkkkkkkk    ', 'kgggggggggmk   ', 'kgggggggggmmk  ',
+      'kgmmmmmgggmmmk ', 'kgggggggggkkkkk', 'kgggggggggggggk',
+      'kpppppppppppppk', 'kpgggggggggggpk', 'kpgmmmgmmmmmgpk',
+      'kpgmmmgmmmmmgpk', 'kpgggggggggggpk', 'kpgpppgpppppgpk',
+      'kpgpppgpppppgpk', 'kpgggggggggggpk', 'kpgpppgpppppgpk',
+      'kpgpppgpppppgpk', 'kpgggggggggggpk', 'kpppppppppppppk',
+      'kkkkkkkkkkkkkkk'
+    ])
+  };
   function cloud(ctx,x,y) {
     rect(ctx,x+4,y,18,2,'#fff3ca');
     rect(ctx,x,y+2,32,2,'#fff3ca');
@@ -134,7 +163,9 @@ const ArcadeArt = (() => {
     landscape(ctx,0);
     rect(ctx,97,114,45,2,'#bd8a60');
     dinosaur(ctx,91,115,true,2);
-    cactus(ctx,182,115,true); cactus(ctx,313,115);
+    obstacles.spreadsheet.draw(ctx,173,115);
+    obstacles.email.draw(ctx,241,115);
+    obstacles.sms.draw(ctx,302,115);
   }
-  return { cover, landscape, dinosaur, cactus, token };
+  return { cover, landscape, dinosaur, obstacles, token };
 })();

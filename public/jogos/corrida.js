@@ -11,6 +11,7 @@
   const record = Fliperama.record('corrida', format);
   const playerX = 43;
   const ground = 115;
+  const obstacleTypes = Object.values(ArcadeArt.obstacles);
   let phase = 'ready';
   let distance = 0;
   let height = 0;
@@ -22,8 +23,8 @@
 
   function draw() {
     ArcadeArt.landscape(ctx, distance);
-    if (phase === 'ready') ArcadeArt.cactus(ctx, 280, ground, true);
-    for (const obstacle of obstacles) ArcadeArt.cactus(ctx, obstacle.x, ground, obstacle.tall);
+    if (phase === 'ready') ArcadeArt.obstacles.spreadsheet.draw(ctx, 280, ground);
+    for (const obstacle of obstacles) obstacle.type.draw(ctx, obstacle.x, ground);
     const stride = height === 0 && Math.floor(distance/9)%2 === 1;
     ArcadeArt.dinosaur(ctx, playerX, ground - Math.round(height), stride);
   }
@@ -48,15 +49,16 @@
     }
     nextGap -= travelled;
     if (nextGap <= 0) {
-      obstacles.push({ x: 364, tall: Math.random() >= .58 });
+      const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+      obstacles.push({ x: 364, type });
       nextGap = speed*(1.43 + Math.random()*.72);
     }
     for (const obstacle of obstacles) obstacle.x -= travelled;
-    obstacles = obstacles.filter(obstacle => obstacle.x > -14);
+    obstacles = obstacles.filter(obstacle => obstacle.x + obstacle.type.width > 0);
     score.textContent = format(Math.floor(distance/8));
     const hit = obstacles.some(obstacle =>
-      obstacle.x + 11 > playerX + 6 && obstacle.x + 3 < playerX + 18 &&
-      height + 2 < (obstacle.tall ? 19 : 14)
+      obstacle.x + obstacle.type.width - 2 > playerX + 6 && obstacle.x + 2 < playerX + 18 &&
+      height + 2 < obstacle.type.height
     );
     if (hit) finish();
   }
@@ -74,7 +76,7 @@
     track.disabled = false;
     track.focus({preventScroll:true});
     previous = undefined;
-    status.textContent = 'Na pista! Pule os cactos.';
+    status.textContent = 'Na pista! Pule as planilhas e mensagens.';
     frame = requestAnimationFrame(tick);
   }
   function freeze() {
