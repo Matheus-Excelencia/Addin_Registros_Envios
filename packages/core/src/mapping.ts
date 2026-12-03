@@ -69,12 +69,17 @@ export function editDraft(draft:MappingDraft,fields:readonly DraftField[]):Mappi
 }
 export function validateDraft(draft:MappingDraft):readonly MappingIssue[] {
   const issues:MappingIssue[]=[];
+  if(!draft)return [{code:'invalid-destination'}];
   const d=draft.destination;
+  // Typed callers may still supply deserialized or malformed runtime values.
+  if(!d||!d.scope||!d.region||!Array.isArray(d.columns)||!Array.isArray(draft.fields))return [{code:'invalid-destination'}];
+  if(d.columns.some(c=>!c||!Number.isSafeInteger(c.columnIndex)||c.columnIndex<d.region.startColumn||c.columnIndex>=d.region.startColumn+d.region.columnCount||(c.header!==null&&!nonempty(c.header))||typeof c.duplicate!=='boolean'||!Array.isArray(c.formatKinds)||!Array.isArray(c.alternatives)))return [{code:'invalid-destination'}];
   if(d.scope.kind!=='demo'||!stableId(d.scope.id)||!nonempty(d.worksheetId)||!validRegion(d.region)||!Number.isSafeInteger(d.headerRow)||d.headerRow<d.region.startRow||d.headerRow>=d.region.startRow+d.region.rowCount||!d.columns.length||d.columns.length>DISCOVERY_LIMITS.columns||new Set(d.columns.map(c=>c.columnIndex)).size!==d.columns.length)issues.push({code:'invalid-destination'});
-  if(draft.fields.length>DISCOVERY_LIMITS.columns)issues.push({code:'invalid-field'});
+  if(draft.fields.length>DISCOVERY_LIMITS.columns)return [{code:'invalid-field'}];
   if(!draft.fields.length)issues.push({code:'empty-form'});
   const ids=new Set<string>(),columns=new Set<number>();
   for(const f of draft.fields){
+    if(!f||typeof f!=='object'){issues.push({code:'invalid-field'});continue;}
     const issue=(code:MappingIssueCode)=>issues.push({code,fieldId:f.id});
     if(!stableId(f.id)||!nonempty(f.label)||!FIELD_TYPES.includes(f.type)||typeof f.required!=='boolean'||typeof f.reviewedType!=='boolean')issue('invalid-field');
     if(ids.has(f.id))issue('duplicate-id');ids.add(f.id);
@@ -93,6 +98,8 @@ function layout(d:MappingDestination):string {
 }
 export async function confirmDraft(port:InventoryReadPort,draft:MappingDraft):Promise<Result<MappingDraft>> {
   if(validateDraft(draft).length)return failure('invalid-input');
+  // Snapshot before awaiting the adapter; callers cannot mutate the pending confirmation.
+  draft=editDraft(draft,draft.fields);
   const current=await selectDestination(port,draft.destination);
   if(!current.ok)return current.code==='invalid-input'?failure('schema-changed'):current;
   if(layout(current.value)!==layout(draft.destination))return failure('schema-changed');

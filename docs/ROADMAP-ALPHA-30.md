@@ -232,3 +232,6 @@ Regras declarativas por ID estável de campo, não por texto ou posição. Condi
 
 ## 23. Aceite visual MAP-002 incremento 03 — 03/12/2026
 Responsável aprovou 8/8 critérios adicionais na demo local, total declarado 20/20 nos incrementos 02/03. CI 47100515763: 249/249. [Registro de homologação](motor-planilhas/F2-MAP-002-PLANO.md). Revisão técnica final MAP-002 e planejamento MAP-003 são próximos passos propostos, sujeitos à autorização. Aceite integral MAP-001/MAP-002 e Excel real permanecem pendentes. Sem alteração funcional, gravação, publicação ou antecipação F3/F4.
+
+## 24. Auditoria final MAP-002 — 03/12/2026
+[Auditoria técnica](motor-planilhas/F2-MAP-002-AUDITORIA.md): correções pontuais no escopo autorizado, regressões e consolidação 20/20 critérios visuais declarados. Aceite técnico preparado, condicionado a CI e reteste direcionado de recuperação. [MAP-003 planejado](motor-planilhas/F2-MAP-003-PLANO.md), não implementado. Excel real, MAP-001 integral e demais gates permanecem pendentes. Sem publicação ou gravação.
