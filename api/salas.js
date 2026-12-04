@@ -1,6 +1,6 @@
 'use strict';
 const { randomBytes, randomInt, createHash }=require('node:crypto');
-const { get, put, BlobPreconditionFailedError }=require('@vercel/blob');
+const { get, head, put, BlobNotFoundError, BlobPreconditionFailedError }=require('@vercel/blob');
 const Mesa=require('../public/jogos/mesa-regras.js');
 const { issueResult }=require('../lib/arcade-result.cjs');
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -9,12 +9,18 @@ const lifetime=86400000;
 const roomPath=code=>(process.env.VERCEL_ENV==='production'?'fliperama/producao/':'fliperama/')+'salas/v1/'+code+'.json';
 const issue=()=>randomBytes(24).toString('hex');
 const fail=(status,message)=>Object.assign(new Error(message),{status});
-async function read(code) {
-  const file=await get(roomPath(code),{access:'private',useCache:false});
+async function read(code,forWrite) {
+  const path=roomPath(code);
+  let etag=null;
+  if(forWrite) {
+    try {etag=(await head(path)).etag;}
+    catch(e) {if(e instanceof BlobNotFoundError) throw fail(404,'Sala não encontrada.');throw e;}
+  }
+  const file=await get(path,{access:'private',useCache:false});
   if(!file) throw fail(404,'Sala não encontrada.');
   const room=await new Response(file.stream).json();
   if(Date.now()-room.created>lifetime) throw fail(410,'Essa sala expirou. Crie outra para jogar.');
-  return {room,etag:file.blob.etag};
+  return {room,etag};
 }
 async function save(code,room,etag) {
   await put(roomPath(code),JSON.stringify(room),{access:'private',addRandomSuffix:false,allowOverwrite:!!etag,
@@ -36,7 +42,7 @@ async function handle(b) {
   }
   const {code,token}=b;
   if(typeof code!=='string'|| !/^[A-HJ-NP-Z2-9]{6}$/.test(code)) throw fail(400,'Confira as seis letras ou números do código.');
-  const {room,etag}=await read(code);
+  const {room,etag}=await read(code,b.action!=='read');
   if(room.state.game!==b.game) throw fail(404,'Este código pertence a outro jogo.');
   // O cliente gera a chave do convidado antes de entrar, para poder repetir um pedido interrompido.
   if(typeof token!=='string'||!/^[a-f0-9]{48}$/.test(token)) throw fail(403,'Acesso à sala inválido.');

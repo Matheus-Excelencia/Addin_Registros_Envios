@@ -1,7 +1,7 @@
 'use strict';
 
 const { createHmac, randomUUID, timingSafeEqual } = require('node:crypto');
-const { get, put, BlobPreconditionFailedError } = require('@vercel/blob');
+const { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } = require('@vercel/blob');
 
 const { verifyResult }=require('../lib/arcade-result.cjs');
 const boards = new Set(['corrida', 'sequencia', 'memoria-4', 'memoria-6', 'memoria-8',
@@ -45,16 +45,22 @@ function boardPath(board) {
   const prefix = process.env.VERCEL_ENV === 'production' ? 'fliperama/producao/v1/' : 'fliperama/v1/';
   return prefix + board + '.json';
 }
-async function readBoard(path) {
+async function readBoard(path,forWrite=false) {
+  let etag=null;
+  if(forWrite) {
+    // A API de escrita usa a versão de head(); a resposta HTTP de get() pode ter outro ETag.
+    try {etag=(await head(path)).etag;}
+    catch(error) {if(error instanceof BlobNotFoundError) return {rows:[],etag:null};throw error;}
+  }
   const file = await get(path, { access: 'private', useCache: false });
   if (!file) return { rows: [], etag: null };
-  return { rows: await new Response(file.stream).json(), etag: file.blob.etag };
+  return { rows: await new Response(file.stream).json(), etag };
 }
 function display(rows) { return rows.map(({ name, score }) => ({ name, score })); }
 async function place(board, entry) {
   const path = boardPath(board);
   for (let attempt = 0; attempt < 5; attempt++) {
-    const { rows, etag } = await readBoard(path);
+    const { rows, etag } = await readBoard(path,true);
     const existing = rows.findIndex(row => row.id === entry.id);
     if (existing !== -1) return { rows: display(rows), position: existing + 1 };
     const ordered = [...rows, entry].sort((a, b) =>

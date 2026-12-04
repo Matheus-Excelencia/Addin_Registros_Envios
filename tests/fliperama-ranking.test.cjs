@@ -10,11 +10,14 @@ const source = readFileSync(require.resolve('../api/ranking.js'), 'utf8');
 function fixture() {
   const files = new Map();
   class BlobPreconditionFailedError extends Error {}
+  class BlobNotFoundError extends Error {}
   const blobs = {
+    BlobNotFoundError,
+    async head(path) {if(!files.has(path)) throw new BlobNotFoundError();return {etag:files.get(path).etag};},
     BlobPreconditionFailedError,
     async get(path) {
       const file = files.get(path);
-      return file && { blob: { etag: file.etag }, stream: file.content };
+      return file && { blob: { etag: 'W/"cdn-etag"' }, stream: file.content };
     },
     async put(path, content, { ifMatch, allowOverwrite }) {
       const old = files.get(path);

@@ -7,8 +7,10 @@ const fakeEnv={env:{BLOB_READ_WRITE_TOKEN:'chave local fictícia'}};
 function fixture() {
   const files=new Map();
   class BlobPreconditionFailedError extends Error {}
-  const blobs={BlobPreconditionFailedError,
-    async get(p){const f=files.get(p);return f&&{stream:f.content,blob:{etag:f.etag}};},
+  class BlobNotFoundError extends Error {}
+  const blobs={BlobPreconditionFailedError,BlobNotFoundError,
+    async head(p){if(!files.has(p)) throw new BlobNotFoundError();return {etag:files.get(p).etag};},
+    async get(p){const f=files.get(p);return f&&{stream:f.content,blob:{etag:'W/"cdn-etag"'}};},
     async put(p,content,options){
       assert.equal(options.ttlDays,1);
       if(files.has(p)&&!options.allowOverwrite) throw Error('Already exists');
