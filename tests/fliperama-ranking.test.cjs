@@ -10,11 +10,14 @@ const source = readFileSync(require.resolve('../api/ranking.js'), 'utf8');
 function fixture() {
   const files = new Map();
   class BlobPreconditionFailedError extends Error {}
+  class BlobNotFoundError extends Error {}
   const blobs = {
+    BlobNotFoundError,
+    async head(path) {if(!files.has(path)) throw new BlobNotFoundError();return {etag:files.get(path).etag};},
     BlobPreconditionFailedError,
     async get(path) {
       const file = files.get(path);
-      return file && { blob: { etag: file.etag }, stream: file.content };
+      return file && { blob: { etag: 'W/"cdn-etag"' }, stream: file.content };
     },
     async put(path, content, { ifMatch, allowOverwrite }) {
       const old = files.get(path);
@@ -23,7 +26,7 @@ function fixture() {
       files.set(path, { content, etag: crypto.randomUUID() });
     }
   };
-  const context = { module: {}, require: id => id === 'node:crypto' ? crypto : blobs,
+  const context = { module: {}, require: id => id === 'node:crypto' ? crypto : id.endsWith('.cjs') ? require('../lib/arcade-result.cjs') : blobs,
     Buffer, Date, Response, process: { env: { BLOB_READ_WRITE_TOKEN: 'ficticio' } }, console };
   vm.runInNewContext(source, context);
   async function request(body, board = 'corrida', origin = 'https://preview.test') {
@@ -81,4 +84,15 @@ test('Modos da expansão mantêm classificações separadas e ordenam pelo maior
   await request(await result('pares-tempo','Sol',300));
   assert.deepEqual((await request(null,'pares-tempo')).value.rows.map(r=>r.score),[300,100]);
   assert.equal((await request(await result('pares-tempo','Sol',99999))).code,422);
+});
+test('Novas mesas e circuito têm ranking por modo, e salas exigem resultado assinado',async()=>{
+  const {request,result}=fixture();
+  for(const game of ['quiz','duelo','templo']){
+    for(const mode of ['solo','local']) {
+      const board=game+'-'+mode;assert.equal((await request(await result(board,'Lua',12))).code,200);
+      assert.equal((await request(null,board)).value.rows[0].score,12);
+    }
+    assert.equal((await request(await result(game+'-online','Lua',12))).code,422);
+  }
+  assert.equal((await request(await result('argolas','Lua',10))).code,200);
 });

@@ -25,7 +25,7 @@
   <main class="wrap">
     <div class="game-head">
       <span class="genre sequencia"><i aria-hidden="true"></i>Sequência</span>
-      <h1>Pulso Neon<span>.</span></h1><p>Repita os sinais dos canais do Registra. A cada rodada, uma nova sequência e um sinal a mais.</p>
+      <h1>Pulso Neon<span>.</span></h1><p>Repita os sinais dos canais do Registra. A cada rodada, a sequência ganha um sinal no final.</p>
     </div>
     <section class="console sequencia" aria-label="Área do jogo">
       <div class="stage-tools"><label>Modo <select id="mode"><option value="livre">Livre</option><option value="tempo">Tempo por tecla</option></select></label><span id="clock" class="game-counter" hidden></span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
@@ -39,13 +39,15 @@
         <button type="button" class="pad pad-b" data-pad="1" aria-label="2, SMS, triângulo" disabled><b>▲</b><span class="pad-label">SMS</span><small>2</small></button>
         <button type="button" class="pad pad-c" data-pad="2" aria-label="3, URA, quadrado" disabled><b>■</b><span class="pad-label">URA</span><small>3</small></button>
         <button type="button" class="pad pad-d" data-pad="3" aria-label="4, Planilha, losango" disabled><b>◆</b><span class="pad-label">Planilha</span><small>4</small></button>
+        <button type="button" class="pad pad-e" data-pad="4" aria-label="5, Agenda, estrela" hidden><b>★</b><span class="pad-label">Agenda</span><small>5</small></button>
+        <button type="button" class="pad pad-f" data-pad="5" aria-label="6, Arquivo, cruz" hidden><b>✚</b><span class="pad-label">Arquivo</span><small>6</small></button>
       </div>
       <div class="controls">
         <p id="status" role="status">Pronto para o primeiro pulso?</p>
         <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
-    <p class="instructions"><strong>Como jogar</strong> Observe a ordem. Depois, toque nos símbolos ou use as teclas de 1 a 4. O ritmo muda nas rodadas 5 e 9.</p>
+    <p class="instructions"><strong>Como jogar</strong> Observe a ordem. Depois, toque nos símbolos ou use as teclas numeradas. A tecla 5 entra na quinta rodada e a 6, na nona. Uma nova partida começa com outro sinal.</p>
     <section id="ranking" class="ranking" aria-labelledby="ranking-title">
       <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
         <h2 id="ranking-title">Ranking de partidas</h2></div>

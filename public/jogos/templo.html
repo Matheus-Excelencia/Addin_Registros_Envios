@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Templo dos Envios | Registra</title>
+  <link rel="icon" href="../assets/brand-registros.svg">
+  <link rel="stylesheet" href="../design-foundation.css">
+  <link rel="stylesheet" href="fliperama.css">
+  <script defer src="arte.js"></script>
+  <script defer src="fliperama.js"></script>
+  <script defer src="desafios.js"></script>
+  <script defer src="ranking.js"></script>
+  <link rel="stylesheet" href="arcade-mesa.css">
+  <script defer src="pixels.js"></script>
+  <script defer src="mesa-regras.js"></script>
+  <script defer src="mesa.js"></script>
+</head>
+<body data-game="templo">
+  <header class="topbar">
+    <div class="wrap topinner">
+      <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
+      <span class="divider" aria-hidden="true"></span><a class="arcade-brand" href="../jogos.html">Fliperama</a>
+      <div class="nav-actions"><a class="back" href="../jogos.html">← <span>Voltar aos jogos</span></a>
+      <button id="theme" class="theme" type="button" aria-label="Alternar tema"><span aria-hidden="true">◐</span></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="game-head">
+      <span class="genre triagem"><i aria-hidden="true"></i>Aventura cooperativa</span>
+      <h1>Templo dos Envios<span>.</span></h1><p>Guie Faísca e Gota pelas duas trilhas. Só a dupla consegue abrir o arquivo.</p>
+    </div>
+    <section class="console triagem" aria-label="Área do jogo">
+      <div class="stage-tools"><label>Modo <select id="mode"><option value="solo">Solo</option><option value="local">Dupla local</option><option value="online">Dupla online</option></select></label><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="scores">
+        <div><span>Pontos</span><strong id="score">0</strong></div>
+        <div class="level"><span>Etapa</span><strong id="level">1</strong></div>
+        <div><span>Recorde</span><strong id="record">—</strong></div>
+      </div>
+      <div id="arena" class="mesa-arena templo" tabindex="-1" aria-label="Templo dos Envios"></div><div id="room" class="room-panel" hidden><label>Código da sala <input id="code" maxlength="6" size="7" autocomplete="off" autocapitalize="characters"></label><button class="secondary" type="button" id="join">Entrar</button><button class="secondary" type="button" id="create">Criar sala</button></div><p class="room-info" id="room-info" role="status" hidden></p>
+      <div class="controls">
+        <p id="status" role="status">Escolha o modo para jogar.</p>
+        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
+      </div>
+    </section>
+    <p class="instructions"><strong>Como jogar</strong> Cada personagem precisa pegar seu cristal e chegar à porta. Pise no interruptor para liberar a trava do parceiro. Andar avança uma casa, saltar avança duas. Faísca atravessa lava e Gota atravessa água. No teclado, use A/D para andar e Q/E para saltar com Faísca. Com Gota, use as setas e segure Shift para saltar. Online, as setas controlam seu personagem.</p>
+    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
+        <h2 id="ranking-title">Ranking de partidas</h2></div>
+        <button class="secondary refresh" type="button">Atualizar</button></div>
+      <p class="rank-rule">As três câmaras rendem pontos para a dupla. Menos movimentos valem mais pontos.</p>
+      <form hidden>
+        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
+        <button class="primary" type="submit">Enviar partida</button>
+        <output aria-live="polite"></output>
+      </form>
+      <p class="rank-message" role="status">Carregando…</p>
+      <ol aria-label="Melhores partidas"></ol>
+    </section>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+  </main>
+  <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>
+</body>
+</html>

@@ -14,7 +14,12 @@
   const timers = new Set();
   let phase = 'ready';
   let sequence = [];
-  let position = 0;
+  let position = 0, lastOpening;
+  function layout(round) {
+    const count = Desafios.canais(round);
+    pads.forEach((pad,i) => { pad.hidden=i>=count; });
+    document.getElementById('pads').classList.toggle('wide-pads',count>4);
+  }
 
   const clock = Desafios.relogio(document.getElementById('clock'), () => end('Tempo esgotado para o próximo sinal.'));
   function armClock() {
@@ -43,7 +48,7 @@
     }
   }
   function showPattern() {
-    clear();
+    clear(); layout(sequence.length);
     position = 0;
     phase = 'show';
     input(false);
@@ -67,11 +72,12 @@
     }, 450+sequence.length*step);
   }
   function newRound() {
-    sequence = Desafios.sequencia(sequence.length + 1, sequence[0]);
+    sequence = Desafios.proximoPulso(sequence, lastOpening);
+    if (sequence.length === 1) lastOpening=sequence[0];
     showPattern();
   }
   function choose(which) {
-    if (phase !== 'input' || clock.verificar()) return;
+    if (phase !== 'input' || pads[which].hidden || clock.verificar()) return;
     if (which !== sequence[position]) {
       end('Fim de jogo. A próxima tecla era ' + (sequence[position]+1) + '.'); return;
     }
@@ -93,7 +99,7 @@
   }
   function suspend() {
     if (!['show','input','between'].includes(phase)) return;
-    if (phase === 'between') sequence = Desafios.sequencia(sequence.length + 1, sequence[0]);
+    if (phase === 'between') sequence = Desafios.proximoPulso(sequence, lastOpening);
     clear();
     phase = 'paused';
     input(false);
@@ -113,7 +119,7 @@
     pads[0].focus({preventScroll:true});
   });
   mode.addEventListener('change', () => {
-    clear(); phase = 'ready'; sequence = [];
+    clear(); phase = 'ready'; sequence = []; layout(1);
     ranking.reset(boardKey()); record=Fliperama.record(boardKey(),String);
     score.textContent='0'; level.textContent='1 · Calmo'; input(false);
     start.textContent='Começar'; status.textContent='Pronto para o primeiro pulso?';
@@ -121,7 +127,7 @@
   pads.forEach((pad,index) => pad.addEventListener('click', () => choose(index)));
   document.addEventListener('keydown', event => {
     if (event.target.closest('input, select, textarea, [contenteditable]')) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || !/^[1-4]$/.test(event.key) || phase !== 'input') return;
+    if (event.altKey || event.ctrlKey || event.metaKey || !/^[1-6]$/.test(event.key) || phase !== 'input') return;
     event.preventDefault();
     if (!event.repeat) choose(Number(event.key)-1);
   });

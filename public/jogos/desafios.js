@@ -13,16 +13,18 @@ const Desafios = (() => {
     }
     return itens;
   }
-  function sequencia(tamanho, anterior) {
-    const resultado = [];
-    let ultimo = anterior;
-    while (resultado.length < tamanho) {
-      const lote = embaralhar([0, 1, 2, 3]);
-      if (lote[0] === ultimo) [lote[0], lote[1]] = [lote[1], lote[0]];
-      resultado.push(...lote);
-      ultimo = lote[3];
-    }
-    return resultado.slice(0, tamanho);
+  function canais(rodada) { return rodada >= 9 ? 6 : rodada >= 5 ? 5 : 4; }
+  function pares(fase) { return Math.min(12,4+2*fase); }
+  function proximoPulso(prefixo, aberturaAnterior) {
+    const quantidade = canais(prefixo.length+1);
+    let novo;
+    if (!prefixo.length && Number.isInteger(aberturaAnterior)) {
+      novo = sorteio(quantidade-1);
+      if (novo >= aberturaAnterior) novo++;
+    } else if (prefixo.length && canais(prefixo.length) < quantidade) {
+      novo = quantidade-1;
+    } else novo = sorteio(quantidade);
+    return [...prefixo,novo];
   }
   // Um prazo monotônico também cobre abas em que o navegador atrasa callbacks.
   function relogio(elemento, aoEsgotar) {
@@ -47,5 +49,5 @@ const Desafios = (() => {
     }
     return { iniciar, parar, verificar };
   }
-  return { sorteio, embaralhar, sequencia, relogio };
+  return { sorteio, embaralhar, proximoPulso, canais, pares, relogio };
 })();

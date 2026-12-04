@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Confere ou Corrige | Registra</title>
+  <title>Circuito das Argolas | Registra</title>
   <link rel="icon" href="../assets/brand-registros.svg">
   <link rel="stylesheet" href="../design-foundation.css">
   <link rel="stylesheet" href="fliperama.css">
@@ -11,9 +11,10 @@
   <script defer src="fliperama.js"></script>
   <script defer src="desafios.js"></script>
   <script defer src="ranking.js"></script>
-  <script defer src="operacoes.js"></script>
+  <link rel="stylesheet" href="arcade-mesa.css">
+  <script defer src="argolas.js"></script>
 </head>
-<body data-game="conferencia">
+<body data-game="argolas">
   <header class="topbar">
     <div class="wrap topinner">
       <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
@@ -24,31 +25,28 @@
   </header>
   <main class="wrap">
     <div class="game-head">
-      <span class="genre conferencia"><i aria-hidden="true"></i>Observação</span>
-      <h1>Confere ou Corrige<span>.</span></h1><p>Compare os campos da planilha com os do registro e encontre divergências.</p>
+      <span class="genre triagem"><i aria-hidden="true"></i>Velocidade</span>
+      <h1>Circuito das Argolas<span>.</span></h1><p>Percorra as pistas do arquivo digital, recolha as argolas e acelere até o portal.</p>
     </div>
-    <section class="console conferencia" aria-label="Área do jogo">
-      <div class="stage-tools"><label>Modo <select id="mode"><option value="livre">Livre</option><option value="tempo">Contra o relógio</option></select></label><span class="game-counter" id="lives">3 de 3 chances</span><span id="clock" class="game-counter" hidden></span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+    <section class="console triagem" aria-label="Área do jogo">
+      <div class="stage-tools"><label>Modo <select id="mode"><option value="solo">Contra o relógio</option></select></label><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
       <div class="scores">
-        <div><span>Acertos</span><strong id="score">0</strong></div>
-        <div class="level"><span>Nível</span><strong id="level">1</strong></div>
+        <div><span>Pontos</span><strong id="score">0</strong></div>
+        <div class="level"><span>Volta</span><strong id="level">1</strong></div>
         <div><span>Recorde</span><strong id="record">—</strong></div>
       </div>
-      <div class="desk-board">
-        <div class="ticket" id="ticket"><small id="ticket-tag"></small><div id="ticket-body"></div></div>
-        <div class="desk-keys" aria-label="Respostas"><button type="button" data-choice="0" data-label="Confere" disabled>1 · Confere</button><button type="button" data-choice="1" data-label="Corrigir" disabled>2 · Corrigir</button></div>
-      </div>
+      <canvas id="circuit" width="360" height="144" aria-label="Pista com argolas, plataformas e portal"></canvas><div class="drive-controls"><button data-drive="left" aria-label="Correr para a esquerda">◀</button><button data-drive="right" aria-label="Correr para a direita">▶</button><button data-drive="jump">Pular</button></div>
       <div class="controls">
-        <p id="status" role="status">Você tem três chances.</p>
+        <p id="status" role="status">Você tem 60 segundos na primeira pista.</p>
         <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
-    <p class="instructions"><strong>Como jogar</strong> Use 1 para confirmar que os dados conferem ou 2 para corrigir uma divergência. A cada cinco acertos, a conferência ganha um nível.</p>
+    <p class="instructions"><strong>Como jogar</strong> Use as setas ou A/D para correr. Espaço, W ou ↑ pula. Você também pode segurar os controles na tela. Colete todas as argolas antes de entrar no portal. Cair em uma fenda custa tempo.</p>
     <section id="ranking" class="ranking" aria-labelledby="ranking-title">
       <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
         <h2 id="ranking-title">Ranking de partidas</h2></div>
         <button class="secondary refresh" type="button">Atualizar</button></div>
-      <p class="rank-rule">Vence quem somar mais acertos no modo escolhido.</p>
+      <p class="rank-rule">Cada argola e cada volta concluída valem pontos.</p>
       <form hidden>
         <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
         <button class="primary" type="submit">Enviar partida</button>

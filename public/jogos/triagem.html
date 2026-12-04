@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Triagem Expressa | Registra</title>
+  <title>Quiz do Registra | Registra</title>
   <link rel="icon" href="../assets/brand-registros.svg">
   <link rel="stylesheet" href="../design-foundation.css">
   <link rel="stylesheet" href="fliperama.css">
@@ -11,9 +11,12 @@
   <script defer src="fliperama.js"></script>
   <script defer src="desafios.js"></script>
   <script defer src="ranking.js"></script>
-  <script defer src="operacoes.js"></script>
+  <link rel="stylesheet" href="arcade-mesa.css">
+  <script defer src="pixels.js"></script>
+  <script defer src="mesa-regras.js"></script>
+  <script defer src="mesa.js"></script>
 </head>
-<body data-game="triagem">
+<body data-game="quiz">
   <header class="topbar">
     <div class="wrap topinner">
       <a class="brand" href="../index.html"><img src="../assets/brand-registros.svg" width="32" height="32" alt="">Registra</a>
@@ -24,31 +27,28 @@
   </header>
   <main class="wrap">
     <div class="game-head">
-      <span class="genre triagem"><i aria-hidden="true"></i>Agilidade</span>
-      <h1>Triagem Expressa<span>.</span></h1><p>Escolha o canal certo para cada solicitação de envio.</p>
+      <span class="genre triagem"><i aria-hidden="true"></i>Perguntas e respostas</span>
+      <h1>Quiz do Registra<span>.</span></h1><p>Dispute dez perguntas sobre envios, planilhas e os bastidores do Registra.</p>
     </div>
     <section class="console triagem" aria-label="Área do jogo">
-      <div class="stage-tools"><label>Modo <select id="mode"><option value="livre">Livre</option><option value="tempo">Contra o relógio</option></select></label><span class="game-counter" id="lives">3 de 3 chances</span><span id="clock" class="game-counter" hidden></span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="stage-tools"><label>Modo <select id="mode"><option value="solo">Solo</option><option value="local">Dupla local</option><option value="online">Dupla online</option></select></label><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
       <div class="scores">
-        <div><span>Acertos</span><strong id="score">0</strong></div>
-        <div class="level"><span>Nível</span><strong id="level">1</strong></div>
+        <div><span>Pontos</span><strong id="score">0</strong></div>
+        <div class="level"><span>Etapa</span><strong id="level">1</strong></div>
         <div><span>Recorde</span><strong id="record">—</strong></div>
       </div>
-      <div class="desk-board">
-        <div class="ticket" id="ticket"><small id="ticket-tag"></small><div id="ticket-body"></div></div>
-        <div class="desk-keys" aria-label="Respostas"><button type="button" data-choice="0" data-label="E-mail" disabled>1 · E-mail</button><button type="button" data-choice="1" data-label="SMS" disabled>2 · SMS</button><button type="button" data-choice="2" data-label="URA" disabled>3 · URA</button></div>
-      </div>
+      <div id="arena" class="mesa-arena quiz" tabindex="-1" aria-label="Quiz do Registra"></div><div id="room" class="room-panel" hidden><label>Código da sala <input id="code" maxlength="6" size="7" autocomplete="off" autocapitalize="characters"></label><button class="secondary" type="button" id="join">Entrar</button><button class="secondary" type="button" id="create">Criar sala</button></div><p class="room-info" id="room-info" role="status" hidden></p>
       <div class="controls">
-        <p id="status" role="status">Você tem três chances.</p>
+        <p id="status" role="status">Escolha o modo para jogar.</p>
         <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
-    <p class="instructions"><strong>Como jogar</strong> Três chances. Escolha E-mail, SMS ou URA pelo botão ou pelas teclas 1, 2 e 3. O nível sobe a cada cinco acertos.</p>
+    <p class="instructions"><strong>Como jogar</strong> Cada acerto vale de 1 a 5 pontos. Em dupla, quem começa a pergunta alterna a cada rodada. Você pode passar a vez ao rival, que pode responder ou repassar uma vez. No solo, você pode pular uma pergunta.</p>
     <section id="ranking" class="ranking" aria-labelledby="ranking-title">
       <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
         <h2 id="ranking-title">Ranking de partidas</h2></div>
         <button class="secondary refresh" type="button">Atualizar</button></div>
-      <p class="rank-rule">Vence quem somar mais acertos no modo escolhido.</p>
+      <p class="rank-rule">Pontos pelas respostas certas. No mesmo aparelho, vale o placar do vencedor.</p>
       <form hidden>
         <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
         <button class="primary" type="submit">Enviar partida</button>

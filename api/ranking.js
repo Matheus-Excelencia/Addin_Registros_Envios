@@ -1,11 +1,13 @@
 'use strict';
 
 const { createHmac, randomUUID, timingSafeEqual } = require('node:crypto');
-const { get, put, BlobPreconditionFailedError } = require('@vercel/blob');
+const { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } = require('@vercel/blob');
 
+const { verifyResult }=require('../lib/arcade-result.cjs');
 const boards = new Set(['corrida', 'sequencia', 'memoria-4', 'memoria-6', 'memoria-8',
   'pares-livre','pares-tempo','pares-jogadas','sequencia-tempo',
-  'triagem-livre','triagem-tempo','conferencia-livre','conferencia-tempo']);
+  'triagem-livre','triagem-tempo','conferencia-livre','conferencia-tempo','argolas',
+  ...['quiz','duelo','templo'].flatMap(game=>['solo','local','online'].map(mode=>game+'-'+mode))]);
 const limit = 10;
 const day = 86400000;
 
@@ -31,24 +33,34 @@ function validScore(board, score, seconds) {
   // A pequena margem permite começar a jogar enquanto o pedido de início está em trânsito.
   if (board === 'corrida') return score <= 22 * (seconds + 5);
   if (board.startsWith('sequencia')) return score * (score + 1) * .22 <= seconds + 5;
-  if (board.startsWith('pares-')) return score >= 100 && score <= 1950;
+  if (board.startsWith('pares-')) return score >= 100 && score <= (seconds+5)*260;
   if (board.startsWith('memoria-')) return score >= Number(board.split('-')[1]) && score <= 100000;
+  if (board.startsWith('quiz-')) return score <= 30;
+  if (board.startsWith('duelo-')) return score <= 250;
+  if (board.startsWith('templo-')) return score <= 450;
+  if (board === 'argolas') return score <= (seconds+5)*35;
   return score <= Math.ceil((seconds+5)/.45);
 }
 function boardPath(board) {
   const prefix = process.env.VERCEL_ENV === 'production' ? 'fliperama/producao/v1/' : 'fliperama/v1/';
   return prefix + board + '.json';
 }
-async function readBoard(path) {
+async function readBoard(path,forWrite=false) {
+  let etag=null;
+  if(forWrite) {
+    // A API de escrita usa a versão de head(); a resposta HTTP de get() pode ter outro ETag.
+    try {etag=(await head(path)).etag;}
+    catch(error) {if(error instanceof BlobNotFoundError) return {rows:[],etag:null};throw error;}
+  }
   const file = await get(path, { access: 'private', useCache: false });
   if (!file) return { rows: [], etag: null };
-  return { rows: await new Response(file.stream).json(), etag: file.blob.etag };
+  return { rows: await new Response(file.stream).json(), etag };
 }
 function display(rows) { return rows.map(({ name, score }) => ({ name, score })); }
 async function place(board, entry) {
   const path = boardPath(board);
   for (let attempt = 0; attempt < 5; attempt++) {
-    const { rows, etag } = await readBoard(path);
+    const { rows, etag } = await readBoard(path,true);
     const existing = rows.findIndex(row => row.id === entry.id);
     if (existing !== -1) return { rows: display(rows), position: existing + 1 };
     const ordered = [...rows, entry].sort((a, b) =>
@@ -88,7 +100,9 @@ module.exports = async function ranking(req, res) {
     const name = typeof body.name === 'string' ? body.name.normalize('NFC').trim() : '';
     if (body.action !== 'finish' || !run || !validScore(board, body.score, run.seconds) ||
         !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._-]{0,19}$/u.test(name)) return res.status(422).end();
-    return res.json(await place(board, { name, score: body.score, id: run.id, time: Date.now() }));
+    const id = board.endsWith('-online') ? verifyResult(board,body.score,body.proof) : run.id;
+    if (!id) return res.status(422).end();
+    return res.json(await place(board, { name, score: body.score, id, time: Date.now() }));
   } catch (error) {
     console.error('Ranking indisponível', error.name);
     return res.status(503).json({ error: 'Ranking temporariamente indisponível.' });
