@@ -16,13 +16,20 @@ test('Alturas e posturas distintas na pista, incluindo passagem que exige rolar'
   assert.equal(hit('baixo','normal',32),true); assert.equal(hit('chao','rolando'),true);
   assert.equal(hit('chao','normal',25),false);
 });
-test('Cada novo sinal alterna a cor e cada quarteto embaralhado usa todos os canais',()=>{
-  let prior=0;
-  for(let n=1;n<=24;n++){
-    const seq=Desafios.sequencia(n,prior);
-    assert.equal(seq.length,n); assert.notEqual(seq[0],prior);
-    for(let i=1;i<n;i++) assert.notEqual(seq[i],seq[i-1]);
-    for(let i=0;i+4<=n;i+=4) assert.equal(new Set(seq.slice(i,i+4)).size,4);
-    prior=seq[0];
+test('Pares aumentam de dois em dois até doze, sem última fase',()=>{
+  assert.deepEqual([0,1,2,3,4,5,100].map(Desafios.pares),[4,6,8,10,12,12,12]);
+});
+test('Cada rodada preserva o prefixo, apresenta as novas teclas e troca o início entre partidas',()=>{
+  for(let opening=0;opening<4;opening++) {
+    let sequence=Desafios.proximoPulso([],opening);
+    assert.notEqual(sequence[0],opening);
+    for(let round=2;round<=24;round++) {
+      const next=Desafios.proximoPulso(sequence,opening),channels=Desafios.canais(round);
+      assert.deepEqual(next.slice(0,-1),sequence);assert.equal(next.length,round);
+      assert.equal(channels,round<5?4:round<9?5:6);
+      assert.ok(next.at(-1)>=0 && next.at(-1)<channels);
+      if(round===5||round===9) assert.equal(next.at(-1),channels-1);
+      sequence=next;
+    }
   }
 });

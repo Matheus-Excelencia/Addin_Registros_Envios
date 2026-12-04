@@ -11,7 +11,7 @@ function sharedRanking(initialBoard, format) {
   const feedback = form.querySelector('output');
   let board = initialBoard;
   let ticket;
-  let points;
+  let points, proof;
   let version = 0;
   let reading = 0;
   try { nick.value = localStorage.getItem('registra.jogos.apelido') || ''; } catch {}
@@ -47,7 +47,7 @@ function sharedRanking(initialBoard, format) {
     }
   }
   function reset(next = board) {
-    version++; points = null; ticket = null;
+    version++; points = null; proof = null; ticket = null;
     form.hidden = true; submit.disabled = false; feedback.textContent = '';
     if (board !== next) {
       board = next; list.replaceChildren(); message.textContent = 'Carregando…'; load();
@@ -57,9 +57,9 @@ function sharedRanking(initialBoard, format) {
     reset(next);
     ticket = api({ action: 'start' }).then(result => result.token).catch(() => null);
   }
-  function finish(score) {
+  function finish(score, resultProof = null) {
     if (!ticket || !score) return;
-    points = score; form.hidden = false;
+    proof = resultProof; points = score; form.hidden = false;
     feedback.textContent = 'Sua partida: ' + format(score) + '.';
   }
   form.addEventListener('submit', async event => {
@@ -75,7 +75,7 @@ function sharedRanking(initialBoard, format) {
       const token = await ticket;
       if (current !== version) return;
       if (!token) { feedback.textContent = 'Partida iniciada sem conexão com o ranking. Jogue outra para competir.'; return; }
-      const result = await api({ action: 'finish', score: points, token, name });
+      const result = await api({ action: 'finish', score: points, token, name, proof });
       if (current !== version) return;
       reading++; draw(result.rows);
       feedback.textContent = result.position ? 'Você ficou em ' + result.position + 'º lugar!' : 'Partida concluída fora do Top 10.';
