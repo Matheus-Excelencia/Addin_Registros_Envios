@@ -6,8 +6,13 @@ const { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } = requi
 const { verifyResult }=require('../lib/arcade-result.cjs');
 const boards = new Set(['corrida', 'sequencia', 'memoria-4', 'memoria-6', 'memoria-8',
   'pares-livre','pares-tempo','pares-jogadas','sequencia-tempo',
-  'triagem-livre','triagem-tempo','conferencia-livre','conferencia-tempo','argolas',
+  'triagem-livre','triagem-tempo','conferencia-livre','conferencia-tempo','argolas','circuito-zonas',
   ...['quiz','duelo','templo'].flatMap(game=>['solo','local','online'].map(mode=>game+'-'+mode))]);
+const formatos={quiz:[1,2,4,6,8,12],duelo:[2,3,4,5,6,7,8,9,10],truco:[2,4],templo:[2],expedicao:[1,2,4,6,8,12]};
+for(const [game,sizes] of Object.entries(formatos)) for(const n of sizes) for(const mode of ['solo','local','online']) {
+  for(const suffix of game==='quiz'?['geral','ciencia','geografia','historia','cultura','games','esportes','registra'].map(t=>'-'+t):[''])
+    boards.add(['arc2',game,mode,n].join('-')+suffix);
+}
 const limit = 10;
 const day = 86400000;
 
@@ -30,6 +35,10 @@ function readRun(board, token) {
 }
 function validScore(board, score, seconds) {
   if (!Number.isSafeInteger(score) || score <= 0) return false;
+  if(board.startsWith('arc2-')) {
+    const [,game]=board.split('-');
+    return score<=({quiz:42,truco:12,duelo:3000,templo:750,expedicao:100000})[game];
+  }
   // A pequena margem permite começar a jogar enquanto o pedido de início está em trânsito.
   if (board === 'corrida') return score <= 22 * (seconds + 5);
   if (board.startsWith('sequencia')) return score * (score + 1) * .22 <= seconds + 5;
@@ -38,6 +47,7 @@ function validScore(board, score, seconds) {
   if (board.startsWith('quiz-')) return score <= 30;
   if (board.startsWith('duelo-')) return score <= 250;
   if (board.startsWith('templo-')) return score <= 450;
+  if (board === 'circuito-zonas') return score <= (seconds+5)*175;
   if (board === 'argolas') return score <= (seconds+5)*35;
   return score <= Math.ceil((seconds+5)/.45);
 }
@@ -100,7 +110,7 @@ module.exports = async function ranking(req, res) {
     const name = typeof body.name === 'string' ? body.name.normalize('NFC').trim() : '';
     if (body.action !== 'finish' || !run || !validScore(board, body.score, run.seconds) ||
         !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._-]{0,19}$/u.test(name)) return res.status(422).end();
-    const id = board.endsWith('-online') ? verifyResult(board,body.score,body.proof) : run.id;
+    const id = (board.endsWith('-online') || board.includes('-online-')) ? verifyResult(board,body.score,body.proof) : run.id;
     if (!id) return res.status(422).end();
     return res.json(await place(board, { name, score: body.score, id, time: Date.now() }));
   } catch (error) {

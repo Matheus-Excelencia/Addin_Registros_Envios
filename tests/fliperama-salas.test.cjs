@@ -17,7 +17,7 @@ function fixture() {
       if(options.ifMatch&&files.get(p)?.etag!==options.ifMatch) throw new BlobPreconditionFailedError();
       files.set(p,{content,etag:crypto.randomUUID()});
     }};
-  const context={module:{},require:id=>id==='node:crypto'?crypto:id==='@vercel/blob'?blobs:id.endsWith('.cjs')?results:Mesa,process:fakeEnv,Response,Buffer,console};
+  const context={module:{},require:id=>id==='node:crypto'?crypto:id==='@vercel/blob'?blobs:id.endsWith('mesa-legado.cjs')?require('../lib/mesa-legado.cjs'):id.endsWith('.cjs')?results:Mesa,process:fakeEnv,Response,Buffer,console};
   const resultContext={...context,module:{}};
   vm.runInNewContext(fs.readFileSync(require.resolve('../lib/arcade-result.cjs'),'utf8'),resultContext);
   const results=resultContext.module.exports;
@@ -61,4 +61,22 @@ test('Partida online concluída entrega comprovante por jogador, modo e pontuaç
   assert.equal(results.verifyResult('quiz-online',14,data.proof),null);assert.equal(results.verifyResult('duelo-online',15,data.proof),null);
   const hEnd=(await req({...common,token:tokens[0],action:'read'})).data;assert.notEqual(hEnd.proof,data.proof);
   assert.equal((await req({...common,token:tokens[0],action:'read'})).data.proof,hEnd.proof);
+});
+
+test('Sala 6×6 admite doze jogadores, recusa o 13º e autentica o resultado por formação e tema',async()=>{
+  const {req,results,files}=fixture(),base={version:2,game:'quiz'};
+  const h=(await req({...base,action:'create',count:12,theme:'games',name:'Capitã'})).data,common={...base,code:h.code};
+  const tokens=[h.token];let d=h;
+  for(let i=1;i<12;i++){
+    tokens.push(crypto.randomBytes(24).toString('hex'));d=(await req({...common,action:'join',token:tokens[i],name:'J'+i})).data;
+    assert.equal(d.seat,i);assert.equal(d.occupancy,i+1);assert.equal(d.waiting,i!==11);
+  }
+  assert.equal((await req({...common,action:'join',token:crypto.randomBytes(24).toString('hex')})).code,409);
+  for(let i=0;i<12;i++){
+    const answer=JSON.parse([...files.values()][0].content).state.rounds[i].answer;
+    assert.equal(d.state.turn,i);
+    d=(await req({...common,action:'move',revision:d.revision,token:tokens[i],move:{type:'answer',index:answer}})).data;
+  }
+  assert.ok(d.state.done);assert.ok(results.verifyResult('arc2-quiz-online-12-games',21,d.proof));
+  assert.equal(results.verifyResult('arc2-quiz-online-2-games',21,d.proof),null);
 });
