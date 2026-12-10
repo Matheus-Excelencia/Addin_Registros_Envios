@@ -1,7 +1,8 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const Mesa=require('../public/jogos/mesa-regras');
+// As salas da primeira edição continuam atendendo abas abertas.
+const Mesa=require('../lib/mesa-legado.cjs');
 const play=(s,seat,a)=>assert.equal(Mesa.move(s,seat,a),true);
 
 test('Quiz alterna a iniciativa, permite passar e repassar e protege a resposta',()=>{

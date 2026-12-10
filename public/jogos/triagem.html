@@ -13,7 +13,15 @@
   <script defer src="ranking.js"></script>
   <link rel="stylesheet" href="arcade-mesa.css">
   <script defer src="pixels.js"></script>
+  <script defer src="sorteio-mesa.js"></script>
+  <script defer src="quiz-banco.js"></script>
+  <script defer src="regi-regras.js"></script>
+  <script defer src="truco-regras.js"></script>
+  <script defer src="expedicao-regras.js"></script>
+  <script defer src="templo-arte.js"></script>
+  <script defer src="templo-fisica.js"></script>
   <script defer src="mesa-regras.js"></script>
+  <script defer src="mesa-telas.js"></script>
   <script defer src="mesa.js"></script>
 </head>
 <body data-game="quiz">
@@ -27,28 +35,30 @@
   </header>
   <main class="wrap">
     <div class="game-head">
-      <span class="genre triagem"><i aria-hidden="true"></i>Perguntas e respostas</span>
-      <h1>Quiz do Registra<span>.</span></h1><p>Dispute dez perguntas sobre envios, planilhas e os bastidores do Registra.</p>
+      <span class="genre triagem"><i aria-hidden="true"></i>Conhecimentos gerais</span>
+      <h1>Quiz do Registra<span>.</span></h1><p>Escolha um tema ou misture os sete. Passe, repasse e dispute o placar em equipes de até seis.</p>
     </div>
     <section class="console triagem" aria-label="Área do jogo">
-      <div class="stage-tools"><label>Modo <select id="mode"><option value="solo">Solo</option><option value="local">Dupla local</option><option value="online">Dupla online</option></select></label><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="stage-tools"><span class="genre">Conhecimentos gerais</span><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
+      <div class="match-settings" id="match-settings"><input id="mode" type="hidden" value="solo"><div class="mode-group"><span>Onde jogar</span><div class="mode-tabs" role="group" aria-label="Modo de jogo"><button type="button" data-mode="solo">Solo</button><button type="button" data-mode="local">Multiplayer local</button><button type="button" data-mode="online">Online</button></div></div><label id="format-label">Formação <select id="format"></select></label><label>Tema <select id="quiz-theme"><option value="geral">Mistura geral</option></select></label></div>
       <div class="scores">
         <div><span>Pontos</span><strong id="score">0</strong></div>
         <div class="level"><span>Etapa</span><strong id="level">1</strong></div>
         <div><span>Recorde</span><strong id="record">—</strong></div>
       </div>
-      <div id="arena" class="mesa-arena quiz" tabindex="-1" aria-label="Quiz do Registra"></div><div id="room" class="room-panel" hidden><label>Código da sala <input id="code" maxlength="6" size="7" autocomplete="off" autocapitalize="characters"></label><button class="secondary" type="button" id="join">Entrar</button><button class="secondary" type="button" id="create">Criar sala</button></div><p class="room-info" id="room-info" role="status" hidden></p>
+      <div id="arena" class="mesa-arena quiz" tabindex="-1" aria-label="Quiz do Registra"></div><div id="room" class="room-panel" hidden><label>Nome na sala <input id="room-name" maxlength="16" size="13" autocomplete="nickname" placeholder="Seu apelido"></label><label>Código da sala <input id="code" maxlength="6" size="7" autocomplete="off" autocapitalize="characters"></label><button class="secondary" type="button" id="join">Entrar</button><button class="secondary" type="button" id="create">Criar sala</button></div><p class="room-info" id="room-info" role="status" hidden></p>
       <div class="controls">
         <p id="status" role="status">Escolha o modo para jogar.</p>
         <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
-    <p class="instructions"><strong>Como jogar</strong> Cada acerto vale de 1 a 5 pontos. Em dupla, quem começa a pergunta alterna a cada rodada. Você pode passar a vez ao rival, que pode responder ou repassar uma vez. No solo, você pode pular uma pergunta.</p>
+    <p class="instructions"><strong>Como jogar</strong> Cada equipe alterna quem responde. Há um passe e um repasse por pergunta e um pulo no solo. As questões ficam mais difíceis e valem mais ao longo da partida.</p>
+
     <section id="ranking" class="ranking" aria-labelledby="ranking-title">
       <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
         <h2 id="ranking-title">Ranking de partidas</h2></div>
         <button class="secondary refresh" type="button">Atualizar</button></div>
-      <p class="rank-rule">Pontos pelas respostas certas. No mesmo aparelho, vale o placar do vencedor.</p>
+      <p class="rank-rule">Acertos da equipe no tema, modo e tamanho de grupo escolhidos.</p>
       <form hidden>
         <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
         <button class="primary" type="submit">Enviar partida</button>
