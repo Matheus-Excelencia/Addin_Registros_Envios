@@ -10,7 +10,6 @@
   <script defer src="arte.js"></script>
   <script defer src="fliperama.js"></script>
   <script defer src="desafios.js"></script>
-  <script defer src="ranking.js"></script>
   <link rel="stylesheet" href="arcade-mesa.css">
   <script defer src="pixels.js"></script>
   <script defer src="sorteio-mesa.js"></script>
@@ -45,29 +44,15 @@
       <div class="scores">
         <div><span>Pontos</span><strong id="score">0</strong></div>
         <div class="level"><span>Etapa</span><strong id="level">1</strong></div>
-        <div><span>Recorde</span><strong id="record">—</strong></div>
       </div>
       <div id="arena" class="mesa-arena templo" tabindex="-1" aria-label="Templo dos Envios"></div><div id="room" class="room-panel" hidden><label>Nome na sala <input id="room-name" maxlength="16" size="13" autocomplete="nickname" placeholder="Seu apelido"></label><label>Código da sala <input id="code" maxlength="6" size="7" autocomplete="off" autocapitalize="characters"></label><button class="secondary" type="button" id="join">Entrar</button><button class="secondary" type="button" id="create">Criar sala</button></div><p class="room-info" id="room-info" role="status" hidden></p>
       <div class="controls">
         <p id="status" role="status">Escolha o modo para jogar.</p>
-        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
+        <div class="buttons"><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
-    <p class="instructions"><strong>Como jogar</strong> Faísca usa A/D para andar e W para saltar. Gota usa as setas. Cada um atravessa o líquido da própria cor e recolhe seu cristal. O lodo prejudica ambos. Acione a alavanca e leve cada personagem à sua porta. No online, os dois conjuntos de teclas movem o seu personagem.</p>
+    <p class="instructions"><strong>Como jogar</strong> No celular, arraste à esquerda para controlar Faísca ou à direita para controlar Gota. Deslize para cima ou toque para saltar. No teclado, Faísca usa A/D para andar e W para saltar. Gota usa as setas. Cada um atravessa o líquido da própria cor e recolhe seu cristal. O lodo prejudica ambos. Acione a alavanca e leve cada personagem à sua porta. No online, os dois conjuntos de teclas movem o seu personagem.</p>
 
-    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
-      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
-        <h2 id="ranking-title">Ranking de partidas</h2></div>
-        <button class="secondary refresh" type="button">Atualizar</button></div>
-      <p class="rank-rule">Pontos pelas três câmaras concluídas, com bônus por agilidade e poucas quedas.</p>
-      <form hidden>
-        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
-        <button class="primary" type="submit">Enviar partida</button>
-        <output aria-live="polite"></output>
-      </form>
-      <p class="rank-message" role="status">Carregando…</p>
-      <ol aria-label="Melhores partidas"></ol>
-    </section>
     <noscript>Ative o JavaScript para jogar.</noscript>
   </main>
   <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>

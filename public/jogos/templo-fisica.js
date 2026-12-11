@@ -4,7 +4,7 @@ const TemploFisica=(()=>{
   const TILE=32;
   function spawn(s,seat) {
     const lines=maps[s.stage].linhas,mark=seat?'A':'F',row=lines.findIndex(line=>line.includes(mark));
-    return {x:(lines[row].indexOf(mark)+.5)*TILE,y:(row+1)*TILE,vx:0,vy:0,ground:true,dir:1,held:false};
+    return {x:(lines[row].indexOf(mark)+.5)*TILE,y:(row+1)*TILE,vx:0,vy:0,ground:true,dir:1,held:false,grace:0,queued:0};
   }
   function room(s){s.actors=[spawn(s,0),spawn(s,1)];s.gems=[false,false];s.exit=[false,false];s.open=false;}
   function setup(s){s.stage=0;s.falls=0;s.frames=[0,0];s.seq=[0,0];room(s);}
@@ -14,11 +14,20 @@ const TemploFisica=(()=>{
     if(s.done||s.exit[p])return;
     const a=s.actors[p],dir=Number(!!(mask&2))-Number(!!(mask&1)),jump=!!(mask&4);
     if(dir)a.dir=dir;
-    a.vx+=Math.max(-.85,Math.min(.85,dir*3.65-a.vx));
-    if(jump&&!a.held&&a.ground){a.vy=-11.25;a.ground=false;} a.held=jump;
+    // Seis quadros de tolerância na borda e sete para o comando antes de pousar.
+    a.grace=a.ground?6:Math.max(0,(a.grace||0)-1);
+    a.queued=jump&&!a.held?7:Math.max(0,(a.queued||0)-1);
+    const acceleration=a.ground?(dir?0.78:1.04):.51;
+    a.vx+=Math.max(-acceleration,Math.min(acceleration,dir*3.8-a.vx));
+    if(a.queued&&a.grace){
+      a.vy=-10.85;a.ground=false;a.queued=0;a.grace=0;
+    }
+    a.held=jump;
     const nx=a.x+a.vx,edge=nx+(a.vx>0?8:-8);
     if(a.vx&&[a.y-1,a.y-13,a.y-25].some(y=>solid(s,edge,y)))a.vx=0;else a.x=nx;
-    a.vy=Math.min(10,a.vy+.48);const ny=a.y+a.vy,foot=a.vy>0,ey=foot?ny:ny-26;
+    const gravity=a.vy>=0?0.59:jump?0.46:0.51;
+    a.vy=Math.min(10,a.vy+gravity);
+    const ny=a.y+a.vy,foot=a.vy>=0,ey=foot?ny:ny-26;
     if(solid(s,a.x-7,ey)||solid(s,a.x+7,ey)){
       a.y=foot?Math.floor(ey/TILE)*TILE:(Math.floor(ey/TILE)+1)*TILE+26;
       a.vy=0;a.ground=foot;

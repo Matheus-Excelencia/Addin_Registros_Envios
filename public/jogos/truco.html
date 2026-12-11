@@ -10,7 +10,6 @@
   <script defer src="arte.js"></script>
   <script defer src="fliperama.js"></script>
   <script defer src="desafios.js"></script>
-  <script defer src="ranking.js"></script>
   <link rel="stylesheet" href="arcade-mesa.css">
   <script defer src="pixels.js"></script>
   <script defer src="sorteio-mesa.js"></script>
@@ -21,6 +20,8 @@
   <script defer src="templo-arte.js"></script>
   <script defer src="templo-fisica.js"></script>
   <script defer src="mesa-regras.js"></script>
+  <link rel="stylesheet" href="cartas.css">
+  <script defer src="cartas.js"></script>
   <script defer src="mesa-telas.js"></script>
   <script defer src="mesa.js"></script>
 </head>
@@ -44,29 +45,15 @@
       <div class="scores">
         <div><span>Pontos</span><strong id="score">0</strong></div>
         <div class="level"><span>Etapa</span><strong id="level">1</strong></div>
-        <div><span>Recorde</span><strong id="record">—</strong></div>
       </div>
       <div id="arena" class="mesa-arena truco" tabindex="-1" aria-label="Truco Paulista"></div><div id="room" class="room-panel" hidden><label>Nome na sala <input id="room-name" maxlength="16" size="13" autocomplete="nickname" placeholder="Seu apelido"></label><label>Código da sala <input id="code" maxlength="6" size="7" autocomplete="off" autocapitalize="characters"></label><button class="secondary" type="button" id="join">Entrar</button><button class="secondary" type="button" id="create">Criar sala</button></div><p class="room-info" id="room-info" role="status" hidden></p>
       <div class="controls">
         <p id="status" role="status">Escolha o modo para jogar.</p>
-        <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
+        <div class="buttons"><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
     <p class="instructions"><strong>Como jogar</strong> O jogo termina em 12 tentos. As cartas vão de 4, 5, 6, 7, Q, J, K, A, 2 a 3. A carta seguinte à vira é manilha. Entre manilhas, paus vence copas, espadas e ouros, nessa ordem. Na sua vez peça 3, 6, 9 ou 12. Correr entrega o valor anterior. Na mão de onze, aceite por três ou corra por um. No 11 × 11 as cartas ficam fechadas.</p>
 <details class="power-guide instructions"><summary>Empates e cartas cobertas</summary><p>Quem ganha duas vazas leva a mão. Se a primeira empata, a primeira vitória seguinte decide. Se a segunda ou a terceira empata, vale a primeira vitória. Três empates redistribuem sem pontuar. Depois da primeira vaza você pode jogar coberto. Na mão de onze, a dupla com onze vê as cartas do parceiro antes de aceitar.</p></details>
-    <section id="ranking" class="ranking" aria-labelledby="ranking-title">
-      <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
-        <h2 id="ranking-title">Ranking de partidas</h2></div>
-        <button class="secondary refresh" type="button">Atualizar</button></div>
-      <p class="rank-rule">Tentos ao fim da partida. No solo, o computador ocupa os demais lugares.</p>
-      <form hidden>
-        <label>Apelido no ranking <input name="nickname" required maxlength="20" autocomplete="nickname" placeholder="Seu apelido"></label>
-        <button class="primary" type="submit">Enviar partida</button>
-        <output aria-live="polite"></output>
-      </form>
-      <p class="rank-message" role="status">Carregando…</p>
-      <ol aria-label="Melhores partidas"></ol>
-    </section>
     <noscript>Ative o JavaScript para jogar.</noscript>
   </main>
   <footer class="wrap foot"><span>Registra · Grupo Excelência</span><a href="../jogos.html">Voltar aos jogos ↑</a></footer>

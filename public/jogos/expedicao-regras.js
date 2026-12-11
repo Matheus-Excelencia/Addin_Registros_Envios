@@ -107,7 +107,7 @@ const PokemonExpedicao=(()=>{
   function view(s,p){
     const op=s.solo?null:enemy(s,s.turn);
     return {phase:s.phase,party:s.parties[p],active:s.active[p],current:active(s,s.turn),foe:s.solo?s.foe:(op===null?null:active(s,op)),
-      opponent:op,zone:s.zone,x:s.x,y:s.y,wins:s.wins,badges:s.badges,balls:s.balls,potions:s.potions,boss:s.boss};
+      opponent:op,dir:s.dir||"down",zone:s.zone,x:s.x,y:s.y,wins:s.wins,badges:s.badges,balls:s.balls,potions:s.potions,boss:s.boss};
   }
   return {species,starters,routes,names,setup,move,view};
 })();

@@ -47,3 +47,52 @@ test('Templo avança com gravidade e salto e descarta lotes repetidos',()=>{
   assert.ok(s.actors[0].y<before-60);assert.equal(Mesa.move(s,0,a),false);
   for(let i=0;i<100;i++)F.tick(s,0,0);assert.ok(s.actors[0].ground);
 });
+
+test('Templo aceita salto na borda uma única vez e respeita a duração do comando',()=>{
+  const s=Mesa.create('templo',true);
+  const a=s.actors[0];
+  a.y-=5;
+  a.ground=false;
+  a.grace=5;
+  F.tick(s,0,4);
+  assert.ok(a.vy<0);
+  assert.equal(a.grace,0);
+  const initial=a.vy;
+  F.tick(s,0,0);
+  F.tick(s,0,4);
+  assert.ok(a.vy>initial);
+  function height(held){
+    const level=Mesa.create('templo',true);
+    const start=level.actors[0].y;
+    for(let i=0;i<18;i++)F.tick(level,0,i===0||held?4:0);
+    return start-level.actors[0].y;
+  }
+  assert.ok(height(true)>height(false));
+});
+
+test('Templo guarda salto antes do pouso e descarta comandos antigos',()=>{
+  for(const distance of [4,90]){
+    const s=Mesa.create('templo',true),a=s.actors[0];
+    a.y-=distance;
+    a.vy=5;
+    a.ground=false;
+    F.tick(s,0,4);
+    for(let i=0;i<12;i++)F.tick(s,0,0);
+    if(distance===4)assert.ok(a.vy<0);
+    else assert.equal(a.ground,true);
+    assert.equal(a.queued,0);
+  }
+});
+
+test('Truco mostra quantas cartas restam sem expor as mãos dos adversários',()=>{
+  const s=Mesa.create('truco',false,{count:4});
+  const p=s.turn,other=(p+1)%4;
+  assert.ok(Mesa.move(s,p,{type:'play',index:0}));
+  const v=Mesa.view(s,other);
+  assert.equal(v.sizes[p],2);
+  assert.equal(v.sizes[other],3);
+  assert.deepEqual(v.hand,s.hands[other]);
+  assert.equal(v.partner,null);
+  assert.equal('hands' in v,false);
+  assert.ok(s.hands[p].every(card=>!JSON.stringify(v).includes(JSON.stringify(card))));
+});

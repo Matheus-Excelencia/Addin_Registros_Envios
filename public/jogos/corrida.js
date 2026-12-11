@@ -30,7 +30,6 @@
   let rollTime = 0;
   let cooldown = 0;
   const cue = document.getElementById('cue');
-  const duck = document.getElementById('duck');
   const posture = () => height > 0 ? 'normal' : rollTime > 0 ? 'rolando' : duckHeld ? 'abaixado' : 'normal';
   function drawObstacle(item) {
     const clearance = Pista.alturas[item.faixa].base;
@@ -153,27 +152,38 @@
     run();
   });
   pause.addEventListener('click', () => phase === 'paused' ? run() : freeze());
-  track.addEventListener('pointerdown', event => { if (event.isPrimary && event.button === 0) jump(); });
   track.addEventListener('click', event => { if (event.detail === 0) jump(); });
-  function releaseDuck() { duckHeld = false; duck.classList.remove('active'); }
+  function releaseDuck() { duckHeld = false; }
   function lower() {
     if (phase !== 'running') return;
-    duckHeld = true; bufferedJump = 0; duck.classList.add('active');
+    duckHeld = true; bufferedJump = 0;
   }
   function roll() {
     if (phase !== 'running' || height > 0 || cooldown > 0) return;
     bufferedJump = 0; rollTime = .60; cooldown = .85;
   }
-  document.getElementById('jump').addEventListener('click', jump);
-  document.getElementById('roll').addEventListener('click', roll);
-  duck.addEventListener('pointerdown', event => {
-    if (!event.isPrimary) return;
-    duck.setPointerCapture(event.pointerId); lower();
+  let gesture;
+  track.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    if(event.pointerType==='mouse'){jump();return;}
+    track.setPointerCapture(event.pointerId);
+    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,acted:false};
   });
-  for (const type of ['pointerup','pointercancel','lostpointercapture']) duck.addEventListener(type,releaseDuck);
-  duck.addEventListener('keydown', e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); lower(); } });
-  duck.addEventListener('keyup', e => { if (['Enter',' '].includes(e.key)) releaseDuck(); });
-  duck.addEventListener('blur',releaseDuck);
+  track.addEventListener('pointermove',event=>{
+    if(!gesture||gesture.id!==event.pointerId||gesture.acted)return;
+    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<13)return;
+    gesture.acted=true;
+    if(Math.abs(dx)>Math.abs(dy))roll();
+    else if(dy>0)lower();
+    else jump();
+  });
+  function releasePointer(event){
+    if(gesture?.id!==event.pointerId)return;
+    if(!gesture.acted&&event.type==='pointerup')jump();
+    gesture=null;releaseDuck();
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])track.addEventListener(type,releasePointer);
   const consoleEl = track.closest('.console');
   consoleEl.addEventListener('keydown', event => {
     if (phase !== 'running' || event.altKey || event.ctrlKey || event.metaKey) return;

@@ -211,16 +211,6 @@ h2 { margin-top: 11px; font-size: clamp(23px,2.4vw,32px); }
 .stage-tools label { font-size:14px; font-weight:650; }
 .stage-tools select { font:inherit; background:var(--paper); color:var(--ink); padding:5px; border:1px solid var(--border); border-radius:6px; }
 .stage-tools .full-toggle { margin-left:auto; font-size:13px; min-height:34px; }
-.console:fullscreen,.console.expanded { width:100%; height:100%; max-width:none; margin:0; padding:clamp(8px,2vw,24px); overflow:auto; background:var(--paper); border-radius:0; box-sizing:border-box; }
-.console.expanded { position:fixed; inset:0; z-index:9999; height:100dvh; }
-.stage-expanded { overflow:hidden; }
-.console:is(:fullscreen,.expanded) .track { width:min(100%, calc((100dvh - 220px) * 2.57)); min-width:min(100%,300px); margin:auto; }
-.console:is(:fullscreen,.expanded) .memory-board { grid-template-columns:repeat(4,minmax(48px,min(18vw,130px))); }
-.console:is(:fullscreen,.expanded) .memory-tile { height:clamp(46px,12dvh,110px); }
-.console:is(:fullscreen,.expanded) .pad { height:clamp(70px,18dvh,170px); }
-.runner-keys { display:flex; justify-content:center; align-items:center; gap:8px; padding:8px 10px; background:var(--bar); }
-.runner-keys button { min-height:42px; touch-action:none; user-select:none; -webkit-user-select:none; }
-.runner-keys .active { background:var(--button); color:var(--on-button); }
 .game-counter { font:700 14px ui-monospace,monospace; color:var(--ink); }
 .race-cue { margin:0; text-align:center; font:650 13px/1.5 system-ui,sans-serif; padding:4px 8px; min-height:27px; background:var(--bar); }
 .tile-icon { font: 29px/1 system-ui,sans-serif; }
@@ -239,9 +229,62 @@ h2 { margin-top: 11px; font-size: clamp(23px,2.4vw,32px); }
 @media(prefers-reduced-motion:no-preference) { .ticket {transition:background .2s,border-color .2s;} .ticket.right { animation:ticket-check .25s ease-out; } @keyframes ticket-check { 50% { transform:translateY(-3px); } } }
 
 .pixel-sprite { display:inline-block; width:var(--sprite-size,40px); height:var(--sprite-size,40px); flex:none; background-image:url(pixels.png); background-size:800% 300%; image-rendering:pixelated; vertical-align:middle; }
-.memory-board.large-deck,.console:is(:fullscreen,.expanded) .large-deck { grid-template-columns:repeat(6,minmax(0,78px)); gap:clamp(3px,1vw,9px); }
+.memory-board.large-deck { grid-template-columns:repeat(6,minmax(0,78px)); gap:clamp(3px,1vw,9px); }
 .large-deck .memory-tile { padding:0; height:clamp(44px,10vw,66px); }
 .memory-tile .pixel-sprite { --sprite-size:clamp(28px,7vw,44px); }
 .pad-e { --tile:#86c3e2; } .pad-f { --tile:#e9a4c4; }
 .pads.wide-pads { grid-template-columns:repeat(3,minmax(54px,130px)); }
 .cover img { width:100%; height:100%; position:absolute; object-fit:cover; image-rendering:pixelated; }
+
+.shelf-filter { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 20px; }
+.shelf-filter button { background:var(--paper); border:1px solid var(--border); color:var(--ink); font-size:.92rem; font-weight:650; padding:9px 16px; border-radius:30px; }
+.shelf-filter [aria-pressed=true] { background:var(--button);color:var(--on-button);border-color:transparent; }
+.collection { grid-template-columns: repeat(auto-fit,minmax(min(100%,298px),1fr)); }
+.collection .card { display:flex; flex-direction:column; }
+.collection .cover { min-height:0; aspect-ratio:1.75; width:100%; }
+.collection .cover img { image-rendering:auto; }
+.collection .card-copy { flex:1; display:flex; flex-direction:column; padding:20px; align-self:stretch; }
+.collection .play-link { margin-top:auto; justify-content:start; }
+.collection h2 { font-size:clamp(24px,2vw,30px); }
+@media(max-width:560px) {
+  .wrap { width:calc(100% - 24px); }
+  .shelf-filter button { font-size:14px; padding:8px 10px; }
+}
+
+
+/* O navegador amplia a superfície da partida e seus controles imediatos. */
+.viewport,.focus-play { min-width:0; }
+.focus-bar { display:none; }
+.stage-expanded { overflow:hidden; }
+.track { touch-action:none; user-select:none; }
+.viewport:is(:fullscreen,.expanded) {
+  position:fixed;inset:0;z-index:10000;width:100%;height:100dvh;
+  display:grid;grid-template-rows:auto minmax(0,1fr);background:#091122;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  color:#fffcf0;
+}
+.stage-expanded .focus-bar {display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;background:#0d1729;}
+.focus-info { margin-right:auto;font:650 clamp(12px,1.7vw,16px)/1.3 system-ui,sans-serif; }
+.focus-bar button { border:1px solid #ffffff38; color:#fff; background:#233555; border-radius:9px; min-height:36px;min-width:40px;padding:5px 10px;font-size:14px;white-space:nowrap; }
+.stage-expanded .focus-play { display:flex;flex-direction:column;align-items:center;overflow:auto;min-height:0;container-type:size; }
+.stage-expanded .focus-play > * { margin-block:auto;flex:none;width:100%; }
+.stage-expanded .focus-play #circuit { width:min(100%,250cqh); }
+.stage-expanded .focus-play .track { width:min(100%,257cqh); }
+.stage-expanded .focus-play .mesa-arena.templo {width:min(100%,184.6cqh);}
+.stage-expanded .focus-play .mesa-arena.expedicao {width:min(100%,1050px,calc((100cqh - 132px)*2.14));min-width:min(100%,360px);}
+.stage-expanded .focus-play .mesa-arena:has(.play-table) { width:min(100%,1160px); }
+.stage-expanded .focus-play .memory-board { grid-template-columns:repeat(4,minmax(0,min(21vw,17cqh)));gap:min(8px,1cqh);padding:8px; }
+.stage-expanded .focus-play .large-deck { grid-template-columns:repeat(6,minmax(0,min(15vw,17cqh))); }
+.stage-expanded .memory-tile {height:min(18cqh,15vw);padding:0}
+.stage-expanded .memory-tile .pixel-sprite {--sprite-size:min(12cqh,11vw,84px)}
+.stage-expanded .focus-play .pad { height:min(32cqh,188px); }
+.stage-expanded .focus-play .pads {grid-template-columns:repeat(2,minmax(60px,220px));padding:10px;}
+.stage-expanded .focus-play .wide-pads {grid-template-columns:repeat(3,minmax(55px,210px));}
+@media(max-height:530px) and (orientation:landscape){
+  .stage-expanded .focus-play .mesa-arena:has(.play-table) {width:min(100%,780px)}
+  .stage-expanded .focus-play .mesa-arena.expedicao { width:min(100%,550px) }
+  .stage-expanded .focus-info {font-size:12px}
+  .stage-expanded .focus-play .quiz-panel {padding-block:10px}
+  .stage-expanded .quiz-panel h2 {font-size:22px;margin:6px 0}
+  .stage-expanded .quiz-choices {margin:6px 0;grid-template-columns:1fr 1fr;}
+}
