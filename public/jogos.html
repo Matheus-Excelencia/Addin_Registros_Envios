@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="jogos/fliperama.css">
   <script defer src="jogos/arte.js"></script>
   <script defer src="jogos/fliperama.js"></script>
+  <script defer src="jogos/menu.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -22,8 +23,33 @@
   <main class="wrap">
     <div class="intro"><h1>Fliperama<span>.</span></h1>
       <p>Escolha um jogo para a sua pausa.</p></div>
+    <div class="shelf-filter" role="group" aria-label="Filtrar jogos"><button type="button" aria-pressed="true" data-filter="">Todos</button><button type="button" aria-pressed="false" data-filter="Aventura">Aventura</button><button type="button" aria-pressed="false" data-filter="Mesa">Mesa</button><button type="button" aria-pressed="false" data-filter="Clássicos">Clássicos</button></div>
     <div class="collection">
-      <a href="jogos/corrida.html" class="card corrida featured" aria-label="Jogar Corrida Jurássica">
+      <a href="jogos/expedicao.html" class="card expedicao" data-group="Aventura" aria-label="Jogar Pokémon — Atlas da Aurora">
+        <div class="cover"><img src="jogos/capa-expedicao.webp" width="240" height="140" alt="" loading="lazy"></div>
+        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Exploração e batalha</span><h2>Pokémon — Atlas da Aurora</h2><p>Monte sua equipe, explore o Bosque do Orvalho e desafie Dragonite no Cume da Aurora.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
+      </a>
+      <a href="jogos/argolas.html" class="card argolas" data-group="Aventura" aria-label="Jogar Lobo do Eclipse">
+        <div class="cover"><img src="jogos/capa-argolas.webp" width="240" height="140" alt="" loading="lazy"></div>
+        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Plataforma de velocidade</span><h2>Lobo do Eclipse</h2><p>Corra contra o Agente Rocha. Ganhe impulso nos loops e salte sobre a máquina de café.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
+      </a>
+      <a href="jogos/templo.html" class="card templo" data-group="Aventura" aria-label="Jogar Templo dos Envios">
+        <div class="cover"><img src="jogos/capa-templo.webp" width="240" height="140" alt="" loading="lazy"></div>
+        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Plataforma cooperativa</span><h2>Templo dos Envios</h2><p>Faísca e Gota dividem o mesmo templo. Saltem sobre os lagos, encontrem a alavanca e abram as duas portas.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
+      </a>
+      <a href="jogos/truco.html" class="card truco" data-group="Mesa" aria-label="Jogar Truco Paulista">
+        <div class="cover"><img src="jogos/capa-truco.webp" width="240" height="140" alt="" loading="lazy"></div>
+        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Cartas em dupla</span><h2>Truco Paulista</h2><p>Vira na mesa, três cartas na mão. Dispute as vazas e escolha quando pedir truco.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
+      </a>
+      <a href="jogos/duelo.html" class="card duelo" data-group="Mesa" aria-label="Jogar Duelo dos Regis">
+        <div class="cover"><img src="jogos/capa-duelo.webp" width="240" height="140" alt="" loading="lazy"></div>
+        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Cartas clássicas</span><h2>Duelo dos Regis</h2><p>Quatro cores, seis guardiões e 108 cartas. Chegue a 500 pontos e lembre de gritar Regi!</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
+      </a>
+      <a href="jogos/triagem.html" class="card triagem" data-group="Mesa" aria-label="Jogar Quiz do Registra">
+        <div class="cover"><img src="jogos/capa-triagem.png" width="240" height="140" alt="" loading="lazy"></div>
+        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Conhecimentos gerais</span><h2>Quiz do Registra</h2><p>Escolha um tema ou misture os sete. Passe, repasse e dispute o placar em equipes de até seis.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
+      </a>
+      <a href="jogos/corrida.html" class="card corrida" data-group="Clássicos" aria-label="Jogar Corrida Jurássica">
         <div class="cover"><canvas width="360" height="140" data-art="corrida" aria-hidden="true"></canvas></div>
         <div class="card-copy">
           <span class="genre"><i aria-hidden="true"></i>Corrida</span>
@@ -32,7 +58,7 @@
           <span class="primary"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span>
         </div>
       </a>
-      <a href="jogos/memoria.html" class="card memoria" aria-label="Jogar Pares em Órbita">
+      <a href="jogos/memoria.html" class="card memoria" data-group="Clássicos" aria-label="Jogar Pares em Órbita">
         <div class="cover"><canvas width="240" height="140" data-art="memoria" aria-hidden="true"></canvas></div>
         <div class="card-copy">
           <span class="genre"><i aria-hidden="true"></i>Memória</span>
@@ -41,7 +67,7 @@
           <span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span>
         </div>
       </a>
-      <a href="jogos/sequencia.html" class="card sequencia" aria-label="Jogar Pulso Neon">
+      <a href="jogos/sequencia.html" class="card sequencia" data-group="Clássicos" aria-label="Jogar Pulso Neon">
         <div class="cover"><canvas width="240" height="140" data-art="sequencia" aria-hidden="true"></canvas></div>
         <div class="card-copy">
           <span class="genre"><i aria-hidden="true"></i>Sequência</span>
@@ -49,30 +75,6 @@
           <p>Memorize uma sequência crescente com até seis canais.</p>
           <span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span>
         </div>
-      </a>
-      <a href="jogos/triagem.html" class="card triagem" aria-label="Jogar Quiz do Registra">
-        <div class="cover"><img src="jogos/capa-triagem.png" width="240" height="140" alt="" loading="lazy"></div>
-        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Conhecimentos gerais</span><h2>Quiz do Registra</h2><p>Escolha um tema ou misture os sete. Passe, repasse e dispute o placar em equipes de até seis.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
-      </a>
-      <a href="jogos/duelo.html" class="card duelo" aria-label="Jogar Duelo dos Regis">
-        <div class="cover"><img src="jogos/capa-duelo.png" width="240" height="140" alt="" loading="lazy"></div>
-        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Cartas clássicas</span><h2>Duelo dos Regis</h2><p>Quatro cores, seis guardiões e 108 cartas. Chegue a 500 pontos e lembre de gritar Regi!</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
-      </a>
-      <a href="jogos/templo.html" class="card templo" aria-label="Jogar Templo dos Envios">
-        <div class="cover"><img src="jogos/capa-templo.png" width="240" height="140" alt="" loading="lazy"></div>
-        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Plataforma cooperativa</span><h2>Templo dos Envios</h2><p>Faísca e Gota dividem o mesmo templo. Saltem sobre os lagos, encontrem a alavanca e abram as duas portas.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
-      </a>
-      <a href="jogos/argolas.html" class="card argolas" aria-label="Jogar Circuito das Argolas">
-        <div class="cover"><img src="jogos/capa-argolas.png" width="240" height="140" alt="" loading="lazy"></div>
-        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Plataforma de velocidade</span><h2>Circuito das Argolas</h2><p>Corra pelas ladeiras, salte nas molas e transforme o ouriço numa bola de espinhos.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
-      </a>
-      <a href="jogos/truco.html" class="card truco" aria-label="Jogar Truco Paulista">
-        <div class="cover"><img src="jogos/capa-truco.png" width="240" height="140" alt="" loading="lazy"></div>
-        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Cartas em dupla</span><h2>Truco Paulista</h2><p>Vira na mesa, três cartas na mão. Dispute as vazas e escolha quando pedir truco.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
-      </a>
-      <a href="jogos/expedicao.html" class="card expedicao" aria-label="Jogar Expedição Pokémon">
-        <div class="cover"><img src="jogos/capa-expedicao.png" width="240" height="140" alt="" loading="lazy"></div>
-        <div class="card-copy"><span class="genre"><i aria-hidden="true"></i>Exploração e batalha</span><h2>Expedição Pokémon</h2><p>Escolha seu inicial, explore três rotas e capture Pokémon. Na arena, enfrente outro treinador ou forme uma equipe.</p><span class="play-link"><span class="play-icon" aria-hidden="true"></span> Jogar agora</span></div>
       </a>
     </div>
   </main>

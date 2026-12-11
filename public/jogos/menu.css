@@ -16,3 +16,9 @@
   .arcade-menu[open] .arcade-sheet { animation: menu-rise .18s ease-out; }
   @keyframes menu-rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 }
+.arcade-groups { display:flex; background:var(--surface); padding:3px; border-radius:10px; margin-bottom:6px; }
+.arcade-groups button { flex:1; font:inherit; font-weight:650; font-size:13px; color:var(--muted); border:0; background:transparent; border-radius:8px; padding:8px 4px; cursor:pointer; }
+.arcade-groups button[aria-pressed=true] { background:var(--fg); color:var(--panel); }
+.arcade-group[hidden] { display:none; }
+.arcade-sheet img { object-fit:cover; height:36px; image-rendering:auto; }
+.arcade-sheet .arcade-all { justify-content:center; font-size:14px; padding:10px 4px 4px; }

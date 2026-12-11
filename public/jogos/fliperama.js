@@ -56,34 +56,85 @@ const Fliperama = (() => {
 (() => {
   const button = document.querySelector('.full-toggle');
   if (!button) return;
-  const stage = button.closest('.console');
-  function sync() {
-    const on = document.fullscreenElement === stage || stage.classList.contains('expanded');
-    button.textContent = on ? '↙ Sair da tela cheia' : '⛶ Tela cheia';
-    button.setAttribute('aria-pressed', String(on));
-    document.body.classList.toggle('stage-expanded', on);
+
+  const consoleEl = button.closest('.console');
+  const surface = consoleEl.querySelector('#arena, #track, #board, #pads, #circuit');
+  const viewport = document.createElement('div');
+  viewport.className = 'viewport';
+  surface.before(viewport);
+  const bar = document.createElement('div');
+  bar.className = 'focus-bar';
+  const info = document.createElement('div');
+  info.className = 'focus-info';
+  const exit = document.createElement('button');
+  exit.type = 'button';
+  exit.textContent = '✕';
+  exit.setAttribute('aria-label', 'Sair da tela cheia');
+  const start = document.getElementById('start');
+  const pause = document.getElementById('pause');
+  const action = document.createElement('button');
+  action.type = 'button';
+  const clock = document.getElementById('clock');
+  const level = document.getElementById('level');
+  const score = document.getElementById('score');
+  const status = document.getElementById('status');
+  const cue = document.getElementById('cue');
+  const room = document.getElementById('room');
+  const play = document.createElement('div');
+  play.className = 'focus-play';
+  play.append(surface);
+  bar.append(info, action, exit);
+  viewport.append(bar, play);
+  const expanded = () => document.fullscreenElement === viewport || viewport.classList.contains('expanded');
+  const currentAction = () => pause && !pause.hidden ? pause : start;
+  function refresh() {
+    if (room) button.disabled = !room.hidden;
+    if (!expanded()) return;
+    const target = currentAction();
+    const table = surface.querySelector('.play-table');
+    const stats = table || surface.querySelector('.expedition') ? [] : [score,level,clock,cue];
+    if (table || document.body.dataset.game === 'quiz' || !stats.length || !surface.matches('canvas')) stats.push(status);
+    const label = stats.filter(el=>el && !el.hidden).map(el=>el.textContent).filter(Boolean).join(' · ');
+    if (info.textContent !== label) info.textContent = label;
+    const hide = target.hidden || (surface.id === 'arena' && !surface.querySelector('.arc-intro,.end-panel'));
+    if (action.hidden !== hide) action.hidden = hide;
+    if (action.disabled !== target.disabled) action.disabled = target.disabled;
+    if (action.textContent !== target.textContent) action.textContent = target.textContent;
   }
-  function collapse() {
-    stage.classList.remove('expanded'); sync();
+  function sync() {
+    document.body.classList.toggle('stage-expanded', expanded());
+    button.setAttribute('aria-pressed', String(expanded()));
+    if (!expanded()) {
+      button.focus({preventScroll:true});
+      return;
+    }
+    refresh();
+    if (surface.id === 'track' && !surface.disabled) surface.focus({preventScroll:true});
+    else exit.focus({preventScroll:true});
+  }
+  const watcher = new MutationObserver(refresh);
+  for (const el of [start,pause,score,level,clock,cue,status,room,surface]) {
+    if (el) watcher.observe(el,{attributes:true,childList:true,characterData:true,subtree:el!==surface});
+  }
+  action.onclick = () => currentAction().click();
+  async function collapse() {
+    if (document.fullscreenElement === viewport) await document.exitFullscreen();
+    viewport.classList.remove('expanded');
+    sync();
   }
   button.addEventListener('click', async () => {
-    if (document.fullscreenElement === stage) { await document.exitFullscreen(); return; }
-    if (stage.classList.contains('expanded')) { collapse(); return; }
+    if (expanded()) return collapse();
     try {
-      if (!stage.requestFullscreen) throw new Error();
-      await stage.requestFullscreen();
-    } catch { stage.classList.add('expanded'); }
+      await viewport.requestFullscreen();
+    } catch {
+      viewport.classList.add('expanded');
+    }
     sync();
   });
-  document.addEventListener('fullscreenchange', sync);
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && stage.classList.contains('expanded')) collapse();
+  exit.addEventListener('click',collapse);
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && viewport.classList.contains('expanded'))collapse();
   });
-  document.querySelector('.rank-link')?.addEventListener('click', async event => {
-    if (!document.fullscreenElement && !stage.classList.contains('expanded')) return;
-    event.preventDefault();
-    if (document.fullscreenElement === stage) await document.exitFullscreen();
-    collapse();
-    document.getElementById('ranking').scrollIntoView();
-  });
+  refresh();
 })();

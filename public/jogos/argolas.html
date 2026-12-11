@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Circuito das Argolas | Registra</title>
+  <title>Lobo do Eclipse | Registra</title>
   <link rel="icon" href="../assets/brand-registros.svg">
   <link rel="stylesheet" href="../design-foundation.css">
   <link rel="stylesheet" href="fliperama.css">
@@ -27,7 +27,7 @@
   <main class="wrap">
     <div class="game-head">
       <span class="genre triagem"><i aria-hidden="true"></i>Velocidade</span>
-      <h1>Circuito das Argolas<span>.</span></h1><p>Um ouriço de tênis, três zonas e um portal. Pegue impulso nas ladeiras, rebata nas molas e atravesse a linha de chegada.</p>
+      <h1>Lobo do Eclipse<span>.</span></h1><p>Atravesse as três zonas do eclipse e enfrente o Agente Rocha na sua máquina voadora de café.</p>
     </div>
     <section class="console triagem" aria-label="Área do jogo">
       <div class="stage-tools"><label>Modo <select id="mode"><option value="solo">Contra o relógio</option></select></label><button type="button" class="secondary full-toggle" aria-pressed="false">⛶ Tela cheia</button></div>
@@ -36,13 +36,13 @@
         <div class="level"><span>Volta</span><strong id="level">1</strong></div>
         <div><span>Recorde</span><strong id="record">—</strong></div>
       </div>
-      <canvas id="circuit" width="640" height="256" aria-label="Pista com argolas, plataformas e portal"></canvas><div class="drive-controls"><button data-drive="left" aria-label="Correr para a esquerda">◀</button><button data-drive="right" aria-label="Correr para a direita">▶</button><button data-drive="spin">Girar</button><button data-drive="jump">Pular</button></div>
+      <canvas id="circuit" width="640" height="256" aria-label="Pista com argolas, plataformas e portal"></canvas>
       <div class="controls">
-        <p id="status" role="status">Você tem 60 segundos na primeira pista.</p>
+        <p id="status" role="status">Você tem 95 segundos na primeira pista.</p>
         <div class="buttons"><a href="#ranking" class="rank-link">Ranking ↓</a><button id="start" class="primary" type="button">Começar</button></div>
       </div>
     </section>
-    <p class="instructions"><strong>Como jogar</strong> Use as setas ou A/D para correr. Espaço, W ou ↑ pula. Você também pode segurar os controles na tela. Segure ↓ ou S parado e solte para um disparo giratório. Em movimento, role para destruir robôs. Entre no loop em alta velocidade. As argolas protegem de um impacto. Há três vidas e marcos de retorno.</p>
+    <p class="instructions"><strong>Como jogar</strong> Use as setas ou A/D para correr. Espaço, W ou ↑ pula. No celular, arraste na horizontal para correr, toque ou deslize para cima para saltar e deslize para baixo para girar. Segure ↓ ou S parado e solte para um disparo giratório. Em movimento, role para destruir robôs. Entre no loop em alta velocidade. As argolas protegem de um impacto. A cada terceira zona, salte três vezes sobre a máquina de Rocha.</p>
     <section id="ranking" class="ranking" aria-labelledby="ranking-title">
       <div class="rank-head"><div><span class="genre">Top 10 · Entre dispositivos</span>
         <h2 id="ranking-title">Ranking de partidas</h2></div>

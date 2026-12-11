@@ -52,7 +52,7 @@ const TrucoPaulista=(()=>{
   }
   function view(s,p){
     const publicTable=t=>t.map(e=>({p:e.p,covered:e.covered,card:e.covered?null:e.card}));
-    return {round:s.round,vira:s.vira,iron:s.iron,value:s.value,offer:s.offer,phase:s.phase,tricks:s.tricks,table:publicTable(s.table),
+    return {sizes:s.hands.map(hand=>hand.length),round:s.round,vira:s.vira,iron:s.iron,value:s.value,offer:s.offer,phase:s.phase,tricks:s.tricks,table:publicTable(s.table),
       lastTable:publicTable(s.lastTable),hand:s.iron?s.hands[p].map(()=>null):s.hands[p],partner:s.phase==='eleven'&&s.points[p]===11&&s.count===4?s.hands[(p+2)%4]:null,
       canRaise:!s.points.includes(11)&&s.value<12&&s.bidder!==p%2};
   }
