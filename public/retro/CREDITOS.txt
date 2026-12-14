@@ -2,6 +2,9 @@ REGISTRA • FLIPERAMA RETRÔ
 
 Apoie sempre quem criou os jogos. Os cartuchos abaixo foram preservados sem alterações. As ilustrações do catálogo são originais do Fliperama.
 
+Índice de páginas externas
+Na aba Fontes você encontra os sites consultados, a cobertura do índice e os links para suas políticas e contatos. Os jogos externos são abertos em páginas mantidas por terceiros. Os créditos das obras e de suas diferentes edições devem ser consultados nessas páginas e nos canais oficiais dos autores. Nomes e marcas pertencem aos respectivos titulares. Os cenários temáticos do índice são ilustrativos. Use “Informar problema” no cartão do jogo para pedir correção ou retirada.
+
 Emulação • binjgb por Ben Smith
 https://github.com/binji/binjgb
 Copyright (c) 2016 Ben Smith

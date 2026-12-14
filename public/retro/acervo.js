@@ -1,31 +1,71 @@
 'use strict';
 const Acervo = (() => {
-  const clean = value => value.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const matches = (title,query) => clean(title).includes(clean(query));
-  const byGame = (games,{view,query,platform,genre,likes,recent}) => {
-    const selection = view === 'recentes' ? recent : view === 'favoritos' ? likes : null;
-    const result = games.filter(g =>
-      (!selection || selection.includes(g.id)) &&
-      (!platform || platform === g.platform) && (!genre || genre === g.genre) &&
-      [g.title,g.creator,g.genre,g.platform,g.platform==='GB'?'Game Boy':'Game Boy Color'].some(v=>matches(v,query)));
-    return selection ? result.sort((a,b)=>selection.indexOf(a.id)-selection.indexOf(b.id)) : result;
-  };
-  function bySite(sites,{query,platform}) {
-    return sites.filter(s=>!platform || s.platforms.includes(platform)).flatMap(s=>{
-      const titles = !query || matches(s.name,query) ? s.titles : s.titles.filter(t=>matches(t,query));
-      return titles.length ? [{...s,titles}] : [];
-    });
+  const clean = s => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'');
+  const routes = [
+    /^\/player#[\w-]+$/, /^\/br\/g\/[^/]+\/$/, /^\/play\/[^/]+\/$/,
+    /^\/games\/[^/]+$/, /^\/games\/[^/]+$/, /^\/[^/]+\.html$/,
+    /^\/[a-z0-9]+-games\/[^/]+\.html$/, /^\/[a-z0-9]+-games\/[^/]+\/$/, /^\/[\w-]+$/
+  ];
+  // Aceite só páginas de jogos das fontes cadastradas, sem downloads ou redirecionamentos.
+  function allowed(link,sites) {
+    if(!Array.isArray(link)||typeof link[1]!=='string')return false;
+    const [source,url]=link;
+    if(!Number.isInteger(source)||!routes[source]||!sites[source])return false;
+    try {
+      const a=new URL(url);
+      if(a.href!==url || a.protocol!=='https:' || a.username || a.password || a.port || a.search || /[\\\s]|%2f|%5c|%2e|%25|%00/i.test(url))return false;
+      if(source===8 ? !/^[a-z0-9-]+\.itch\.io$/.test(a.hostname) : a.origin!==new URL(sites[source].url).origin)return false;
+      return routes[source].test(a.pathname+a.hash)&&!/[.](?:zip|rom|gb|gbc|gba|exe|nes|nds|rar|bin|sfc|smc|iso|7z|md|n64|gen|gz|apk)\/?$/i.test(a.pathname);
+    }catch{return false;}
   }
-  function read(key,games) {
+  const format = code=>({GB:'Game Boy',GBC:'Game Boy Color',DS:'Nintendo DS',PS1:'PlayStation',N64:'Nintendo 64'}[code]||code);
+  const featured = ['sonicadvance','pokemonemerald','supermarioworld','mariokartsupercircuit','tobutobugirldeluxe','europa-rescue','maxpirateeb','sushi-nights','pokemonfirered','sonicthehedgehog','donkeykongcountry','thelegendofzeldatheminishcap','sonicadvance2','pokemonleafgreen','supermariobros3','sonicrushadventure'];
+  function build(local,rows,sites) {
+    const games=local.map(g=>({...g,search:clean(g.title),author:clean(g.creator),links:[]}));
+    for(const [id,[title,entries]] of Object.entries(rows)){
+      const links=entries.filter(e=>allowed(e,sites));
+      if(links.length)games.push({id:'ext-'+id,title,links,search:clean(title),author:''});
+    }
+    const rank=g=>{const n=featured.indexOf(g.id.replace(/^ext-/,''));return n>=0?n:g.links.length?100:50;};
+    return games.sort((a,b)=>rank(a)-rank(b));
+  }
+  function select(games,{view='todos',query='',platform='',source='',genre='',likes=[],recent=[]}={}){
+    const q=clean(query),order=view==='recentes'?recent:view==='favoritos'?likes:null;
+    let candidates=games;
+    if(order){
+      const positions=new Map(order.map((id,i)=>[id,i]));
+      candidates=games.filter(g=>positions.has(g.id)).sort((a,b)=>positions.get(a.id)-positions.get(b.id));
+    }
+    const result=candidates.filter(g=>{
+      if(q&&!g.search.includes(q)&&!g.author.includes(q))return false;
+      if(!g.links.length)return !source&&(!platform||platform===g.platform)&&(!genre||genre===g.genre);
+      return view!=='jogos'&&!genre&&(!source&&!platform||g.links.some(e=>(!source||String(e[0])===source)&&(!platform||platform===e[2])));
+    });
+    if(q&&!order){
+      const rank=g=>g.search===q?0:g.search.startsWith(q)?1:2;
+      result.sort((a,b)=>rank(a)-rank(b));
+    }
+    return result;
+  }
+  function groups(links,source='',platform=''){
+    const result=new Map();
+    for(const entry of links){
+      if(platform&&platform!==entry[2]||source&&source!==String(entry[0]))continue;
+      if(!result.has(entry[0]))result.set(entry[0],[]);
+      result.get(entry[0]).push(entry);
+    }
+    return result;
+  }
+  function read(key) {
     try {
       const ids=JSON.parse(localStorage.getItem('registra.retro.'+key));
-      if (Array.isArray(ids)) return [...new Set(ids.filter(id=>games.some(g=>g.id===id)))];
-    } catch {}
+      if(Array.isArray(ids))return [...new Set(ids.filter(id=>typeof id==='string'))];
+    }catch{}
     return [];
   }
   function write(key,list) {
-    try {localStorage.setItem('registra.retro.'+key,JSON.stringify(list));return true;} catch {return false;}
+    try{localStorage.setItem('registra.retro.'+key,JSON.stringify(list));return true;}catch{return false;}
   }
-  return {byGame,bySite,read,write};
+  return {build,select,groups,allowed,format,read,write,clean};
 })();
 if(typeof module!=='undefined')module.exports=Acervo;
