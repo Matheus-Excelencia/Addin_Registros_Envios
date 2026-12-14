@@ -42,7 +42,7 @@ Novos jogos reutilizam `fliperama.js` para tema e tela cheia. Em jogos com pontu
 
 ## Fliperama Retrô
 
-A sala em `public/retro.html` tem dois acessos, pelo menu do início e pela coleção em `jogos.html`. Ao integrar à Alpha 3.0, leve também a pasta `public/retro/`, os estilos dos dois acessos e `tests/fliperama-retro.test.cjs`. O acervo retrô é independente das nove experiências do fliperama principal. Não usa login, planilhas, API de ranking ou salas.
+A sala em `public/retro.html` tem dois acessos, pelo menu do início e pela coleção em `jogos.html`. Ao integrar à Alpha 3.0, leve também a pasta `public/retro/`, os estilos dos dois acessos, `scripts/acervo-retro.cjs` e `tests/fliperama-retro.test.cjs`. O acervo retrô é independente das nove experiências do fliperama principal. Não usa login, planilhas, API de ranking ou salas.
 
 ### Jogar aqui
 
@@ -53,10 +53,38 @@ A seleção inicial tem 16 jogos independentes de Game Boy e Game Boy Color. As 
 - Favoritos, recentes e som usam localStorage no prefixo `registra.retro.`. O IndexedDB `registra.retro` armazena a partida a cada 15 segundos, ao pausar ou fechar pelo botão. A chave inclui a versão, o ID e o hash do jogo. Limpar os dados do navegador remove esse progresso. Se o armazenamento estiver bloqueado, o jogo ainda pode abrir. Não há sincronização entre aparelhos.
 - Para incluir um jogo, verifique a licença de distribuição do cartucho e dos recursos. Preserve o original, registre a procedência e todos os créditos e adicione o jogo a `jogos.json`. Inclua uma capa WebP e um arquivo gzip com extensão .cart na pasta `jogos/`, com o mesmo ID. O SHA-256 em JSON corresponde ao cartucho descompactado. Atualizações incompatíveis do formato de salvamento exigem nova versão de chave.
 
-### Catálogos e pedidos de remoção
+### Escolher onde jogar
 
-O arquivo `catalogos.json` reúne nove sites. As 382 referências da seleção inicial são títulos das páginas consultadas, com possíveis repetições entre sites. Cada catálogo informa plataformas e links para as páginas públicas. A busca sem acentos filtra os títulos de cada fonte. O filtro de console se aplica ao catálogo inteiro. O índice é manual e parcial. Para revisá-lo, consulte a página de origem, confira o endereço e ajuste as listas de títulos, plataformas e seções. Os links abrem em outra aba. Evite incluir cópias de sites, links de download e arquivos sem autorização.
+A aba **Jogos** reúne os jogos locais e as referências externas. Os destaques incluem [Sonic Advance](https://addin-registros-envios.vercel.app/retro.html?jogo=sonicadvance), [Pokémon FireRed](https://addin-registros-envios.vercel.app/retro.html?jogo=pokemonfirered) e [Super Mario World](https://addin-registros-envios.vercel.app/retro.html?jogo=supermarioworld). O parâmetro `jogo` identifica um cartão do índice. Abrir o link exibe a escolha de site, sem redirecionar a pessoa.
 
-O rodapé leva às páginas oficiais e à ação **Solicitar remoção**. A ação prepara uma issue pública no GitHub para o solicitante revisar e enviar com a própria conta. Oriente o solicitante a indicar apenas o título, o endereço, o motivo e links públicos que demonstrem autoria ou representação. O responsável pelo repositório deve analisar o pedido e retirar o item confirmado nas duas branches. Para um jogo, remova a entrada, a capa e o cartucho. Para uma referência, ajuste ou retire a fonte. Revise os créditos restantes, as contagens da documentação e as verificações da suíte. Confirme a retirada na versão publicada antes de encerrar o pedido.
+- A busca normaliza acentos, pontuação e espaços e prioriza a correspondência exata. São exibidos até 24 cartões por página. Favoritos e recentes guardam o identificador do jogo. Somente a escolha de uma página externa ou o início local entram nos recentes.
+- Site e console devem corresponder à mesma página. Um filtro de console restringe as versões visíveis. O site filtrado aparece primeiro no seletor. Quando houver mais de uma versão, escolha a região ou plataforma na linha do site e clique no nome para abrir o destino em outra aba.
+- Os servidores externos controlam reprodução, anúncios, cookies e salvamento. O Registra não carrega scripts, imagens, emuladores ou cartuchos deles. Os cenários em `mundos.webp` são ilustrações temáticas. O emulador e os controles de **Jogar aqui** continuam exclusivos dos cartuchos locais.
+- A aba [Fontes](https://addin-registros-envios.vercel.app/retro.html#catalogos) mostra o escopo e as páginas de termos, privacidade, direitos autorais ou contato identificadas em cada portal. O rodapé e os cartões exibem links de apoio aos criadores, quando disponíveis. Os avisos do Registra são próprios. Uma referência externa não atesta licença, parceria ou autorização de redistribuição.
 
-Execute `node --test tests/fliperama-retro.test.cjs` para conferir integridade, busca, separação dos catálogos, emulação, entrada e restauração. Na revisão visual, abra Flooder, use Start, mude uma cor e verifique o contador. Teste pausa, tela cheia, confirmação de reinício, retorno aos recentes, favoritos e os resultados externos ao pesquisar Pokémon, Mario e Sonic.
+### Cobertura do índice
+
+Em 14/12/2026, a seleção inicial agrupou 47.621 endereços em 38.017 cartões externos. São números de uma coleta pontual de listagens e mapas de páginas públicas. Há edições regionais, variações e projetos de fãs. A normalização de nomes e plataformas é aproximada e pode juntar homônimos ou separar versões. A cobertura é parcial e não há verificação contínua da disponibilidade ou do conteúdo de terceiros.
+
+| Fonte | Páginas | Recorte |
+| --- | ---: | --- |
+| GBA Online | 97 | Menu de jogos, sem vídeos e depuração |
+| Culga | 10.195 | Páginas de jogos em português do Brasil |
+| GBA Pokémon | 29 | Seção Play |
+| Classic Game Zone | 99 | Seleção de páginas públicas |
+| Retro Games Nexus | 2.212 | Índice público de jogos |
+| Play Sonic Games | 166 | Páginas de jogos em inglês |
+| RetroGames.cc | 32.659 | Listas de consoles e arcade, incluindo regiões |
+| EmulatorGamesX | 457 | Páginas do domínio de jogos |
+| itch.io | 1.707 | Seleção HTML5 das categorias Sonic, Mario, Pokémon e retrô |
+
+### Atualização e retirada
+
+Cada item no JSON de manutenção tem a forma `"id": ["nome", [[fonte, "URL HTTPS", "console", "região"]]]`. A posição da fonte em `public/retro/catalogos.json` é um número a partir de zero. Preserve a ordem das fontes. O ID deve permanecer estável para manter links e favoritos. Compare as páginas antes de agrupar variantes. Mantenha continuações e edições distintas em cartões próprios. O destino precisa ser uma página de jogo, sem download ou intermediário de redirecionamento.
+
+1. Exporte com `node scripts/acervo-retro.cjs exportar > /tmp/colecao.json`. Revise os títulos e endereços no arquivo de trabalho e execute `node scripts/acervo-retro.cjs gerar /tmp/colecao.json`. A validação rejeita links repetidos, origens estranhas e caminhos incompatíveis antes de escrever os blocos.
+2. Versione `public/retro/indice.json` junto dos blocos em `public/retro/indices/`. Cada arquivo `.idx` contém JSON em gzip com até 6.000 cartões. Sirva os bytes como arquivo binário, sem anunciar o gzip interno como compressão HTTP. Se um bloco falhar, o restante da coleção continua disponível e a tela mostra um aviso.
+3. **Informar problema** no seletor prepara uma issue pública com título e link. **Solicitar remoção** no rodapé atende também a jogos locais. O solicitante precisa revisar e enviar o pedido no GitHub com sua conta, sem dados pessoais ou anexos confidenciais. Use o título, endereço, site ou versão, motivo e links públicos que comprovem autoria ou representação quando aplicável.
+4. Após conferir o pedido, use `node scripts/acervo-retro.cjs retirar "URL"` para um destino específico ou `node scripts/acervo-retro.cjs retirar "ID"` para o cartão inteiro. A última referência retirada apaga o cartão. Para jogo local, remova a entrada em `jogos.json`, capa e cartucho e revise os créditos. Confira os dois ramos do projeto, a publicação e os destaques antes de encerrar o pedido.
+
+Execute `node --test tests/fliperama-retro.test.cjs` para validar o índice, as regras de destino, a retirada em uma cópia temporária e os cartuchos locais. Na revisão visual, abra o cartão de Sonic Advance e alterne entre EUA e Europa no RetroGames.cc. Teste o link copiado, o botão Voltar, favoritos, filtros, navegação entre páginas e a exibição em retrato e paisagem. Em Flooder, use Start, mude uma cor e confira o contador, pausa, tela cheia e restauração.

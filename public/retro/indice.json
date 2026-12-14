@@ -1,0 +1,24 @@
+{
+  "parts": [
+    "indices/bloco-1.idx",
+    "indices/bloco-2.idx",
+    "indices/bloco-3.idx",
+    "indices/bloco-4.idx",
+    "indices/bloco-5.idx",
+    "indices/bloco-6.idx",
+    "indices/bloco-7.idx"
+  ],
+  "counts": [
+    97,
+    10195,
+    29,
+    99,
+    2212,
+    166,
+    32659,
+    457,
+    1707
+  ],
+  "titles": 38017,
+  "links": 47621
+}

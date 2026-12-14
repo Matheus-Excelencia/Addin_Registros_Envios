@@ -5,9 +5,13 @@ const {readFileSync, readdirSync} = require('node:fs');
 const {resolve} = require('node:path');
 const {gunzipSync} = require('node:zlib');
 const {createHash} = require('node:crypto');
-const {byGame, bySite} = require('../public/retro/acervo.js');
+const {build, select, allowed, groups} = require('../public/retro/acervo.js');
 const games = require('../public/retro/jogos.json');
 const catalogs = require('../public/retro/catalogos.json');
+const index = require('../public/retro/indice.json');
+const {read} = require('../scripts/acervo-retro.cjs');
+const rows = read();
+const collection = build(games,rows,catalogs);
 const {machine, cartridge} = require('../public/retro/console.js');
 const binjgb = require('../public/retro/motor/binjgb.js');
 const root = resolve(__dirname, '../public/retro');
@@ -50,32 +54,119 @@ test('o conjunto de cartuchos corresponde aos arquivos com hash, créditos e cap
   }
 });
 
-test('a busca diferencia as referências externas dos jogos do console', () => {
+test('cada página do índice pertence à fonte, aparece uma só vez e entra nas contagens', () => {
   assert.equal(new Set(catalogs.map(site=>new URL(site.url).hostname)).size,catalogs.length);
   assert.ok(catalogs.length>=9);
+  assert.equal(bytes('mundos.webp').toString('ascii',8,12),'WEBP');
   for(const s of catalogs){
-    assert.ok(s.titles.length&&s.platforms.length);
-    for(const url of [s.url,...s.sections.map(([,href])=>href)]){
+    assert.ok(s.name && s.coverage);
+    for(const url of [s.url,...[...s.sections,...s.policies].map(([,href])=>href)]){
       assert.equal(new URL(url).protocol,'https:');
       assert.doesNotMatch(url,/\.(?:gb[ac]?|sfc|nes|zip|rom)(?:$|[?#])/i);
     }
-    assert.ok(s.titles.every(t=>typeof t==='string' && !/https?:/i.test(t)));
   }
-  for(const query of ['pokemon','Pokémon','SONIC','mario']){
-    assert.ok(bySite(catalogs,{query}).length,query);
-    assert.deepEqual(byGame(games,{query}),[]);
+  const counts=catalogs.map(()=>0), urls=new Set();
+  const files=readdirSync(resolve(root,'indices')).map(f=>'indices/'+f).sort();
+  assert.deepEqual(files,[...index.parts].sort());
+  assert.equal(index.titles,Object.keys(rows).length);
+  assert.equal(collection.length,index.titles+games.length);
+  assert.equal(new Set(collection.map(g=>g.id)).size,collection.length);
+  for(const [id,[title,links]] of Object.entries(rows)){
+    assert.match(id,/^[a-z0-9-]+$/);
+    assert.ok(title.trim() && links.length,id);
+    for(const link of links){
+      assert.equal(link.length,4);
+      assert.ok(link.slice(1).every(v=>typeof v==='string'));
+      assert.ok(allowed(link,catalogs),link[1]);
+      assert.ok(!urls.has(link[1]),link[1]);
+      urls.add(link[1]);counts[link[0]]++;
+    }
   }
-  const handheld = bySite(catalogs,{query:'',platform:'GBA'});
-  assert.ok(handheld.length&&handheld.every(s=>s.platforms.includes('GBA')));
+  assert.deepEqual(counts,index.counts);
+  assert.equal(urls.size,index.links);
 });
 
-test('favoritos e recentes respeitam a ordem, o gênero, o autor e o console', () => {
-  const likes = [games[4].id,games[2].id], recent = [games[7].id,games[1].id];
-  for(const [view,ids] of [['favoritos',likes],['recentes',recent]]){
-    assert.deepEqual(byGame(games,{view,likes,recent,query:''}).map(g=>g.id),ids);
+test('o seletor agrupa os sites de Sonic Advance e conserva regiões e continuações', () => {
+  const results=select(collection,{query:'Sonic Advance'});
+  const first=results[0];
+  assert.equal(first.id,'ext-sonicadvance');
+  assert.equal(results.filter(g=>g.title==='Sonic Advance').length,1);
+  for(const n of [2,3])assert.ok(results.some(g=>g.id==='ext-sonicadvance'+n));
+  const providers=groups(first.links);
+  assert.equal(providers.size,7);
+  assert.equal(providers.get(0)[0][1],'https://gba.js.org/player#sonic_advance');
+  assert.equal(providers.get(5)[0][1],'https://playsonicgames.com/sonic-advance.html');
+  const versions=providers.get(6);
+  assert.ok(versions.some(v=>v[3]==='EUA'));
+  assert.ok(versions.some(v=>v[3]==='Europa'));
+  assert.ok(versions.some(v=>v[3]==='Japão'));
+  assert.deepEqual([...groups(first.links,'0','GBA').keys()],[0]);
+  assert.equal(groups(first.links,'0','NES').size,0);
+});
+
+test('a busca prioriza nomes exatos e preserva edições alternativas', () => {
+  for(const query of ['pokemon fire red','Pokémon FireRed','POKÉMON-FIRERED']){
+    const found=select(collection,{query});
+    assert.equal(found[0].title,'Pokémon FireRed');
+    assert.ok(found.some(g=>g.id==='ext-pokemonfireredomega'));
+    assert.ok(found[0].links.every(e=>!e[1].includes('omega')));
+    assert.deepEqual(select(collection,{query,view:'jogos'}),[]);
   }
-  const hits=byGame(games,{query:'Tangram',genre:'Plataforma',platform:'GBC'});
+  const opts={query:'Super Mario World',platform:'NES'};
+  assert.equal(select(collection,{...opts,source:'6'})[0].id,'ext-supermarioworld');
+  assert.ok(!select(collection,{...opts,source:'1'}).some(g=>g.id==='ext-supermarioworld'));
+  assert.ok(select(collection,{source:'0'}).every(g=>g.links.some(e=>e[0]===0)));
+});
+
+test('rejeita destinos estranhos à página de jogo ou à fonte cadastrada', () => {
+  for(const bad of [
+    null,[],['0','https://gba.js.org/player#sonic'],[0,'javascript:alert(1)'],
+    [0,'https://gba.js.org.fake.example/player#sonic'],[0,'https://gba.js.org/'],
+    [0,'https://name@gba.js.org/player#sonic'],[0,'http://gba.js.org/player#sonic'],
+    [0,'https://gba.js.org/player?redirect=x#sonic'],[1,'https://culga.com/br/g/a.zip/'],
+    [1,'https://culga.com/br/g/a%2Egba/'],[2,'https://gbapokemon.com/play/test.gb/'],
+    [3,'https://classicgamezone.com/games/a%2fb'],[3,'https://classicgamezone.com/games/../games/x'],
+    [5,'https://playsonicgames.com/x.gba'],[8,'https://example.itch.io.example.org/game'],
+    [8,'https://example.itch.io/game/download'],[99,'https://gba.js.org/player#sonic']
+  ])assert.equal(allowed(bad,catalogs),false,JSON.stringify(bad));
+  assert.ok(allowed([8,'https://example.itch.io/game'],catalogs));
+});
+
+test('favoritos e recentes aceitam jogos locais e externos na ordem salva', () => {
+  const likes = [games[4].id,'ext-sonicadvance',games[2].id], recent = ['ext-pokemonfirered',games[1].id];
+  for(const [view,ids] of [['favoritos',likes],['recentes',recent]]){
+    assert.deepEqual(select(collection,{view,likes,recent}).map(g=>g.id),ids);
+  }
+  assert.deepEqual(select(collection,{view:'jogos'}).map(g=>g.id).sort(),games.map(g=>g.id).sort());
+  const hits=select(collection,{query:'Tangram',genre:'Plataforma',platform:'GBC'});
   assert.ok(hits.length&&hits.every(g=>g.creator==='Tangram Games'&&g.platform==='GBC'));
+  assert.deepEqual(select(collection,{view:'favoritos',likes:['ausente',...likes],query:'sonic'}).map(g=>g.id),['ext-sonicadvance']);
+});
+
+test('a manutenção pode retirar uma versão ou um título sem afetar os demais', t => {
+  const {mkdtempSync,mkdirSync,copyFileSync,writeFileSync,rmSync}=require('node:fs');
+  const {execFileSync}=require('node:child_process');
+  const tmp=mkdtempSync(resolve(require('node:os').tmpdir(),'registra-indice-'));
+  t.after(()=>rmSync(tmp,{recursive:true,force:true}));
+  const script=resolve(tmp,'scripts/acervo-retro.cjs');
+  mkdirSync(resolve(tmp,'scripts'));
+  mkdirSync(resolve(tmp,'public/retro'),{recursive:true});
+  for(const file of ['acervo.js','catalogos.json'])copyFileSync(resolve(root,file),resolve(tmp,'public/retro',file));
+  copyFileSync(resolve(root,'../../scripts/acervo-retro.cjs'),script);
+  const run=(...args)=>execFileSync(process.execPath,[script,...args],{encoding:'utf8',stdio:'pipe'});
+  const sample=resolve(tmp,'amostra.json');
+  const data={sonicadvance:rows.sonicadvance,sonicadvance2:rows.sonicadvance2};
+  writeFileSync(sample,JSON.stringify(data));
+  run('gerar',sample);
+  const first=data.sonicadvance[1][0][1];
+  run('retirar',first);
+  assert.deepEqual(JSON.parse(run('exportar')).sonicadvance[1],data.sonicadvance[1].slice(1));
+  run('retirar','ext-sonicadvance');
+  assert.deepEqual(JSON.parse(run('exportar')),{sonicadvance2:data.sonicadvance2});
+  assert.throws(()=>run('retirar','ausente'),/ausente/);
+  writeFileSync(sample,JSON.stringify({a:rows.sonicadvance,b:rows.sonicadvance}));
+  assert.throws(()=>run('gerar',sample));
+  assert.deepEqual(JSON.parse(run('exportar')),{sonicadvance2:data.sonicadvance2});
 });
 
 test('a carga recusa cartuchos que divergem do hash do catálogo',async t=>{

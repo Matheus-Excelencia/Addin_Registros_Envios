@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#100e24">
-  <meta name="description" content="Jogue uma seleção de jogos independentes de Game Boy e Game Boy Color no navegador e conheça catálogos retrô.">
+  <meta name="description" content="Encontre jogos retrô, escolha um site para jogar ou abra os jogos independentes de Game Boy e Game Boy Color no Registra.">
   <title>Fliperama Retrô | Registra</title>
   <link rel="icon" href="assets/brand-registros.svg">
   <link rel="preload" href="retro/jersey.ttf" as="font" type="font/ttf" crossorigin>
@@ -53,22 +53,30 @@
       <section id="acervo" aria-label="Seleção de jogos">
         <div class="toolbar">
           <div class="switch" role="group" aria-label="Origem">
-            <button data-view="jogos" aria-pressed="true"><svg><use href="#pad"/></svg>Jogar aqui</button>
-            <button data-view="sites" aria-pressed="false"><svg><use href="#book"/></svg>Catálogos externos</button>
+            <button data-view="todos" aria-pressed="true"><svg><use href="#chip"/></svg>Jogos</button>
+            <button data-view="jogos" aria-pressed="false"><svg><use href="#pad"/></svg>Jogar aqui</button>
+            <button data-view="sites" aria-pressed="false"><svg><use href="#book"/></svg>Fontes</button>
           </div>
           <label class="search"><svg><use href="#glass"/></svg><input type="search" id="search" placeholder="Buscar jogo ou criador" aria-label="Buscar jogo, criador ou catálogo" maxlength="80" autocomplete="off"></label>
         </div>
         <div class="options">
-          <div id="systems" role="group" aria-label="Filtrar por plataforma"></div>
-          <label class="select" id="genres"><select id="genre" aria-label="Filtrar por gênero"><option value="">Todos os gêneros</option></select></label>
+          <select id="system" aria-label="Filtrar por console"><option value="">Todos os consoles</option></select>
+          <select id="source" aria-label="Filtrar por site"><option value="">Todos os sites</option></select>
+          <select id="sort" aria-label="Ordenar jogos"><option value="">Destaques</option><option value="az">A a Z</option><option value="sites">Mais sites</option></select>
+          <label class="select" id="genres" hidden><select id="genre" aria-label="Filtrar por gênero"><option value="">Todos os gêneros</option></select></label>
           <span id="count" role="status"></span>
         </div>
         <div id="context" hidden><h2></h2><button id="reset">Ver todos</button></div>
-        <p id="external" class="notice" hidden>Estes catálogos abrem em outra aba. Os títulos são referências das páginas consultadas. A disponibilidade pode mudar.</p>
+        <p id="external" class="notice" hidden>O índice reúne páginas públicas de jogos e pode cobrir apenas parte de cada site. Os nomes e as versões são agrupados automaticamente. Use os links abaixo para consultar as condições de cada fonte.</p>
+        <p id="warning" role="status" hidden></p>
         <div class="games" id="list"></div>
         <div id="feedback" class="empty" role="status">Abrindo a coleção…</div>
         <noscript>Ative o JavaScript para jogar.</noscript>
-        <button type="button" id="more" hidden></button>
+        <div id="pages" hidden>
+          <button id="previous" aria-label="Página anterior">←</button>
+          <label>Página <input id="page" type="number" min="1" value="1" aria-label="Ir para a página"> de <span id="total"></span></label>
+          <button id="next" aria-label="Próxima página">→</button>
+        </div>
       </section>
       <aside class="support">
         <svg><use href="#heart"/></svg>
@@ -83,12 +91,36 @@
   </main>
   <footer class="wrap"><a href="jogos.html">← Voltar ao Fliperama</a>
     <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">Créditos e licenças</a>
+    <button id="rules">Regras e fontes</button>
     <button id="report">Solicitar remoção</button>
   </footer>
+  <dialog id="chooser" aria-labelledby="choice-title">
+    <div class="choice-head">
+      <div id="choice-art" aria-hidden="true"></div>
+      <div><span id="choice-system"></span><h2 id="choice-title"></h2></div>
+      <form method="dialog"><button class="square" aria-label="Fechar opções" autofocus><svg><use href="#close"/></svg></button></form>
+    </div>
+    <div class="choice-copy">
+      <h3>Onde jogar? <span id="site-total"></span></h3>
+      <p>Escolha um site para abrir a página do jogo em outra aba. A disponibilidade depende de cada site.</p>
+      <div id="destinations"></div>
+      <div class="choice-links"><a id="creator-link" target="_blank" rel="noopener noreferrer" hidden></a>
+        <button id="share">Copiar link</button><button id="flag">Informar problema</button></div>
+    </div>
+  </dialog>
+  <dialog id="policy" aria-labelledby="policy-title">
+    <form method="dialog"><button class="square" aria-label="Fechar regras"><svg><use href="#close"/></svg></button></form>
+    <h2 id="policy-title">Regras e fontes</h2>
+    <p><b>Jogos no Registra.</b> Os jogos em “Jogar aqui” usam o emulador binjgb. Consulte os <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">créditos e as licenças</a> de cada obra. Favoritos, histórico e progresso ficam neste navegador.</p>
+    <p><b>Links externos.</b> O Registra organiza referências independentes. Cada site controla seu conteúdo, anúncios, cookies e salvamentos. Confira as condições do destino e use apenas jogos que você tem direito de acessar.</p>
+    <p><b>Autoria.</b> Jogos, marcas e nomes pertencem aos respectivos titulares. As ilustrações do índice são próprias. Um link não indica parceria ou licença. Apoie os criadores pelos canais oficiais.</p>
+    <p><b>Correções e retirada.</b> Titulares ou representantes podem pedir a remoção de um link ou jogo. Analisamos os pedidos e retiramos o material confirmado.</p>
+    <div class="choice-links"><button id="see-sources">Ver fontes e políticas</button><button id="policy-report">Solicitar remoção</button></div>
+  </dialog>
   <dialog id="rights" aria-labelledby="rights-title">
     <form method="dialog"><button class="square" aria-label="Fechar"><svg><use href="#close"/></svg></button></form>
     <h2 id="rights-title">Solicitar remoção</h2>
-    <p>Se você é titular de direitos ou representa o criador, informe o título, o link no Registra e o motivo do pedido. Removemos o conteúdo a pedido do titular após verificar a solicitação.</p>
+    <p>Indique o título, a página e o motivo. Se o jogo estiver incorreto ou o link quebrado, informe o site. Para uma retirada, indique como verificar a titularidade ou a representação. Removemos o conteúdo após confirmar o pedido do titular.</p>
     <p>O pedido fica público e exige uma conta no GitHub. Use apenas links públicos de autoria. Não anexe documentos pessoais.</p>
     <a id="issue" class="raise" target="_blank" rel="noopener noreferrer">Abrir pedido no GitHub ↗</a>
   </dialog>

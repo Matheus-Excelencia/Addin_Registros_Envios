@@ -1,145 +1,306 @@
 'use strict';
 (()=>{
   const $=id=>document.getElementById(id);
-  const names={GB:'Game Boy',GBC:'Game Boy Color',GBA:'GBA',DS:'Nintendo DS'};
-  let games=[],sites=[];
-  const state={view:'jogos',query:'',genre:'',platform:'',likes:[],recent:[]};
+  const count=n=>n.toLocaleString('pt-BR');
+  const quantity=(n,s)=>count(n)+' '+s+(n===1?'':'s');
+  const state={view:'todos',query:'',genre:'',platform:'',source:'',likes:Acervo.read('favoritos'),recent:Acervo.read('recentes')};
+  const pageSize=24;
+  let games=[],sites=[],local=[],index,results=[],page=1,chosen,partial=false;
   const node=(tag,cls,value)=>{
-    const el=document.createElement(tag);if(cls)el.className=cls;
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
     if(value!==undefined)el.textContent=value;
     return el;
   };
   function icon(id){
     const image=document.createElementNS('http://www.w3.org/2000/svg','svg');
     const ref=document.createElementNS(image.namespaceURI,'use');
-    image.setAttribute('aria-hidden','true');ref.setAttribute('href','#'+id);image.append(ref);return image;
+    image.setAttribute('aria-hidden','true');ref.setAttribute('href','#'+id);image.append(ref);
+    return image;
   }
   function external(title,url){
     const a=node('a','',title);
-    a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(icon('link'));return a;
+    a.href=url;a.target='_blank';a.rel='noopener noreferrer nofollow';a.append(icon('link'));return a;
   }
-  const play=createPlayer(id=>{
+  function remember(id){
     state.recent=[id,...state.recent.filter(s=>s!==id)].slice(0,24);
     Acervo.write('recentes',state.recent);
     if(state.view==='recentes')render();
-  });
+  }
+  const play=createPlayer(remember);
+  // Ilustrações temáticas próprias. A página do provedor é aberta apenas por um clique.
+  const scenes=[
+    [/kart|carting/,14],[/sonicadvance[23]|sonicrush/,3],[/sonic/,0],
+    [/pokemon(firered|red|ruby)|samurai|karate|ninja|fighter|kombat|dragonball/,5],
+    [/pokemon(blue|sapphire)|ocean|fish|pirate|aqua|shark|marine/,13],
+    [/pokemon|monster/,1],[/mario|princess/,2],[/zelda|fantasy|kingdom|castle/,11],
+    [/metroid|star|galaxy|planet|space|asteroid|astro|alien|invader/,8],
+    [/speed|racing|driv|cars?|rally|drift|moto|racer|turbo|bike/,4],
+    [/donkeykong|jungle|dino|island|monkey|forest|adventure/,6],
+    [/night|ghost|zombie|horror|dark|vampire|dracula/,7],[/soccer|goal|football|fifa|worldcup/,9],
+    [/cards?|mahjong|poker|solitaire|chess|yugioh/,15],[/puzzle|tetris|jewel|bubble|blocks?|match/,10]
+  ];
+  function art(g){
+    const cover=node('span','art');
+    if(g.links.length){
+      const tile=scenes.find(([rx])=>rx.test(g.search))?.[1]??12;
+      cover.classList.add('scene');
+      cover.style.backgroundPosition=(tile%4*100/3)+'% '+(Math.floor(tile/4)*100/3)+'%';
+    }else{
+      const image=node('img');image.alt='';image.loading='lazy';image.src='retro/jogos/'+g.id+'.webp';cover.append(image);
+    }
+    return cover;
+  }
+  function support(g){
+    if(/pokemon/.test(g.search))return ['Pokémon','https://www.pokemon.com/br'];
+    if(/sonic/.test(g.search))return ['SEGA · Sonic','https://sonic.sega.jp/SonicChannel/'];
+    if(/mario|zelda|donkeykong|metroid|kirby/.test(g.search))return ['Nintendo','https://www.nintendo.com/pt-br/'];
+  }
+  function systems(links){
+    const codes=[...new Set(links.map(e=>e[2]).filter(Boolean))];
+    const list=codes.filter(c=>c!=='Web');
+    return list.length?list:codes;
+  }
+  function describe(links){
+    const codes=systems(links);
+    return codes.length>2?quantity(codes.length,'console'):codes.map(Acervo.format).join(' · ')||'Externo';
+  }
   function heartState(toggle,g){
     const liked=state.likes.includes(g.id);
     const label=(liked?'Remover dos favoritos · ':'Favoritar · ')+g.title;
-    toggle.setAttribute('aria-pressed',String(liked));toggle.title=label;
-    toggle.setAttribute('aria-label',label);
+    toggle.setAttribute('aria-pressed',String(liked));toggle.title=label;toggle.setAttribute('aria-label',label);
   }
   function card(g){
+    const outside=g.links.length>0;
     const article=node('article','cart');
     const open=node('button','open');
-    open.setAttribute('aria-label','Jogar '+g.title);open.onclick=()=>play(g);
-    const image=node('img');image.alt='';image.loading='lazy';
-    image.src='retro/jogos/'+g.id+'.webp';
-    const cover=node('span','art');cover.append(image);
-    const system=node('span','badge '+g.platform,names[g.platform]);
-    cover.append(system);
-    const copy=node('span','copy'),line=node('span','line');
-    const title=node('strong','name',g.title);
-    const sub=node('span','sub',g.genre+' · '+g.creator);
-    const go=node('span','go');go.append(icon('play'));
-    line.append(title,sub);copy.append(line,go);
-    open.append(cover,copy);
+    open.setAttribute('aria-label',(outside?'Onde jogar ':'Jogar ')+g.title);
+    open.onclick=()=>outside?choose(g):play(g);
+    const cover=art(g),copy=node('span','copy'),line=node('span','line');
+    const title=node('strong','name',g.title);title.title=g.title;
+    const badge=node('span','badge '+(outside?'online':'local'));
+    const sub=node('span','sub');
+    if(outside){
+      const providers=Acervo.groups(g.links,'',state.platform);
+      const visible=[...providers.values()].flat();
+      badge.textContent=state.platform?Acervo.format(state.platform):describe(visible);
+      sub.textContent=quantity(providers.size,'site')+' para jogar';
+    }else{
+      badge.textContent=Acervo.format(g.platform);
+      sub.textContent=state.view==='jogos'?g.genre+' · '+g.creator:'Jogar aqui · '+g.genre;
+    }
+    cover.append(badge);
+    const go=node('span','go');go.append(icon(outside?'link':'play'));
+    line.append(title,sub);copy.append(line,go);open.append(cover,copy);
     const toggle=node('button','like');toggle.append(icon('heart'));heartState(toggle,g);
     toggle.onclick=()=>{
       state.likes=state.likes.includes(g.id)?state.likes.filter(s=>s!==g.id):[g.id,...state.likes];
-      Acervo.write('favoritos',state.likes);
-      $('hearts').textContent=state.likes.length;
+      Acervo.write('favoritos',state.likes);$('hearts').textContent=state.likes.length;
       if(state.view==='favoritos')render();else heartState(toggle,g);
     };
-    article.append(open,toggle);
-    return article;
+    article.append(open,toggle);return article;
   }
   function catalog(s){
+    const i=sites.indexOf(s);
     const article=node('article','catalog'),head=node('div','cathead'),key=node('span','emblem');
     key.append(icon('chip'));
     const title=node('div');
-    title.append(node('h2','',s.name),node('span','catplatform',s.platforms.join(' · ')));
-    head.append(key,title);article.append(head,node('p','',s.info));
-    const details=node('details'),summary=node('summary','',s.titles.length+(s.titles.length===1?' título listado':' títulos listados'));
-    const list=node('ul');
-    for(const t of s.titles)list.append(node('li','',t));
-    details.append(summary,list);article.append(details);
+    title.append(node('h2','',s.name),node('span','catplatform',quantity(index.counts[i],'link')+' no índice'));
+    head.append(key,title);
+    article.append(head,node('p','',s.coverage));
+    const browse=node('button','browse','Ver jogos');browse.onclick=()=>select('todos',String(i));
     const links=node('div','catlinks');
-    links.append(external('Abrir catálogo',s.url));
-    for(const [label,url] of s.sections)links.append(external(label,url));
-    article.append(links);return article;
+    links.append(external('Visitar site',s.url));
+    for(const [label,url] of [...s.sections,...s.policies])links.append(external(label,url));
+    article.append(browse,links);return article;
   }
-  function filters(){
-    const isSites=state.view==='sites';
-    $('genres').hidden=isSites;
-    $('systems').replaceChildren();
-    const options=['',...(isSites?['GB','GBC','GBA','DS','Mega Drive','Web','Arcade','SNES']:['GB','GBC'])];
-    for(const opt of options){
-      const b=node('button','',opt?(names[opt]||opt):'Todos');
-      b.setAttribute('aria-pressed',String(state.platform===opt));
-      b.onclick=()=>{
-        state.platform=opt;
-        for(const other of $('systems').children)other.setAttribute('aria-pressed',String(other===b));
-        render();
-      };
-      $('systems').append(b);
+  function gameUrl(g){
+    const url=new URL(location.pathname,location.origin);
+    if(g)url.searchParams.set('jogo',g.id.replace(/^ext-/,''));
+    return url.href;
+  }
+  function provider(g,id,options){
+    const site=sites[id],row=node('div','provider');
+    const a=external('',options[0][1]);
+    const mark=node('span','server-mark', ['GB','CU','GP','CZ','RN','PS','RG','EX','IT'][id]);
+    const name=node('span','server-name'),host=node('small');
+    name.append(node('strong','',site.name),host);
+    a.prepend(mark,name);a.className='server server-'+id;
+    const update=entry=>{
+      a.href=entry[1];
+      host.textContent=new URL(entry[1]).hostname.replace(/^www\./,'')+(options.length===1&&entry[3]?' · '+entry[3]:'');
+      a.setAttribute('aria-label','Abrir '+g.title+' em '+site.name+' (nova aba)');
+    };
+    update(options[0]);
+    a.onclick=()=>remember(g.id);
+    row.append(a);
+    if(options.length>1){
+      const versions=node('select');
+      versions.setAttribute('aria-label','Versão em '+site.name);
+      const n=new Map();
+      for(const [i,e] of options.entries()){
+        const label=(id===8?new URL(e[1]).hostname.split('.')[0]:[e[2],e[3]].filter(Boolean).join(' · '))||'Opção';
+        const ordinal=(n.get(label)||0)+1;n.set(label,ordinal);
+        versions.add(new Option(label+(ordinal>1?' ('+ordinal+')':''),i));
+      }
+      versions.onchange=()=>update(options[Number(versions.value)]);
+      row.append(versions);
     }
+    return row;
   }
-  function render(){
-    const isSites=state.view==='sites',hit=Acervo.bySite(sites,{...state,platform:isSites?state.platform:''});
-    const results=isSites?hit:Acervo.byGame(games,state);
+  function choose(g,deep=false){
+    chosen=g;
+    const groups=Acervo.groups(g.links,'',deep?'':state.platform);
+    const links=[...groups.values()].flat();
+    $('choice-art').replaceChildren(art(g));
+    $('choice-title').textContent=g.title;
+    $('choice-system').textContent=describe(links);
+    $('site-total').textContent=quantity(groups.size,'site');
+    const entries=[...groups];
+    if(state.source)entries.sort(([a],[b])=>Number(String(b)===state.source)-Number(String(a)===state.source));
+    $('destinations').replaceChildren(...entries.map(([id,options])=>provider(g,id,options)));
+    const official=support(g);
+    $('creator-link').hidden=!official;
+    if(official){$('creator-link').textContent=official[0]+' oficial ↗';$('creator-link').href=official[1];}
+    $('share').textContent='Copiar link';
+    $('chooser').showModal();$('chooser').scrollTop=0;
+    if(!deep)history.pushState({choice:g.id},'',gameUrl(g));
+  }
+  $('chooser').addEventListener('close',()=>{
+    if(!new URL(location.href).searchParams.has('jogo'))return;
+    if(history.state?.choice)history.back();else history.replaceState(null,'',gameUrl());
+  });
+  function fromUrl(){
+    const id=new URL(location.href).searchParams.get('jogo');
+    if(!id){if($('chooser').open)$('chooser').close();return;}
+    const g=games.find(x=>x.id==='ext-'+id);
+    if(g&&!$('chooser').open)choose(g,true);
+    else if(!g&&!partial)warn('Este título saiu do índice ou o link mudou.');
+  }
+  window.addEventListener('popstate',fromUrl);
+  $('share').onclick=async()=>{
+    try{await navigator.clipboard.writeText(gameUrl(chosen));$('share').textContent='Link copiado';}
+    catch{$('share').textContent='Copie o endereço da aba';}
+  };
+  function report(g){
+    const url=gameUrl(g);
+    const body='Página — '+url+'\nJogo ou catálogo — '+(g?.title||'')+'\nSite ou versão — \nMotivo do pedido — \nLink público de autoria ou representação, se aplicável — \n\nNão inclua documentos nem dados pessoais.';
+    $('rights-title').textContent=g?'Informar problema ou pedir remoção':'Solicitar remoção';
+    $('issue').href='https://github.com/Matheus-Excelencia/Addin_Registros_Envios/issues/new?'+new URLSearchParams({title:'Fliperama Retrô • '+(g?.title||'Pedido de remoção'),body});
+    $('rights').showModal();
+  }
+  $('report').onclick=$('policy-report').onclick=()=>report();
+  $('flag').onclick=()=>report(chosen);
+  $('rules').onclick=()=>$('policy').showModal();
+  $('see-sources').onclick=()=>{$('policy').close();select('sites');};
+  function warn(text){
+    $('warning').hidden=false;$('warning').textContent=text;
+  }
+  function showPage(n){
+    const last=Math.max(1,Math.ceil(results.length/pageSize));
+    page=Math.min(last,Math.max(1,Math.trunc(n)||1));
+    $('list').replaceChildren(...results.slice((page-1)*pageSize,page*pageSize).map(state.view==='sites'?catalog:card));
+    $('page').value=page;$('page').max=last;$('total').textContent=count(last);
+    $('pages').hidden=last===1;$('next').disabled=page===last;$('previous').disabled=page===1;
+  }
+  function render(reset=true){
+    const isSites=state.view==='sites';
+    results=isSites?sites.filter(s=>Acervo.clean(s.name).includes(Acervo.clean(state.query))):Acervo.select(games,state);
+    if(!isSites&&$('sort').value==='az')results.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
+    if(!isSites&&$('sort').value==='sites'){
+      for(const g of results)g.sources=Acervo.groups(g.links,'',state.platform).size;
+      results.sort((a,b)=>b.sources-a.sources);
+    }
     $('list').classList.toggle('catalogs',isSites);
-    $('list').replaceChildren(...results.map(isSites?catalog:card));
     $('external').hidden=!isSites;$('hearts').textContent=state.likes.length;
-    const label=isSites?'catálogo':'jogo';
-    $('count').textContent=results.length+' '+label+(results.length===1?'':'s');
+    $('count').textContent=quantity(results.length,isSites?'fonte':'jogo');
     $('feedback').hidden=!!results.length;
-    const specific=state.query||state.genre||state.platform;
-    const empty=state.view==='favoritos'?'Use o coração nas capas para guardar seus jogos.':'Os jogos que você abrir vão aparecer aqui.';
-    $('feedback').textContent=specific?'Nenhum resultado com esses filtros.':empty;
-    if(!results.length&&specific){
-      const clear=node('button','', 'Limpar filtros');clear.onclick=()=>select(state.view);
+    if(!results.length){
+      const message=state.view==='favoritos'&&!state.likes.length?'Use o coração nas capas para guardar seus jogos.':
+        state.view==='recentes'&&!state.recent.length?'Seus últimos jogos aparecem aqui.':'Nenhum resultado com esses filtros.';
+      $('feedback').textContent=message;
+      const clear=node('button','','Ver todos os jogos');clear.onclick=()=>select('todos');
       $('feedback').append(clear);
     }
-    $('more').hidden=isSites||!state.query||!hit.length;
-    $('more').textContent='Ver resultados em '+hit.length+' catálogo'+(hit.length===1?' externo':'s externos')+' →';
     $('random').disabled=!games.length;
+    showPage(reset?1:page);
   }
-  function select(view,query=''){
-    Object.assign(state,{view,query,platform:'',genre:''});
-    $('genre').value='';$('search').value=query;
-    $('search').placeholder=view==='sites'?'Buscar título ou catálogo':'Buscar jogo ou criador';
+  function select(view,source='',scroll=true){
+    Object.assign(state,{view,query:'',platform:'',genre:'',source});
+    const isSites=view==='sites',inside=view==='jogos';
+    $('genre').value='';$('source').value=source;$('sort').value='';$('search').value='';
+    $('search').placeholder=isSites?'Buscar site':'Buscar jogo ou criador';
     $('context').hidden=!['favoritos','recentes'].includes(view);
     $('context').querySelector('h2').textContent=view==='favoritos'?'Meus favoritos':'Jogados recentemente';
+    $('genres').hidden=!inside;$('source').hidden=isSites||inside;
+    $('sort').hidden=isSites||inside||!$('context').hidden;
+    $('system').hidden=isSites;$('system').options.length=1;
+    const systemsInView=inside?['GB','GBC']:platforms;
+    for(const code of systemsInView)$('system').add(new Option(Acervo.format(code),code));
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
-    filters();render();
+    render();
+    if(scroll)$('acervo').scrollIntoView();
   }
-  $('report').onclick=()=>{
-    const source=location.origin+location.pathname;
-    const body='Página do Fliperama — '+source+'\n\nJogo ou catálogo\n\nMotivo do pedido\n\nLink público de autoria ou representação\n\nNão inclua documentos nem dados pessoais.';
-    $('issue').href='https://github.com/Matheus-Excelencia/Addin_Registros_Envios/issues/new?'+new URLSearchParams({title:'Fliperama Retrô • Pedido de remoção',body});
-    $('rights').showModal();
-  };
-  async function boot(){
-    const load=async name=>{
-      const response=await fetch('retro/'+name+'.json');
-      if(!response.ok)throw Error(name);return response.json();
-    };
-    [games,sites]=await Promise.all([load('jogos'),load('catalogos')]);
-    state.likes=Acervo.read('favoritos',games);state.recent=Acervo.read('recentes',games);
-    for(const n of [...new Set(games.map(g=>g.genre))].sort())$('genre').add(new Option(n,n));
+  const platforms=[];
+  function turn(n){showPage(n);$('acervo').scrollIntoView();}
+  function setup(){
+    for(const [i,s] of sites.entries())$('source').add(new Option(s.name,String(i)));
+    for(const genre of [...new Set(local.map(g=>g.genre))].sort())$('genre').add(new Option(genre,genre));
+    const codes=new Set(local.map(g=>g.platform));
+    for(const g of games)for(const link of g.links)if(link[2])codes.add(link[2]);
+    for(const code of ['GBA','GB','GBC','DS','Mega Drive','SNES','NES','Arcade','Web',...[...codes].sort()]){
+      if(codes.delete(code))platforms.push(code);
+    }
     for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>select(b.dataset.view);
     $('search').oninput=e=>{state.query=e.target.value.trim();render();};
-    $('genre').onchange=e=>{state.genre=e.target.value;render();};
-    $('more').onclick=()=>{select('sites',state.query);$('acervo').scrollIntoView();};
-    $('reset').onclick=()=>select('jogos');
+    for(const [id,key] of [['genre','genre'],['system','platform'],['source','source']]){
+      $(id).onchange=e=>{state[key]=e.target.value;render();};
+    }
+    $('sort').onchange=()=>render();
+    $('previous').onclick=()=>turn(page-1);$('next').onclick=()=>turn(page+1);
+    $('page').onchange=()=>turn(Number($('page').value));
+    $('page').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+    $('reset').onclick=()=>select('todos');
     $('random').onclick=()=>{
-      const selection=state.view==='sites'?games:Acervo.byGame(games,state);
-      const choices=selection.length?selection:games;
-      const pool=choices.length>1?choices.filter(g=>g.id!==state.recent[0]):choices;
-      play(pool[Math.floor(Math.random()*pool.length)]);
+      const pool=state.view!=='sites'&&results.length?results:local.length?games.filter(g=>!g.links.length):games;
+      let i=Math.floor(Math.random()*pool.length);
+      if(pool[i].id===state.recent[0])i=(i+1)%pool.length;
+      const g=pool[i];
+      if(g.links.length)choose(g);else play(g);
     };
-    select(location.hash==='#catalogos'?'sites':'jogos');
+    select(location.hash==='#catalogos'?'sites':'todos','',false);
+    fromUrl();
+  }
+  async function fetchData(path){
+    const response=await fetch('retro/'+path,{signal:AbortSignal.timeout?.(16000)});
+    if(!response.ok)throw Error(path);
+    return response;
+  }
+  const json=async path=>(await fetchData(path)).json();
+  async function loadOutside(){
+    [sites,index]=await Promise.all([json('catalogos.json'),json('indice.json')]);
+    const blocks=await Promise.allSettled(index.parts.map(async path=>{
+      const response=await fetchData(path);
+      const bytes=response.body.pipeThrough(new DecompressionStream('gzip'));
+      return new Response(bytes).json();
+    }));
+    const rows={};
+    for(const part of blocks){
+      if(part.status==='fulfilled')Object.assign(rows,part.value);else partial=true;
+    }
+    return rows;
+  }
+  async function boot(){
+    const [here,outside]=await Promise.allSettled([json('jogos.json'),loadOutside()]);
+    if(here.status==='fulfilled')local=here.value;
+    if(outside.status==='rejected'){partial=true;sites=[];}
+    games=Acervo.build(local,outside.value||{},sites);
+    if(!games.length)throw Error('Acervo indisponível');
+    if(!partial&&here.status==='fulfilled'){
+      const ids=new Set(games.map(g=>g.id));
+      state.likes=state.likes.filter(id=>ids.has(id));state.recent=state.recent.filter(id=>ids.has(id));
+    }else warn('Parte da coleção não carregou. Atualize a página para tentar de novo.');
+    setup();
   }
   boot().catch(()=>{
     $('feedback').hidden=false;
