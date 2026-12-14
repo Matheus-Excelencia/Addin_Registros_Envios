@@ -1,0 +1,178 @@
+[
+  {
+    "id": "tobutobugirldeluxe",
+    "title": "Tobu Tobu Girl Deluxe",
+    "creator": "Tangram Games",
+    "genre": "Plataforma",
+    "platform": "GBC",
+    "about": "Salte de inimigo em inimigo para alcançar o gato levado por um balão.",
+    "support": "https://tangramgames.itch.io/tobu-tobu-girl-deluxe",
+    "license": "MIT + CC BY 4.0",
+    "sha256": "0a0e8018dbbc8d7f8cd99f05e7cdc7b4cc9e358ecfe9377ebfb2291a84c6e310"
+  },
+  {
+    "id": "europa-rescue",
+    "title": "Europa Rescue!",
+    "creator": "Bartek Biedrzycki",
+    "genre": "Aventura",
+    "platform": "GBC",
+    "about": "Ligue a energia e faça reparos na estação espacial Europa.",
+    "support": "https://github.com/godai78/europa",
+    "license": "CC BY-SA 4.0",
+    "sha256": "96ed044ab6bb97683bd4369a749e8f07679feb1b02decb92f14e9b79afc6b82c"
+  },
+  {
+    "id": "maxpirateeb",
+    "title": "Max Pirate Extra Boom",
+    "creator": "Lemmy Hawkins",
+    "genre": "Ação",
+    "platform": "GB",
+    "about": "Defenda seu navio de uma invasão de zumbis.",
+    "support": "https://github.com/MWehrstedt/MaxPirateExtra",
+    "license": "MIT",
+    "sha256": "11320e82aea34d56c3b8b5cabd3c15122ff0bbb281ec397d39b3f80a0bda688c"
+  },
+  {
+    "id": "sushi-nights",
+    "title": "Sushi Nights",
+    "creator": "Zalo",
+    "genre": "Ação",
+    "platform": "GB",
+    "about": "Use o gancho para se balançar entre os prédios e entregar sushi pela cidade.",
+    "support": "https://zalo.itch.io/sushi-nights",
+    "license": "MIT",
+    "sha256": "5b3203e60e8815acf75e25c5ae369815da047c0f46b81ad3bcc8513ce7167e25"
+  },
+  {
+    "id": "squishy-the-turtle",
+    "title": "Squishy the Turtle",
+    "creator": "Cppchriscpp",
+    "genre": "Aventura",
+    "platform": "GB",
+    "about": "Mude de tamanho para atravessar os rios e resgatar os ovos.",
+    "support": "https://github.com/potatolain/SquishyTheTurtle",
+    "license": "MIT",
+    "sha256": "ac1e2eff95cdcf71ed931bd16c88f080038977b8b9dcde433bc023ee6b86c021"
+  },
+  {
+    "id": "rebound",
+    "title": "Rebound",
+    "creator": "DevEd",
+    "genre": "Plataforma",
+    "platform": "GBC",
+    "about": "Controle a direção de uma bolinha que não para de quicar.",
+    "support": "https://deved.itch.io/rebound",
+    "license": "MIT",
+    "sha256": "195765b8ca3b0fb7d37b7b92d0242d6c7e01ec71f27f93e565fa081e449cbb92"
+  },
+  {
+    "id": "postbot",
+    "title": "PostBot",
+    "creator": "Tobias Rojahn",
+    "genre": "Puzzle",
+    "platform": "GB",
+    "about": "Encontre uma rota para o pequeno robô de entregas.",
+    "support": "https://github.com/MasterIV/PostBot",
+    "license": "MIT",
+    "sha256": "65824d3d7df8003f19923b38055a0660c20542cc363894091da661d9d49d13ad"
+  },
+  {
+    "id": "labirinth",
+    "title": "Labirinth",
+    "creator": "Bartek Biedrzycki",
+    "genre": "Aventura",
+    "platform": "GBC",
+    "about": "Explore uma terra desconhecida e ajude os moradores a resolver seus problemas.",
+    "support": "https://godai78.itch.io/labirinth",
+    "license": "CC BY-SA 4.0",
+    "sha256": "b0a2efc53c9d1770e75cbdbb410e96fdf2bc6ea049249ea269bc1da0f4d92f8a"
+  },
+  {
+    "id": "flooder",
+    "title": "Flooder",
+    "creator": "Oliver Balfour",
+    "genre": "Puzzle",
+    "platform": "GBC",
+    "about": "Pinte o tabuleiro inteiro com a mesma cor em até 25 jogadas.",
+    "support": "https://obalfour.itch.io/flooder",
+    "license": "MIT",
+    "sha256": "fc5b3c68dc9a8685eabe3dc69f937a0e703a236821b3d710bc60c797a85957e4"
+  },
+  {
+    "id": "crossconnect",
+    "title": "CrossConnect",
+    "creator": "Quinn Painter",
+    "genre": "Puzzle",
+    "platform": "GBC",
+    "about": "Segure A e trace caminhos entre os pares. Preencha o tabuleiro sem cruzar as linhas.",
+    "support": "https://github.com/QuinnPainter/CrossConnect",
+    "license": "MIT",
+    "sha256": "5465e7b4aa37ee0d630d2e63a026f282e8d17c213a2bd9f087417e68061e8b95"
+  },
+  {
+    "id": "jp",
+    "title": "JP",
+    "creator": "Graham Coulby",
+    "genre": "Plataforma",
+    "platform": "GB",
+    "about": "Acerte o salto de uma plataforma para a outra.",
+    "support": "https://github.com/gcoulby/JP",
+    "license": "MIT",
+    "sha256": "417fa2e7287fb26f27bc90f51e36c3edb7f5a6745654af870b2cb6fa587bdc8a"
+  },
+  {
+    "id": "domination",
+    "title": "Domination",
+    "creator": "Graham Coulby",
+    "genre": "Estratégia",
+    "platform": "GB",
+    "about": "Escolha suas cartas para disputar o tabuleiro com o computador.",
+    "support": "https://github.com/gcoulby/Domination",
+    "license": "MIT",
+    "sha256": "3e87c6be7de03ecb97690a5dbcffac312344807eaae31ceaec71df9d24c0c133"
+  },
+  {
+    "id": "5-mazes",
+    "title": "5 Mazes",
+    "creator": "godai",
+    "genre": "Puzzle",
+    "platform": "GB",
+    "about": "Ajude Alice a encontrar a saída de cinco labirintos cada vez maiores.",
+    "support": "https://github.com/godai78/5-Mazes",
+    "license": "CC BY-SA 4.0",
+    "sha256": "4cb6a4a021056164dfad11ba041cb1c36d7453d2ebe6bb7fa9fe4b3eadbc4c60"
+  },
+  {
+    "id": "madpews-battlegrounds",
+    "title": "Madpew’s Battlegrounds",
+    "creator": "madpew",
+    "genre": "Estratégia",
+    "platform": "GB",
+    "about": "Acerte a pontaria na disputa dos gatos do quintal.",
+    "support": "https://madpew.itch.io/madpews-battleground",
+    "license": "Unlicense",
+    "sha256": "6aa0bfb4223def21034226ce61550ed1efb64da72a2b41a2f7d702a902ece4f3"
+  },
+  {
+    "id": "dawn-will-come",
+    "title": "Dawn Will Come",
+    "creator": "eishiya e equipe",
+    "genre": "Aventura",
+    "platform": "GBC",
+    "about": "Sobreviva à noite até que a luz do dia volte.",
+    "support": "https://eishiya.itch.io/dawn-will-come",
+    "license": "MIT + CC BY 4.0",
+    "sha256": "3a3b9881b5a3a3708e217efd73f443f6a97782d3b0d3a2086e1a00ac176e5e9f"
+  },
+  {
+    "id": "tobutobugirl",
+    "title": "Tobu Tobu Girl",
+    "creator": "Tangram Games",
+    "genre": "Plataforma",
+    "platform": "GB",
+    "about": "Corra contra o tempo e suba até o céu na primeira versão da aventura.",
+    "support": "https://tangramgames.itch.io/tobutobugirl",
+    "license": "MIT + CC BY 4.0",
+    "sha256": "5d3871cae77db2287807e8914fd21f76203e73aa3fec20955489d45cb4571d8f"
+  }
+]

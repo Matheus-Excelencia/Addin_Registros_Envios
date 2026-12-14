@@ -5,7 +5,15 @@ test('Baralho clássico completo e seis guardiões',()=>{
   const cards=R.deck();assert.equal(cards.length,108);assert.equal(new Set(cards.map(c=>c.id)).size,108);
   assert.equal(new Set(cards.map(R.guardian)).size,6);assert.equal(cards.filter(c=>c.face===14).length,4);
   for(let i=0;i<4;i++)assert.equal(cards.filter(c=>c.color===i).length,25);
-  for(const n of [2,4,10]){const s=Mesa.create('duelo',false,{count:n});assert.equal(s.hands.length,n);assert.ok(s.hands.every(h=>h.length===7));assert.notEqual(s.pile[0].face,14);}
+  for(const n of [2,4,10]){
+    const s=Mesa.create('duelo',false,{count:n});
+    assert.equal(s.hands.length,n);
+    assert.notEqual(s.pile[0].face,14);
+    // A abertura com +2 já inclui a compra de quem joga depois do distribuidor.
+    const penalizado=s.pile[0].face===12?(s.dealer+1)%n:-1;
+    s.hands.forEach((hand,i)=>assert.equal(hand.length,i===penalizado?9:7));
+    assert.equal(s.deck.length+s.pile.length+s.hands.flat().length,108);
+  }
   assert.throws(()=>Mesa.create('duelo',false,{count:12}));
 });
 function game(face,hand){
