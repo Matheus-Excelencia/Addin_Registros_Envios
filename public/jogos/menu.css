@@ -22,3 +22,7 @@
 .arcade-group[hidden] { display:none; }
 .arcade-sheet img { object-fit:cover; height:36px; image-rendering:auto; }
 .arcade-sheet .arcade-all { justify-content:center; font-size:14px; padding:10px 4px 4px; }
+.arcade-sheet .arcade-bottom { display:flex; align-items:center; justify-content:space-between; padding-top:9px; border-top:1px solid var(--border); margin-top:6px; }
+.arcade-bottom .arcade-all { margin:0; border:none; padding:7px; }
+.arcade-sheet .arcade-retro { background:#28184b; color:#ffdf73; font-size:14px; font-weight:800; padding:9px 12px; border:1px solid #745a98; }
+.arcade-sheet .arcade-retro:hover,.arcade-sheet .arcade-retro:focus-visible { background:#433565; color:#7bfede; }

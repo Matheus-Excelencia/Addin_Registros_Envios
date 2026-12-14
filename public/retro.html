@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100e24">
+  <meta name="description" content="Jogue uma seleção de jogos independentes de Game Boy e Game Boy Color no navegador e conheça catálogos retrô.">
+  <title>Fliperama Retrô | Registra</title>
+  <link rel="icon" href="assets/brand-registros.svg">
+  <link rel="preload" href="retro/jersey.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="retro/sala.css">
+  <script defer src="retro/motor/binjgb.js"></script>
+  <script defer src="retro/console.js"></script>
+  <script defer src="retro/partida.js"></script>
+  <script defer src="retro/acervo.js"></script>
+  <script defer src="retro/sala.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="pad" viewBox="0 0 32 24"><path fill="currentColor" stroke="none" d="M5 2h22v2h2v4h2v12h-2v2h-6v-2h-2v-3H11v3H9v2H3v-2H1V8h2V4h2z"/><path stroke="#19142d" stroke-width="2.6" d="M9 6v9m-4.5-4.5h9"/><path stroke="#19142d" stroke-width="3.4" d="M20 12h3m1-4h3"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M3 5h2V3h5v2h4V3h5v2h2v8h-2v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5v-2H3z"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 4 17M3 4v6h6m3-4v6l4 2"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+    <symbol id="die" viewBox="0 0 24 24"><path d="M4 2h16v2h2v16h-2v2H4v-2H2V4h2z"/><path stroke-width="3" d="M6 7h2m8 0h2m-7 5h2m-7 5h2m8 0h2"/></symbol>
+    <symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 4H4v16h16v-6m-9-1L21 3m-8 0h8v8"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M2 4h7l3 2 3-2h7v15h-7l-3 2-3-2H2V4zm10 2v15"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 2v20l16-10z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 3v18M17 3v18"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zm13 0q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zm13 0 6 6m0-6-6 6"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 4 17M3 4v6h6"/></symbol>
+    <symbol id="chip" viewBox="0 0 24 24"><path d="M3 2h16l2 3v17H3zM7 2v7h10V2M7 22v-8h10v8m-6-4v4"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <a class="brand" href="index.html"><svg><use href="#pad"/></svg> Registra</a>
+    <a class="back" href="jogos.html"><svg><use href="#back"/></svg>Fliperama<span> principal</span></a>
+    <nav aria-label="Sua coleção">
+      <button type="button" data-view="favoritos" aria-pressed="false"><svg><use href="#heart"/></svg>Favoritos <span id="hearts">0</span></button>
+      <button type="button" data-view="recentes" aria-pressed="false"><svg><use href="#time"/></svg>Recentes</button>
+    </nav>
+  </div></header>
+  <main>
+    <div class="wrap">
+      <section class="hero" aria-label="Fliperama Retrô">
+        <div class="hero-copy">
+          <h1>FLIPERAMA <em>RETRÔ</em></h1>
+          <button class="raise" id="random" disabled><svg><use href="#die"/></svg> Jogo surpresa</button>
+        </div>
+      </section>
+      <section id="acervo" aria-label="Seleção de jogos">
+        <div class="toolbar">
+          <div class="switch" role="group" aria-label="Origem">
+            <button data-view="jogos" aria-pressed="true"><svg><use href="#pad"/></svg>Jogar aqui</button>
+            <button data-view="sites" aria-pressed="false"><svg><use href="#book"/></svg>Catálogos externos</button>
+          </div>
+          <label class="search"><svg><use href="#glass"/></svg><input type="search" id="search" placeholder="Buscar jogo ou criador" aria-label="Buscar jogo, criador ou catálogo" maxlength="80" autocomplete="off"></label>
+        </div>
+        <div class="options">
+          <div id="systems" role="group" aria-label="Filtrar por plataforma"></div>
+          <label class="select" id="genres"><select id="genre" aria-label="Filtrar por gênero"><option value="">Todos os gêneros</option></select></label>
+          <span id="count" role="status"></span>
+        </div>
+        <div id="context" hidden><h2></h2><button id="reset">Ver todos</button></div>
+        <p id="external" class="notice" hidden>Estes catálogos abrem em outra aba. Os títulos são referências das páginas consultadas. A disponibilidade pode mudar.</p>
+        <div class="games" id="list"></div>
+        <div id="feedback" class="empty" role="status">Abrindo a coleção…</div>
+        <noscript>Ative o JavaScript para jogar.</noscript>
+        <button type="button" id="more" hidden></button>
+      </section>
+      <aside class="support">
+        <svg><use href="#heart"/></svg>
+        <div><h2>Apoie sempre quem cria os jogos</h2>
+        <p>Visite as páginas dos autores, compre as versões oficiais e divulgue os projetos que você curte.</p>
+        <div class="official"><a href="https://www.nintendo.com/pt-br/" rel="noopener noreferrer" target="_blank">Nintendo ↗</a>
+          <a href="https://www.pokemon.com/br" rel="noopener noreferrer" target="_blank">Pokémon ↗</a>
+          <a href="https://sonic.sega.jp/SonicChannel/" rel="noopener noreferrer" target="_blank">SEGA · Sonic ↗</a>
+          <a href="https://hh.gbdev.io/" rel="noopener noreferrer" target="_blank">Homebrew Hub ↗</a></div></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap"><a href="jogos.html">← Voltar ao Fliperama</a>
+    <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">Créditos e licenças</a>
+    <button id="report">Solicitar remoção</button>
+  </footer>
+  <dialog id="rights" aria-labelledby="rights-title">
+    <form method="dialog"><button class="square" aria-label="Fechar"><svg><use href="#close"/></svg></button></form>
+    <h2 id="rights-title">Solicitar remoção</h2>
+    <p>Se você é titular de direitos ou representa o criador, informe o título, o link no Registra e o motivo do pedido. Removemos o conteúdo a pedido do titular após verificar a solicitação.</p>
+    <p>O pedido fica público e exige uma conta no GitHub. Use apenas links públicos de autoria. Não anexe documentos pessoais.</p>
+    <a id="issue" class="raise" target="_blank" rel="noopener noreferrer">Abrir pedido no GitHub ↗</a>
+  </dialog>
+  <dialog id="player" aria-labelledby="title">
+    <div id="cabinet">
+    <div class="player-head">
+      <h2 id="title"></h2>
+      <button class="square" id="mute" aria-label="Ativar som"><svg><use href="#silent"/></svg></button>
+      <button class="square" id="hold" aria-label="Pausar"><svg><use href="#pause"/></svg></button>
+      <button class="square" id="again" aria-label="Reiniciar"><svg><use href="#restart"/></svg></button>
+      <button class="square" id="full" aria-label="Tela cheia"><svg><use href="#expand"/></svg></button>
+      <button class="square" id="leave" aria-label="Fechar jogo" autofocus><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="play-area">
+      <div class="screen">
+        <canvas width="160" height="144" id="lcd" aria-label="Tela do jogo" tabindex="0"></canvas>
+        <div class="veil" id="overlay"><strong id="message" role="status"></strong>
+          <button id="continue" class="raise" hidden>Continuar</button><button id="confirm" hidden>Reiniciar do início</button>
+        </div>
+      </div>
+      <div class="controller" aria-label="Controle virtual">
+        <div class="dpad" aria-label="Direcional">
+          <button data-btn="up" aria-label="Cima"></button><button data-btn="left" aria-label="Esquerda"></button>
+          <button data-btn="right" aria-label="Direita"></button><button data-btn="down" aria-label="Baixo"></button>
+        </div>
+        <div class="aux"><button data-btn="select">SELECT</button><button data-btn="start">START</button></div>
+        <div class="action"><button data-btn="B">B</button><button data-btn="A">A</button></div>
+      </div>
+    </div>
+    <div class="player-foot">
+      <p id="tip"></p>
+      <p class="keys"><kbd>↑↓←→</kbd> Mover <kbd>X</kbd> A <kbd>Z</kbd> B <kbd>Enter</kbd> Start <kbd>Shift</kbd> Select</p>
+      <div><span id="saved" role="status"></span><a id="author" target="_blank" rel="noopener noreferrer"></a></div>
+    </div>
+    </div>
+  </dialog>
+</body>
+</html>

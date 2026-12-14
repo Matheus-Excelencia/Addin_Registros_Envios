@@ -1,0 +1,423 @@
+REGISTRA • FLIPERAMA RETRÔ
+
+Apoie sempre quem criou os jogos. Os cartuchos abaixo foram preservados sem alterações. As ilustrações do catálogo são originais do Fliperama.
+
+Emulação • binjgb por Ben Smith
+https://github.com/binji/binjgb
+Copyright (c) 2016 Ben Smith
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Jersey 10 • The Soft Type Project Authors
+Licença SIL OFL incluída em OFL.txt.
+
+Fonte dos cartuchos • Homebrew Hub, gbdev
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Tobu Tobu Girl Deluxe • Tangram Games
+MIT + CC BY 4.0
+https://tangramgames.itch.io/tobu-tobu-girl-deluxe
+https://github.com/SimonLarsen/tobutobugirl-dx
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/tobutobugirldeluxe
+
+MIT License
+
+Copyright (c) 2017 Tangram Games
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Art, music, text and sounds © Tangram Games and potato-tan. CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Europa Rescue! • Bartek Biedrzycki
+CC BY-SA 4.0
+https://github.com/godai78/europa
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/europa-rescue
+
+© Bartek “godai” Biedrzycki / Gniazdo Światów
+https://creativecommons.org/licenses/by-sa/4.0/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Max Pirate Extra Boom • Lemmy Hawkins
+MIT
+https://github.com/MWehrstedt/MaxPirateExtra
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/maxpirateeb
+
+MIT License
+
+Copyright (c) 2024, 2025 Marcel Wehrstedt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Art and music credits as included in the game, including GibbonGL and Beatscribe.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Sushi Nights • Zalo
+MIT
+https://zalo.itch.io/sushi-nights
+https://github.com/Zal0/SushiNights
+Equipe do jogo • Zalo, Kirblue, Maikel Ortega e sergeeo
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/sushi-nights
+
+MIT License
+
+Copyright (c) 2021 Zalo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Squishy the Turtle • Cppchriscpp
+MIT
+https://github.com/potatolain/SquishyTheTurtle
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/squishy-the-turtle
+
+The MIT License (MIT)
+
+Copyright (c) 2015
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Rebound • DevEd
+MIT
+https://deved.itch.io/rebound
+https://github.com/DevEd2/ReboundGB/
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/rebound
+
+MIT License
+
+Copyright (c) 2021 DevEd
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PostBot • Tobias Rojahn
+MIT
+https://github.com/MasterIV/PostBot
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/postbot
+
+MIT License
+
+Copyright (c) 2018 Tobias Rojahn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Labirinth • Bartek Biedrzycki
+CC BY-SA 4.0
+https://godai78.itch.io/labirinth
+https://github.com/godai78/labirinth
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/labirinth
+
+© Bartek “godai” Biedrzycki / Gniazdo Światów
+https://creativecommons.org/licenses/by-sa/4.0/
+Jogo criado com GB Studio, de Chris Maltby (https://github.com/chrismaltby/gb-studio).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Flooder • Oliver Balfour
+MIT
+https://obalfour.itch.io/flooder
+https://github.com/Obalfour/Flooder
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/flooder
+
+MIT License
+
+Copyright (c) 2022 Obalfour
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CrossConnect • Quinn Painter
+MIT
+https://github.com/QuinnPainter/CrossConnect
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/crossconnect
+
+MIT License
+
+Copyright (c) 2022 Quinn Painter
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+JP • Graham Coulby
+MIT
+https://github.com/gcoulby/JP
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/jp
+
+Source Code URL: https://github.com/gcoulby/JP
+Developer URL: https://grahamcoulby.co.uk/
+
+Copyright 2021 Graham Coulby
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Domination • Graham Coulby
+MIT
+https://github.com/gcoulby/Domination
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/domination
+
+Source Code URL: https://github.com/gcoulby/Domination
+Developer URL: https://grahamcoulby.co.uk/
+
+Copyright 2021 Graham Coulby
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5 Mazes • godai
+CC BY-SA 4.0
+https://github.com/godai78/5-Mazes
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/5-mazes
+
+© Bartek “godai” Biedrzycki / Gniazdo Światów
+https://creativecommons.org/licenses/by-sa/4.0/
+
+
+* Game idea and GB Studio magic: godai.
+* Mazes generated with maze generating algorithm by Keesie Meijer.
+* Music tracks by AJ Booker.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Madpew’s Battlegrounds • madpew
+Unlicense
+https://madpew.itch.io/madpews-battleground
+https://github.com/madpew/hello-asm
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/madpews-battlegrounds
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org/>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Dawn Will Come • eishiya e equipe
+MIT + CC BY 4.0
+https://eishiya.itch.io/dawn-will-come
+https://github.com/eishiya/DawnWillCome
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/dawn-will-come
+
+The artwork and music are licenced under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Artwork © H0lyhandgrenade and eishiya
+
+Music © Kezia Salmon
+
+
+All of the code, including the scripts built in the IDE, are licenced under the MIT license.
+
+Original GBS engine code © 2020 Chris Maltby
+Dawn Will Come-specific code © 2021 eishiya
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Tobu Tobu Girl • Tangram Games
+MIT + CC BY 4.0
+https://tangramgames.itch.io/tobutobugirl
+https://github.com/SimonLarsen/tobutobugirl
+https://github.com/gbdev/database/tree/d345ef2a03a97ede6977c7130e7055e065afa87d/entries/tobutobugirl
+
+MIT License
+
+Copyright (c) 2017 Tangram Games
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Art, music, text and sounds © Tangram Games and potato-tan. CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/

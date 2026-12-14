@@ -288,3 +288,16 @@ h2 { margin-top: 11px; font-size: clamp(23px,2.4vw,32px); }
   .stage-expanded .quiz-panel h2 {font-size:22px;margin:6px 0}
   .stage-expanded .quiz-choices {margin:6px 0;grid-template-columns:1fr 1fr;}
 }
+@font-face { font-family:Jersey;src:url(../retro/jersey.ttf) format('truetype');font-display:swap }
+.arcade-welcome { display:flex;align-items:center;justify-content:space-between;gap:20px; }
+.retro-door { display:flex;flex-direction:column;justify-content:center;align-items:flex-start;flex:none;width:min(390px,42%);min-height:114px;background:#211545 linear-gradient(90deg,#160d3a 2%,#190e3fa3 42%,transparent 74%) center/cover;border-radius:12px;border:2px solid #65528d;box-shadow:0 4px #19152e;padding:13px 19px;text-decoration:none;position:relative;overflow:hidden;isolation:isolate; }
+.retro-door::before { content:'';position:absolute;inset:0;background:url(../retro/sala.webp) center/cover no-repeat;z-index:-1; }
+.retro-door b { color:#fff9dc;font:normal clamp(27px,3vw,38px)/1 Jersey,monospace;text-shadow:0 3px #7d306e; }
+.retro-door i { font-style:normal;color:#ffdf66; }
+.retro-door span { color:#72ffe0;font:bold 15px system-ui,sans-serif;margin-top:8px; }
+.retro-door:hover { border-color:#ba85ea;transform:translateY(-2px) }
+@media(max-width:700px) {
+ .arcade-welcome { display:block }
+ .retro-door {width:100%;min-height:88px;margin-bottom:21px;background-position:center}
+ .retro-door b {font-size:30px}
+}
