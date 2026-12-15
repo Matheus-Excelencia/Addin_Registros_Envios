@@ -56,23 +56,23 @@
       </section>
       <section id="acervo" aria-label="Seleção de jogos">
         <div class="toolbar">
-          <div class="switch" role="group" aria-label="Origem">
-            <button data-view="todos" aria-pressed="true"><svg><use href="#chip"/></svg>Jogos</button>
-            <button data-view="jogos" aria-pressed="false"><svg><use href="#pad"/></svg>Jogar aqui</button>
-            <button data-view="integrados" aria-pressed="false"><svg><use href="#monitor"/></svg>Integrados</button>
-            <button data-view="sites" aria-pressed="false"><svg><use href="#book"/></svg>Fontes</button>
+          <div id="context">
+            <h2><svg aria-hidden="true"><use href="#pad"/></svg><span id="collection-title">Jogos</span></h2>
+            <span id="count" role="status"></span>
+            <button id="reset" hidden>Ver todos</button>
           </div>
-          <label class="search"><svg><use href="#glass"/></svg><input type="search" id="search" placeholder="Buscar jogo ou criador" aria-label="Buscar jogo, criador ou catálogo" maxlength="80" autocomplete="off"></label>
+          <label class="search"><svg aria-hidden="true"><use href="#glass"/></svg><input type="search" id="search" placeholder="Buscar jogo ou criador" aria-label="Buscar jogo ou criador" maxlength="80" autocomplete="off"></label>
+          <div class="options">
+            <select id="system" aria-label="Filtrar por console"><option value="">Console</option></select>
+            <select id="source" aria-label="Filtrar por site"><option value="">Site</option></select>
+            <select id="sort" aria-label="Ordenar jogos"><option value="">Destaques</option><option value="az">A a Z</option><option value="sites">Mais sites</option></select>
+            <select id="genre" aria-label="Filtrar por gênero" hidden><option value="">Gênero</option></select>
+          </div>
+          <label class="in-page">
+            <input id="in-page" type="checkbox" role="switch" aria-controls="list" autocomplete="off" disabled>
+            Jogar sem sair da página
+          </label>
         </div>
-        <div class="options">
-          <select id="system" aria-label="Filtrar por console"><option value="">Todos os consoles</option></select>
-          <select id="source" aria-label="Filtrar por site"><option value="">Todos os sites</option></select>
-          <select id="sort" aria-label="Ordenar jogos"><option value="">Destaques</option><option value="az">A a Z</option><option value="sites">Mais sites</option></select>
-          <label class="select" id="genres" hidden><select id="genre" aria-label="Filtrar por gênero"><option value="">Todos os gêneros</option></select></label>
-          <span id="count" role="status"></span>
-        </div>
-        <div id="context" hidden><h2></h2><button id="reset">Ver todos</button></div>
-        <p id="external" class="notice" hidden>O índice reúne páginas públicas de jogos e pode cobrir apenas parte de cada site. Os nomes e as versões são agrupados automaticamente. Use os links abaixo para consultar as condições de cada fonte.</p>
         <p id="warning" role="status" hidden></p>
         <div class="games" id="list"></div>
         <div id="feedback" class="empty" role="status">Abrindo a coleção…</div>
@@ -92,11 +92,21 @@
           <a href="https://sonic.sega.jp/SonicChannel/" rel="noopener noreferrer" target="_blank">SEGA · Sonic ↗</a>
           <a href="https://hh.gbdev.io/" rel="noopener noreferrer" target="_blank">Homebrew Hub ↗</a></div></div>
       </aside>
+      <section id="catalogos" aria-labelledby="sources-title" tabindex="-1">
+        <div class="source-heading">
+          <h2 id="sources-title"><svg aria-hidden="true"><use href="#book"/></svg>Fontes e créditos</h2>
+          <a href="#acervo">Voltar aos jogos ↑</a>
+        </div>
+        <p class="notice">O índice pode cobrir apenas parte de cada site. Os nomes e as versões são agrupados automaticamente. Consulte os <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">créditos e licenças dos jogos locais</a> e as condições de cada fonte abaixo.</p>
+        <label class="search"><svg aria-hidden="true"><use href="#glass"/></svg><input type="search" id="source-search" placeholder="Buscar site" aria-label="Buscar site" maxlength="80" autocomplete="off"></label>
+        <div class="games catalogs" id="source-list"></div>
+        <p class="notice" id="source-feedback" role="status" hidden></p>
+      </section>
     </div>
   </main>
   <footer class="wrap"><a href="jogos.html">← Voltar ao Fliperama</a>
-    <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">Créditos e licenças</a>
-    <button id="rules">Regras e fontes</button>
+    <a href="#catalogos">Fontes e créditos</a>
+    <button id="rules">Regras</button>
     <button id="report">Solicitar remoção</button>
   </footer>
   <dialog id="chooser" aria-labelledby="choice-title">
@@ -140,12 +150,12 @@
   <dialog id="policy" aria-labelledby="policy-title">
     <form method="dialog"><button class="square" aria-label="Fechar regras"><svg><use href="#close"/></svg></button></form>
     <h2 id="policy-title">Regras e fontes</h2>
-    <p><b>Jogos no Registra.</b> Os jogos em “Jogar aqui” usam o emulador binjgb. Consulte os <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">créditos e as licenças</a> de cada obra. Favoritos, histórico e progresso ficam neste navegador.</p>
+    <p><b>Jogos no Registra.</b> Selecione Registra no filtro de site para encontrar os jogos locais. Eles usam o emulador binjgb. Consulte os <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">créditos e as licenças</a> de cada obra. Favoritos, histórico e progresso ficam neste navegador.</p>
     <p><b>Player integrado.</b> O jogo é executado pelo site escolhido dentro desta janela. Só carregamos o player após o seu clique. O provedor recebe dados da conexão, como endereço IP, e pode usar cookies, armazenamento e anúncios próprios. Controles e salvamentos dependem dele. Ao trocar de servidor ou fechar o jogo, você pode perder o progresso.</p>
     <p><b>Links externos.</b> O Registra organiza referências independentes. Cada site controla seu conteúdo, anúncios, cookies e salvamentos. Confira as condições do destino e use apenas jogos que você tem direito de acessar.</p>
     <p><b>Autoria.</b> Jogos, marcas e nomes pertencem aos respectivos titulares. As ilustrações do índice são próprias. Um link não indica parceria ou licença. Apoie os criadores pelos canais oficiais.</p>
     <p><b>Correções e retirada.</b> Titulares ou representantes podem pedir a remoção de um link ou jogo. Analisamos os pedidos e retiramos o material confirmado.</p>
-    <div class="choice-links"><button id="see-sources">Ver fontes e políticas</button><button id="policy-report">Solicitar remoção</button></div>
+    <div class="choice-links"><a id="see-sources" href="#catalogos">Ver fontes e políticas</a><button id="policy-report">Solicitar remoção</button></div>
   </dialog>
   <dialog id="rights" aria-labelledby="rights-title">
     <form method="dialog"><button class="square" aria-label="Fechar"><svg><use href="#close"/></svg></button></form>

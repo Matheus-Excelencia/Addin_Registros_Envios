@@ -47,7 +47,7 @@ const Acervo = (() => {
     const rank=g=>{const n=featured.indexOf(g.id.replace(/^ext-/,''));return n>=0?n:g.links.length?100:50;};
     return games.sort((a,b)=>rank(a)-rank(b));
   }
-  function select(games,{view='todos',query='',platform='',source='',genre='',likes=[],recent=[]}={}){
+  function select(games,{view='todos',query='',platform='',source='',genre='',inPage=false,likes=[],recent=[]}={}){
     const q=clean(query),order=view==='recentes'?recent:view==='favoritos'?likes:null;
     let candidates=games;
     if(order){
@@ -57,9 +57,10 @@ const Acervo = (() => {
     const match=e=>(!source||String(e[0])===source)&&(!platform||platform===e[2]);
     const result=candidates.filter(g=>{
       if(q&&!g.search.includes(q)&&!g.author.includes(q))return false;
-      if(view==='integrados')return g.integrated.some(match);
-      if(!g.links.length)return !source&&(!platform||platform===g.platform)&&(!genre||genre===g.genre);
-      return view!=='jogos'&&!genre&&(!source&&!platform||g.links.some(match));
+      if(!g.links.length)return view!=='integrados'&&(!source||source==='local')&&(!platform||platform===g.platform)&&(!genre||genre===g.genre);
+      if(view==='jogos'||source==='local'||genre)return false;
+      if(inPage||view==='integrados')return g.integrated.some(match);
+      return !source&&!platform||g.links.some(match);
     });
     if(q&&!order){
       const rank=g=>g.search===q?0:g.search.startsWith(q)?1:2;
