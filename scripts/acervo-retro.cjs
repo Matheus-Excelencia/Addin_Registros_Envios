@@ -35,6 +35,15 @@ function pack(data){
   for(const old of fs.readdirSync(dir)){
     if(/^bloco-\d+\.idx$/.test(old)&&!parts.includes('indices/'+old))fs.unlinkSync(path.join(dir,old));
   }
+  // Uma retirada também precisa excluir a referência ao player correspondente.
+  const playerFile=path.join(folder,'players.json');
+  if(fs.existsSync(playerFile)){
+    const players=JSON.parse(fs.readFileSync(playerFile,'utf8'));
+    const kept=Object.entries(players).filter(([url])=>urls.has(url));
+    if(kept.length!==Object.keys(players).length){
+      fs.writeFileSync(playerFile,JSON.stringify(Object.fromEntries(kept),null,2)+'\n');
+    }
+  }
   const index={parts,counts,titles:entries.length,links:urls.size};
   fs.writeFileSync(path.join(folder,'indice.json'),JSON.stringify(index,null,2)+'\n');
   return index;

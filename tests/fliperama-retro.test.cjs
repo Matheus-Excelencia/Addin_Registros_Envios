@@ -5,13 +5,14 @@ const {readFileSync, readdirSync} = require('node:fs');
 const {resolve} = require('node:path');
 const {gunzipSync} = require('node:zlib');
 const {createHash} = require('node:crypto');
-const {build, select, allowed, groups} = require('../public/retro/acervo.js');
+const {build, select, allowed, groups, embed} = require('../public/retro/acervo.js');
 const games = require('../public/retro/jogos.json');
 const catalogs = require('../public/retro/catalogos.json');
 const index = require('../public/retro/indice.json');
 const {read} = require('../scripts/acervo-retro.cjs');
 const rows = read();
-const collection = build(games,rows,catalogs);
+const ids = require('../public/retro/players.json');
+const collection = build(games,rows,catalogs,ids);
 const {machine, cartridge} = require('../public/retro/console.js');
 const binjgb = require('../public/retro/motor/binjgb.js');
 const root = resolve(__dirname, '../public/retro');
@@ -155,13 +156,18 @@ test('a manutenção pode retirar uma versão ou um título sem afetar os demais
   copyFileSync(resolve(root,'../../scripts/acervo-retro.cjs'),script);
   const run=(...args)=>execFileSync(process.execPath,[script,...args],{encoding:'utf8',stdio:'pipe'});
   const sample=resolve(tmp,'amostra.json');
+  const playerFile=resolve(tmp,'public/retro/players.json');
+  const rg=rows.sonicadvance[1].find(link=>link[0]===6)[1];
+  writeFileSync(playerFile,JSON.stringify({[rg]:ids[rg]}));
   const data={sonicadvance:rows.sonicadvance,sonicadvance2:rows.sonicadvance2};
   writeFileSync(sample,JSON.stringify(data));
   run('gerar',sample);
   const first=data.sonicadvance[1][0][1];
   run('retirar',first);
   assert.deepEqual(JSON.parse(run('exportar')).sonicadvance[1],data.sonicadvance[1].slice(1));
+  assert.equal(JSON.parse(readFileSync(playerFile,'utf8'))[rg],ids[rg]);
   run('retirar','ext-sonicadvance');
+  assert.deepEqual(JSON.parse(readFileSync(playerFile,'utf8')),{});
   assert.deepEqual(JSON.parse(run('exportar')),{sonicadvance2:data.sonicadvance2});
   assert.throws(()=>run('retirar','ausente'),/ausente/);
   writeFileSync(sample,JSON.stringify({a:rows.sonicadvance,b:rows.sonicadvance}));
@@ -217,4 +223,143 @@ test('Start abre o tabuleiro, A muda o placar e salvamentos repetidos preservam 
   advance(c,8);
   assert.equal(header(),scoreboard);
   c.dispose();
+});
+
+test('os integrados aceitam apenas rotas conhecidas e conservam os destinos externos',()=>{
+  const all=select(collection,{view:'integrados'});
+  const local=select(collection,{view:'jogos'});
+  assert.ok(all.length>0);
+  assert.ok(local.every(g=>!g.integrated.length));
+  const seen=new Set();
+  for(const g of all){
+    assert.ok(g.links.length&&g.integrated.length);
+    for(const link of g.integrated){
+      assert.ok(g.links.includes(link));
+      const src=new URL(embed(link,ids));
+      assert.equal(src.origin,new URL(link[1]).origin);
+      assert.ok(src.pathname.startsWith('/embed/'));
+      assert.ok(!src.search&&!src.hash);
+      if(link[0]===6)seen.add(link[1]);
+    }
+  }
+  assert.deepEqual([...seen].sort(),Object.keys(ids).sort());
+  const sonic=all.find(g=>g.id==='ext-sonicadvance');
+  assert.equal(groups(sonic.links).size,7);
+  assert.equal(groups(sonic.integrated).size,2);
+  const europe=sonic.integrated.find(e=>e[0]===6&&e[3]==='Europa');
+  assert.equal(embed(europe,ids),'https://www.retrogames.cc/embed/26884-sonic-advance-e-lightforce.html');
+  assert.equal(embed(europe,{}),null);
+  const opts={view:'integrados',query:'Sonic Advance',platform:'GBA'};
+  assert.equal(select(collection,{...opts,source:'6'})[0],sonic);
+  assert.deepEqual(select(collection,{...opts,source:'0'}),[]);
+  for(const name of ['mariokartsupercircuit','pokemonfirered']){
+    const g=all.find(g=>g.id==='ext-'+name);
+    assert.ok(g.integrated.some(e=>e[0]===4&&embed(e,ids).startsWith('https://retrogamesnexus.com/embed/games/')));
+  }
+});
+
+test('a integração recusa domínios estranhos, códigos inválidos, arquivos e URLs de redirecionamento',()=>{
+  const prefix='https://retrogamesnexus.com/games/';
+  for(const link of [null,[],[4,0],['4',prefix+'teste'],[3,prefix+'teste'],[4,'javascript:alert(1)'],
+    [4,'https://retrogamesnexus.com.evil.example/games/demo'],[4,'https://www.retrogames.cc/games/demo'],
+    [6,'https://www.retrogames.cc.evil.example/nes-games/test.html'],
+    [6,'https://www.retrogames.cc/nes-games/../demo.html'],
+    ...['','a/b','..','a.zip','a.gba','a?src=demo','a#demo','a%2ehtml','a\n','a\\b'].map(k=>[4,prefix+k])]){
+    assert.equal(embed(link,{[link?.[1]]:123}),null);
+  }
+  const page=Object.keys(ids)[0];
+  for(const code of [null,0,-3,'123',1.2,{},Number.MAX_SAFE_INTEGER+1,'1-foo/../../a']){
+    assert.equal(embed([6,page],{[page]:code}),null);
+  }
+  assert.equal(embed([6,page],Object.create({[page]:42})),null);
+  const html=text('../retro.html');
+  assert.ok(html.includes('frame-src https://retrogamesnexus.com/embed/games/ https://www.retrogames.cc/embed/;'));
+  assert.doesNotMatch(html,/<iframe|<link[^>]+(?:preconnect|prefetch)/i);
+});
+
+// Simula o ciclo de vida do diálogo sem executar código de terceiros nem fazer requisições.
+function remoteFixture(){
+  const listeners=new Map(), nodes=new Map(),started=[];
+  function element(){
+    const classes=new Set();
+    return {
+      classList:{add:v=>classes.add(v),remove:v=>classes.delete(v),contains:v=>classes.has(v)},
+      children:[],open:false,events:{},attrs:{},
+      showModal(){this.open=true;},close(){this.open=false;this.events.close?.();},
+      addEventListener(k,fn){this.events[k]=fn;},
+      setAttribute(k,value){this.attrs[k]=value;},
+      replaceChildren(...children){this.children=children;},
+      focus(){this.focused=true;}
+    };
+  }
+  const at=id=>{
+    if(!nodes.has(id))nodes.set(id,element());
+    return nodes.get(id);
+  };
+  const context={
+    Acervo:{embed,format:v=>v},setTimeout:fn=>{listeners.set('timeout',fn);return 1;},
+    clearTimeout:()=>listeners.delete('timeout'),
+    document:{getElementById:at,createElement:name=>{assert.equal(name,'iframe');return element();}},
+    window:{addEventListener:(k,fn)=>listeners.set(k,fn)}
+  };
+  const create=require('node:vm').runInNewContext(text('integrado.js')+'\ncreateRemote',context);
+  const player=create(id=>started.push(id));
+  const start=(game,entry)=>player.load(game,entry,catalogs[entry[0]],ids);
+  return {at,start,started,listeners,player};
+}
+test('o player só inicia por escolha do jogo, restringe permissões e encerra ao voltar',async()=>{
+  const {at,start,started,listeners,player}=remoteFixture();
+  const game=collection.find(g=>g.id==='ext-sonicadvance');
+  const entry=game.integrated.find(e=>e[0]===4);
+  const screen=at('remote-screen');
+  assert.equal(screen.children.length,0);
+  start(game,game.links.find(e=>e[0]===0));
+  start(game,[...entry]);
+  assert.equal(started.length,0);
+  start(game,entry);start(game,entry);
+  assert.deepEqual(started,[game.id]);
+  const [first]=screen.children;
+  assert.equal(first.src,embed(entry,ids));
+  assert.equal(first.attrs.sandbox,'allow-scripts allow-same-origin');
+  assert.equal(first.referrerPolicy,'no-referrer');
+  assert.equal(first.allowFullscreen,true);
+  assert.equal(at('remote-link').href,entry[1]);
+  assert.equal(at('remote-fallback').href,entry[1]);
+  assert.equal(at('remote-busy').hidden,false);
+  first.events.load();
+  assert.equal(at('remote-busy').hidden,true);
+  await at('remote-full').onclick();
+  assert.ok(at('remote').classList.contains('expanded'));
+  at('remote-exit').onclick();
+  assert.ok(!at('remote').classList.contains('expanded'));
+  at('remote-switch').onclick();
+  assert.equal(screen.children.length,0);
+  assert.ok(!at('remote').open);
+  assert.ok(!listeners.has('timeout'));
+  start(game,entry);
+  first.events.load();
+  assert.equal(at('remote-busy').hidden,false);
+  listeners.get('timeout')();
+  assert.match(at('remote-tip').textContent,/outro servidor/);
+  listeners.get('pagehide')();
+  assert.equal(screen.children.length,0);
+  player.stop();
+});
+test('se um servidor falhar, mantém o acesso à página e permite fechar ou escolher outra opção',()=>{
+  const {at,start}=remoteFixture();
+  const game=collection.find(g=>g.id==='ext-mariokartsupercircuit');
+  const entry=game.integrated[0];
+  let external=0;
+  at('mode-out').click=()=>external++;
+  at('chooser').showModal();
+  start(game,entry);
+  at('remote-screen').children[0].events.error();
+  assert.equal(at('remote-busy').hidden,true);
+  assert.equal(at('remote-fallback').href,entry[1]);
+  at('remote-switch').onclick();
+  assert.equal(external,1);
+  assert.equal(at('chooser').open,true);
+  start(game,entry);at('remote-close').onclick();
+  assert.equal(at('chooser').open,false);
+  assert.equal(at('remote-screen').children.length,0);
 });

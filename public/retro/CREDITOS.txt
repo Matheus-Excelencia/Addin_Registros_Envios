@@ -3,7 +3,12 @@ REGISTRA • FLIPERAMA RETRÔ
 Apoie sempre quem criou os jogos. Os cartuchos abaixo foram preservados sem alterações. As ilustrações do catálogo são originais do Fliperama.
 
 Índice de páginas externas
-Na aba Fontes você encontra os sites consultados, a cobertura do índice e os links para suas políticas e contatos. Os jogos externos são abertos em páginas mantidas por terceiros. Os créditos das obras e de suas diferentes edições devem ser consultados nessas páginas e nos canais oficiais dos autores. Nomes e marcas pertencem aos respectivos titulares. Os cenários temáticos do índice são ilustrativos. Use “Informar problema” no cartão do jogo para pedir correção ou retirada.
+Na aba Fontes você encontra os sites consultados, a cobertura do índice e os links para suas políticas e contatos. Os jogos externos abrem em uma nova aba ou no player integrado de terceiros, quando disponível. Os créditos das obras e de suas diferentes edições devem ser consultados nessas páginas e nos canais oficiais dos autores. Nomes e marcas pertencem aos respectivos titulares. Os cenários temáticos do índice são ilustrativos. Use “Informar problema” no cartão do jogo para pedir correção ou retirada.
+
+Players integrados
+Retro Games Nexus • https://retrogamesnexus.com/terms-of-service
+RetroGames.cc • https://www.retrogames.cc/privacy-policy
+Os próprios provedores fornecem as janelas de jogo, os controles e os recursos de salvamento. A oferta de incorporação não atesta autorização dos titulares sobre cada título. Respeite as condições de uso de cada obra e apoie as versões oficiais.
 
 Emulação • binjgb por Ben Smith
 https://github.com/binji/binjgb

@@ -328,3 +328,90 @@ kbd{font:600 13px/1.25 monospace;color:white;background:#393155;border:1px solid
  .server-name strong{font-size:19px}
  .server .server-mark{display:none}
 }
+
+/* Players de terceiros, carregados somente após a escolha do servidor. */
+.has-player .go{color:#231739;background:var(--mint);border-color:#9fffec;box-shadow:inset 0 -3px #2bb6ae}
+.has-player .sub{color:var(--mint)}
+.modes,.modes button,.play-now,.remote-foot,.remote-foot a,#third-notice button{display:flex;align-items:center}
+.modes{background:#100e20;border:1px solid var(--line);border-radius:10px;margin:15px 0 11px;padding:4px;gap:4px}
+.modes button{min-width:0;flex:1;justify-content:center;gap:8px;min-height:44px;border:1px solid transparent;border-radius:7px;color:var(--dim);font-weight:650;font-size:14px}
+.modes button svg{width:17px;height:17px}
+.modes button span{font:20px/1 var(--pixel);padding:1px 6px 2px;background:#131029;border-radius:5px}
+.modes button[aria-pressed=true]{color:var(--mint);background:#342957;border-color:#5c4d80}
+.modes button:hover{color:white}
+#third-notice{font-size:13px;line-height:1.55;margin:13px 0 0}
+#third-notice button{display:inline;color:var(--mint);font-weight:650;text-decoration:underline;text-underline-offset:2px}
+.playable .server{text-align:left}
+.playable:has(button:hover){border-color:var(--mint);background:#222d43}
+.playable .server-name{margin-right:auto}
+.play-now{flex:none;gap:5px;border-radius:6px;box-shadow:inset 0 -3px #249e98;color:#1b1330;background:var(--mint);font:normal 22px/1 var(--pixel);padding:7px 11px 9px}
+.play-now svg{width:14px;height:14px;margin:0;color:inherit}
+.playable .server:hover .play-now{background:#a4ffe9}
+#remote{width:min(96vw,1050px,calc((100dvh - 128px) * 1.64));min-width:min(96vw,500px);max-height:98dvh;overscroll-behavior:contain}
+#remote .player-head{background:linear-gradient(100deg,#362355,#201d37)}
+.remote-info{min-width:0;flex:1;padding-inline:4px}
+#remote-host{display:block;color:var(--mint);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+#remote-close{color:var(--pink)}
+#remote-stage{position:relative;aspect-ratio:1.64;max-height:calc(98dvh - 132px);min-height:150px;background:#09061b}
+#remote-screen,#remote-busy{position:absolute;inset:0}
+#remote-screen iframe{display:block;border:none;width:100%;height:100%;background:#09061b}
+#remote-busy{display:grid;place-content:center;justify-items:center;gap:14px;pointer-events:none;color:var(--dim);background:#100d24}
+#remote-busy strong{font:normal 23px/1.2 var(--pixel)}
+#remote-busy span{width:15px;height:15px;background:var(--mint);box-shadow:21px 0 var(--pink),-21px 0 var(--lemon);animation:connect 1s steps(5) infinite alternate}
+@keyframes connect{to{transform:translateY(-8px);opacity:.45}}
+#remote-exit{display:none;position:absolute;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));background:#17142fc2;color:white;opacity:.55}
+#remote-exit:hover,#remote-exit:focus-visible{opacity:1}
+#remote-stage:fullscreen,#remote.expanded #remote-stage{width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto}
+#remote-stage:fullscreen #remote-exit,#remote.expanded #remote-exit{display:flex}
+#remote.expanded{width:100vw;height:100dvh;max-height:none;border:none;border-radius:0}
+#remote.expanded .player-head,#remote.expanded .remote-foot{display:none}
+.remote-foot{justify-content:space-between;flex-wrap:wrap;padding:13px 16px;gap:8px 16px;font-size:13px;color:var(--dim)}
+#remote-tip{flex:1}
+.remote-foot a,.remote-foot button{font-weight:650;color:var(--mint);min-height:26px;gap:5px}
+.remote-foot svg{width:15px;height:15px}
+.remote-foot a:hover,.remote-foot button:hover{color:var(--lemon)}
+@media(max-width:980px){
+ .toolbar .switch{gap:14px}
+ .toolbar .switch button{font-size:24px;gap:6px}
+ .toolbar .switch button svg{width:18px}
+ .toolbar .search{max-width:32%}
+}
+@media(max-width:760px){
+ .toolbar .search{max-width:100%}
+ .toolbar .switch{gap:6px}
+ .toolbar .switch button{font-size:clamp(19px,5vw,24px)}
+ #remote-tip{flex-basis:100%}
+ .remote-foot{padding:10px 12px;gap:5px 12px}
+}
+@media(max-width:540px){
+ .toolbar .switch button svg{display:none}
+ .modes button{font-size:13px;gap:5px}
+ .modes button:first-child{flex:1.28}
+ .modes button svg{display:none}
+ .play-now{font-size:19px;padding:7px 9px 9px;gap:3px}
+ .play-now svg{width:11px}
+ .playable .server-mark{display:none}
+ #remote{width:100%;border-radius:10px}
+ #remote .player-head{gap:5px;padding:8px}
+ #remote-back,.remote-foot #remote-tip{display:none}
+ #remote-stage{aspect-ratio:1;max-height:calc(98dvh - 115px)}
+ .remote-info h2{font-size:21px}
+}
+@media(max-width:370px){
+ .toolbar .switch button{font-size:18px}
+ .modes button{font-size:12px;gap:4px}
+ .playable:has(select) .server{gap:3px}
+ .playable .server-name strong{overflow-wrap:anywhere}
+ .play-now{padding-inline:6px}
+ .play-now svg{display:none}
+ .cart .go{width:28px;height:30px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #remote{width:min(100%,980px);border-radius:0;max-height:100dvh}
+ #remote .player-head{padding:4px 8px}
+ #remote .player-head h2{font-size:21px}
+ #remote-host{margin-top:0}
+ #remote-stage{height:calc(100dvh - 51px);max-height:none;aspect-ratio:auto}
+ #remote-back{display:flex}
+ #remote .remote-foot{display:none}
+}
