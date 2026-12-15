@@ -74,6 +74,8 @@ Candidatas, não instaladas: TypeScript, Vite, React (avaliar migração increme
 | STD-004 / SUP-017 | P1 | Modelos E-mail/SMS, atividades, produtividade, qualidade e atendimento; importar/exportar somente configuração | STD-003 | JSON versionado validado, sem dados reais, revisão de destino antes de publicar |
 | STD-005 | P0 | Studio: edição e publicação exclusivas do Backoffice autenticado pela Microsoft, com autorização administrativa real; não tratar esconder botão ou proteção de aba como segurança | STD-003 | Usuário sem autorização não publica alteração; se workbook não oferecer controle confiável, bloquear publicação compartilhada até decisão de arquitetura |
 
+| STD-006 | P1 | Personalização opcional por workbook de Rotinas e Agenda compartilhadas e pessoais; configuração de carteiras, atividades, recorrência, horários, lembretes, permissões e vínculos a formulários | STD-003, STD-005 | Ativar/desativar por arquivo; somente Backoffice autorizado edita rotinas compartilhadas; revisar contrato de identidade e acesso antes de habilitar |
+
 ## 6. Suplemento operacional
 
 | ID | Prioridade | Requisito | Dependência | Teste / aceite |
@@ -91,6 +93,8 @@ Candidatas, não instaladas: TypeScript, Vite, React (avaliar migração increme
 | SUP-016 | P1 | Histórico de configuração e alterações de registros quando permitido; sem alegar trilha inviolável em Excel | STD-003 | Identidade/versão/data, acesso autorizado, retenção a definir |
 | SUP-018 | P2 | Tutorial inicial descartável e reabrível | SUP-001 | Uma vez conforme preferência, acessibilidade |
 | SUP-020 | P0 | Diagnóstico de gravação incompleta e recuperação assistida, sem rollback destrutivo automático | REV-002 | Simular falha parcial, reconciliar ID, confirmar recuperação |
+
+| SUP-024 | P1 | Agenda diária compartilhada e pessoal, cadastro pessoal, recorrência, lembretes locais, conclusão individual ou coletiva configurável e atalhos para formulários | STD-006, REV-001, SUP-001, REV-002 | Isolamento por conta e workbook; ocorrência única, estados pendente/concluída, recorrência e fuso; abrir formulário sem disparar comunicação nem gravar automaticamente |
 
 ## 7. Histórico e Dashboard
 
@@ -124,6 +128,8 @@ Candidatas, não instaladas: TypeScript, Vite, React (avaliar migração increme
 | WEB-013 | P1 | Acessibilidade e responsividade | REV-005 | Teclado, leitores de tela, contraste e mobile |
 | WEB-014 | P2 | Comparativo de versões | WEB-006 | Diferenciar recursos disponíveis e planejados |
 
+| WEB-015 | P1 | Preservar Fliperama e Fliperama Retrô existentes na Alpha 3.0; integração controlada das alterações da main e regressões do catálogo, jogos, players, créditos e retirada | ARC-005, WEB-001, REV-007 | Conciliar arquivos/dependências/CI sem perda funcional; validar isolamento do suplemento, origens externas, licenças, privacidade e compatibilidade; separação futura mediante autorização |
+
 INFRA-002 (P0): verificar termos de uso comercial/corporativo do plano de hospedagem e alternativa gratuita autorizada. Subdomínio gratuito não implica direito de uso corporativo. Não assumir disponibilidade de registra.vercel.app, não contratar plano, não remover domínio antigo. Se custo zero e conformidade não forem conciliáveis, bloquear migração e apresentar opções ao responsável; preservar produção sem promover nova versão. WEB-012 (admin web autenticado), Graph/OneDrive externo e IA ficam fora desta aprovação.
 
 ## 9. Sequência de execução e versionamento proposto
@@ -133,10 +139,10 @@ INFRA-002 (P0): verificar termos de uso comercial/corporativo do plano de hosped
 | F0 | planejamento | Inventário, ADRs, matriz e branch proposta feat/registra-3-foundation | Aprovação específica de início; nenhum código agora |
 | F1 | 3.0.0-alpha.1 | ARC-001..005, REV-004..008, INFRA-002 e prova de compatibilidade | CI de base, rollback e hospedagem avaliados |
 | F2 | 3.0.0-alpha.2 | MAP-001..003, REV-002/003 | Leitura segura e gravação controlada em fixtures |
-| F3 | 3.0.0-alpha.3 | Studio STD-001..005, SUP-002/003/019 | Schema, autorização e legado aprovados |
-| F4 | 3.0.0-alpha.4 | Suplemento, Histórico, Dashboard, preferências e recuperação; SUP-021..023 | Gates F2/F3; regressões Alpha 2 |
-| F5 | 3.0.0-alpha.5 | Web, demo e INFRA-001 em ambiente isolado | Hospedagem conforme, domínio disponível ou alternativa aprovada, SSO validável |
-| F6 | 3.0.0-beta.1 | Homologação integrada, desempenho, acessibilidade e segurança | P0/P1 concluídos; P2 entregues ou faseamento aprovado |
+| F3 | 3.0.0-alpha.3 | Studio STD-001..006, SUP-002/003/019 | Schema, autorização e legado aprovados |
+| F4 | 3.0.0-alpha.4 | Suplemento, Histórico, Dashboard, preferências e recuperação; SUP-021..024 | Gates F2/F3; regressões Alpha 2 |
+| F5 | 3.0.0-alpha.5 | Web, demo, INFRA-001 e preservação Fliperama WEB-015 em ambiente isolado | Hospedagem conforme, domínio disponível ou alternativa aprovada, SSO validável |
+| F6 | 3.0.0-beta.1 | Homologação integrada, desempenho, acessibilidade, segurança, agenda e Fliperama | P0/P1 concluídos; P2 entregues ou faseamento aprovado |
 | F7 | 3.0.0-rc.1 | Candidato imutável, documentação, backup, rollback e aceite | Aprovação operacional e publicação controlada separadas |
 | F8 | 3.0.0 | Versão estável Registra 3.0 | CI, Vercel/host autorizado, Excel Web e documentação aprovados |
 
@@ -250,3 +256,6 @@ Base 6732594, CI 47114360094: 266/266. Revalidação por duas observações limi
 
 ## MAP-003 incremento 03 — 15/12/2026
 Revisão explícita de vínculos e demonstração local com cenários fictícios. Base 280/280. [Detalhes e roteiro](motor-planilhas/F2-MAP-003-PLANO.md). CI e homologação visual devem ser confirmados; sem persistência, escrita, F3/F4 ou publicação.
+
+## 27. Ampliação de escopo aprovada — 15/12/2026
+Rotinas e Agenda (STD-006/SUP-024) e preservação do Fliperama/Fliperama Retrô (WEB-015): planejamento aprovado, implementação não iniciada. [Requisitos, critérios e faseamento](ROADMAP-AGENDA-FLIPERAMA.md). Não altera ordem de execução F2: MAP-003 incremento 03 com CI 49533042658, 289/289 aprovados, homologação visual pendente. MAP-001/MAP-002 integral no Excel real pendentes. Sem antecipar F3/F4/F5/F6, sem merge, deploy, dependências, serviços ou alterações funcionais. Main observada no início desta atualização documental: d9c89d5624ca3c92e7b35b622ae03d9cea1b400a.
