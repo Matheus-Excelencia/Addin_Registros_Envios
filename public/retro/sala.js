@@ -5,6 +5,7 @@
   const quantity=(n,s)=>count(n)+' '+s+(n===1?'':'s');
   const state={view:'todos',query:'',genre:'',platform:'',source:'',likes:Acervo.read('favoritos'),recent:Acervo.read('recentes')};
   const pageSize=24;
+  let playerIds={};
   let games=[],sites=[],local=[],index,results=[],page=1,chosen,partial=false;
   const node=(tag,cls,value)=>{
     const el=document.createElement(tag);
@@ -27,7 +28,7 @@
     Acervo.write('recentes',state.recent);
     if(state.view==='recentes')render();
   }
-  const play=createPlayer(remember);
+  const play=createPlayer(remember),remote=createRemote(remember);
   // Ilustrações temáticas próprias. A página do provedor é aberta apenas por um clique.
   const scenes=[
     [/kart|carting/,14],[/sonicadvance[23]|sonicrush/,3],[/sonic/,0],
@@ -80,17 +81,20 @@
     const title=node('strong','name',g.title);title.title=g.title;
     const badge=node('span','badge '+(outside?'online':'local'));
     const sub=node('span','sub');
+    const integrated=Acervo.groups(g.integrated,'',state.platform).size;
     if(outside){
-      const providers=Acervo.groups(g.links,'',state.platform);
+      const providers=Acervo.groups(state.view==='integrados'?g.integrated:g.links,'',state.platform);
       const visible=[...providers.values()].flat();
       badge.textContent=state.platform?Acervo.format(state.platform):describe(visible);
-      sub.textContent=quantity(providers.size,'site')+' para jogar';
+      if(integrated&&badge.textContent==='Externo')badge.textContent='Online';
+      sub.textContent=integrated?'Integrado · '+quantity(integrated,'site'):quantity(providers.size,'site')+' para jogar';
+      if(integrated)article.classList.add('has-player');
     }else{
       badge.textContent=Acervo.format(g.platform);
       sub.textContent=state.view==='jogos'?g.genre+' · '+g.creator:'Jogar aqui · '+g.genre;
     }
     cover.append(badge);
-    const go=node('span','go');go.append(icon(outside?'link':'play'));
+    const go=node('span','go');go.append(icon(outside&&!integrated?'link':'play'));
     line.append(title,sub);copy.append(line,go);open.append(cover,copy);
     const toggle=node('button','like');toggle.append(icon('heart'));heartState(toggle,g);
     toggle.onclick=()=>{
@@ -119,20 +123,32 @@
     if(g)url.searchParams.set('jogo',g.id.replace(/^ext-/,''));
     return url.href;
   }
-  function provider(g,id,options){
+  function provider(g,id,options,inside,selected){
     const site=sites[id],row=node('div','provider');
-    const a=external('',options[0][1]);
+    const a=inside?node('button'):external('',options[0][1]);
+    if(inside){
+      row.classList.add('playable');
+      const start=node('span','play-now','Jogar');
+      start.prepend(icon('play'));
+      a.append(start);
+    }
     const mark=node('span','server-mark', ['GB','CU','GP','CZ','RN','PS','RG','EX','IT'][id]);
     const name=node('span','server-name'),host=node('small');
     name.append(node('strong','',site.name),host);
     a.prepend(mark,name);a.className='server server-'+id;
     const update=entry=>{
-      a.href=entry[1];
+      if(inside){
+        a.onclick=()=>remote.load(g,entry,site,playerIds);
+        a.setAttribute('aria-label','Jogar '+g.title+' via '+site.name+' no Registra');
+      }else{
+        a.href=entry[1];
+        a.onclick=()=>remember(g.id);
+        a.setAttribute('aria-label','Abrir '+g.title+' em '+site.name+' (nova aba)');
+      }
       host.textContent=new URL(entry[1]).hostname.replace(/^www\./,'')+(options.length===1&&entry[3]?' · '+entry[3]:'');
-      a.setAttribute('aria-label','Abrir '+g.title+' em '+site.name+' (nova aba)');
     };
-    update(options[0]);
-    a.onclick=()=>remember(g.id);
+    const initial=Math.max(0,options.findIndex(entry=>entry[1]===selected.get(id)));
+    update(options[initial]);
     row.append(a);
     if(options.length>1){
       const versions=node('select');
@@ -143,22 +159,43 @@
         const ordinal=(n.get(label)||0)+1;n.set(label,ordinal);
         versions.add(new Option(label+(ordinal>1?' ('+ordinal+')':''),i));
       }
-      versions.onchange=()=>update(options[Number(versions.value)]);
+      versions.selectedIndex=initial;
+      versions.onchange=()=>{
+        const entry=options[versions.selectedIndex];
+        selected.set(id,entry[1]);
+        update(entry);
+      };
       row.append(versions);
     }
     return row;
   }
   function choose(g,deep=false){
     chosen=g;
-    const groups=Acervo.groups(g.links,'',deep?'':state.platform);
+    const platform=deep?'':state.platform;
+    const groups=Acervo.groups(g.links,'',platform);
+    const players=Acervo.groups(g.integrated,'',platform);
     const links=[...groups.values()].flat();
     $('choice-art').replaceChildren(art(g));
     $('choice-title').textContent=g.title;
     $('choice-system').textContent=describe(links);
     $('site-total').textContent=quantity(groups.size,'site');
-    const entries=[...groups];
-    if(state.source)entries.sort(([a],[b])=>Number(String(b)===state.source)-Number(String(a)===state.source));
-    $('destinations').replaceChildren(...entries.map(([id,options])=>provider(g,id,options)));
+    $('modes').hidden=!players.size;
+    $('in-count').textContent=players.size;
+    $('out-count').textContent=groups.size;
+    const selected=new Map();
+    function switchMode(inside){
+      $('mode-in').setAttribute('aria-pressed',String(inside));
+      $('mode-out').setAttribute('aria-pressed',String(!inside));
+      $('choice-hint').textContent=inside?'Escolha o servidor para jogar nesta janela.':'Escolha um site para abrir o jogo em outra aba.';
+      $('third-notice').hidden=!inside;
+      const entries=[...(inside?players:groups)];
+      const preferred=state.source||(inside?'4':'');
+      if(preferred)entries.sort(([a],[b])=>Number(String(b)===preferred)-Number(String(a)===preferred));
+      $('destinations').replaceChildren(...entries.map(([id,options])=>provider(g,id,options,inside,selected)));
+    }
+    $('mode-in').onclick=()=>switchMode(true);
+    $('mode-out').onclick=()=>switchMode(false);
+    switchMode(!!players.size&&(deep||!state.source||players.has(Number(state.source))));
     const official=support(g);
     $('creator-link').hidden=!official;
     if(official){$('creator-link').textContent=official[0]+' oficial ↗';$('creator-link').href=official[1];}
@@ -167,12 +204,13 @@
     if(!deep)history.pushState({choice:g.id},'',gameUrl(g));
   }
   $('chooser').addEventListener('close',()=>{
+    remote.stop();
     if(!new URL(location.href).searchParams.has('jogo'))return;
     if(history.state?.choice)history.back();else history.replaceState(null,'',gameUrl());
   });
   function fromUrl(){
     const id=new URL(location.href).searchParams.get('jogo');
-    if(!id){if($('chooser').open)$('chooser').close();return;}
+    if(!id){remote.stop();if($('chooser').open)$('chooser').close();return;}
     const g=games.find(x=>x.id==='ext-'+id);
     if(g&&!$('chooser').open)choose(g,true);
     else if(!g&&!partial)warn('Este título saiu do índice ou o link mudou.');
@@ -191,8 +229,8 @@
   }
   $('report').onclick=$('policy-report').onclick=()=>report();
   $('flag').onclick=()=>report(chosen);
-  $('rules').onclick=()=>$('policy').showModal();
-  $('see-sources').onclick=()=>{$('policy').close();select('sites');};
+  $('rules').onclick=$('more-info').onclick=()=>$('policy').showModal();
+  $('see-sources').onclick=()=>{$('policy').close();$('chooser').close();select('sites');};
   function warn(text){
     $('warning').hidden=false;$('warning').textContent=text;
   }
@@ -208,7 +246,7 @@
     results=isSites?sites.filter(s=>Acervo.clean(s.name).includes(Acervo.clean(state.query))):Acervo.select(games,state);
     if(!isSites&&$('sort').value==='az')results.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
     if(!isSites&&$('sort').value==='sites'){
-      for(const g of results)g.sources=Acervo.groups(g.links,'',state.platform).size;
+      for(const g of results)g.sources=Acervo.groups(state.view==='integrados'?g.integrated:g.links,'',state.platform).size;
       results.sort((a,b)=>b.sources-a.sources);
     }
     $('list').classList.toggle('catalogs',isSites);
@@ -228,6 +266,11 @@
   function select(view,source='',scroll=true){
     Object.assign(state,{view,query:'',platform:'',genre:'',source});
     const isSites=view==='sites',inside=view==='jogos';
+    const integrated=view==='integrados';
+    $('source').options.length=1;
+    for(const [i,s] of sites.entries()){
+      if(!integrated||playerSources.has(i))$('source').add(new Option(s.name,String(i)));
+    }
     $('genre').value='';$('source').value=source;$('sort').value='';$('search').value='';
     $('search').placeholder=isSites?'Buscar site':'Buscar jogo ou criador';
     $('context').hidden=!['favoritos','recentes'].includes(view);
@@ -235,16 +278,21 @@
     $('genres').hidden=!inside;$('source').hidden=isSites||inside;
     $('sort').hidden=isSites||inside||!$('context').hidden;
     $('system').hidden=isSites;$('system').options.length=1;
-    const systemsInView=inside?['GB','GBC']:platforms;
+    const systemsInView=inside?['GB','GBC']:integrated?platforms.filter(c=>playerSystems.has(c)):platforms;
     for(const code of systemsInView)$('system').add(new Option(Acervo.format(code),code));
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
     render();
-    if(scroll)$('acervo').scrollIntoView();
+    if(scroll){
+      if(location.hash&&!location.search)history.replaceState(null,'',location.pathname);
+      $('acervo').scrollIntoView();
+    }
   }
-  const platforms=[];
+  const platforms=[],playerSources=new Set(),playerSystems=new Set();
   function turn(n){showPage(n);$('acervo').scrollIntoView();}
   function setup(){
-    for(const [i,s] of sites.entries())$('source').add(new Option(s.name,String(i)));
+    for(const g of games)for(const [id,,platform] of g.integrated){
+      playerSources.add(id);playerSystems.add(platform);
+    }
     for(const genre of [...new Set(local.map(g=>g.genre))].sort())$('genre').add(new Option(genre,genre));
     const codes=new Set(local.map(g=>g.platform));
     for(const g of games)for(const link of g.links)if(link[2])codes.add(link[2]);
@@ -268,7 +316,8 @@
       const g=pool[i];
       if(g.links.length)choose(g);else play(g);
     };
-    select(location.hash==='#catalogos'?'sites':'todos','',false);
+    const initial=location.hash==='#catalogos'?'sites':location.hash==='#integrados'?'integrados':'todos';
+    select(initial,'',false);
     fromUrl();
   }
   async function fetchData(path){
@@ -291,10 +340,12 @@
     return rows;
   }
   async function boot(){
-    const [here,outside]=await Promise.allSettled([json('jogos.json'),loadOutside()]);
+    const [here,outside,players]=await Promise.allSettled([json('jogos.json'),loadOutside(),json('players.json')]);
+    if(players.status==='fulfilled')playerIds=players.value;
+    else warn('Alguns servidores integrados não carregaram. Você ainda pode abrir os sites em outra aba.');
     if(here.status==='fulfilled')local=here.value;
     if(outside.status==='rejected'){partial=true;sites=[];}
-    games=Acervo.build(local,outside.value||{},sites);
+    games=Acervo.build(local,outside.value||{},sites,playerIds);
     if(!games.length)throw Error('Acervo indisponível');
     if(!partial&&here.status==='fulfilled'){
       const ids=new Set(games.map(g=>g.id));

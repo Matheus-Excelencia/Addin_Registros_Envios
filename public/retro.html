@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="frame-src https://retrogamesnexus.com/embed/games/ https://www.retrogames.cc/embed/; object-src 'none'; base-uri 'self'">
   <meta name="theme-color" content="#100e24">
   <meta name="description" content="Encontre jogos retrô, escolha um site para jogar ou abra os jogos independentes de Game Boy e Game Boy Color no Registra.">
   <title>Fliperama Retrô | Registra</title>
@@ -13,6 +14,7 @@
   <script defer src="retro/console.js"></script>
   <script defer src="retro/partida.js"></script>
   <script defer src="retro/acervo.js"></script>
+  <script defer src="retro/integrado.js"></script>
   <script defer src="retro/sala.js"></script>
 </head>
 <body>
@@ -20,6 +22,8 @@
     <symbol id="pad" viewBox="0 0 32 24"><path fill="currentColor" stroke="none" d="M5 2h22v2h2v4h2v12h-2v2h-6v-2h-2v-3H11v3H9v2H3v-2H1V8h2V4h2z"/><path stroke="#19142d" stroke-width="2.6" d="M9 6v9m-4.5-4.5h9"/><path stroke="#19142d" stroke-width="3.4" d="M20 12h3m1-4h3"/></symbol>
     <symbol id="heart" viewBox="0 0 24 24"><path d="M3 5h2V3h5v2h4V3h5v2h2v8h-2v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5v-2H3z"/></symbol>
     <symbol id="time" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 4 17M3 4v6h6m3-4v6l4 2"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><path d="M2 4h20v14H2zM9 21h6M12 18v3"/><path d="M10 8v6l5-3z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="reduce" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></symbol>
     <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
     <symbol id="die" viewBox="0 0 24 24"><path d="M4 2h16v2h2v16h-2v2H4v-2H2V4h2z"/><path stroke-width="3" d="M6 7h2m8 0h2m-7 5h2m-7 5h2m8 0h2"/></symbol>
     <symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
@@ -55,6 +59,7 @@
           <div class="switch" role="group" aria-label="Origem">
             <button data-view="todos" aria-pressed="true"><svg><use href="#chip"/></svg>Jogos</button>
             <button data-view="jogos" aria-pressed="false"><svg><use href="#pad"/></svg>Jogar aqui</button>
+            <button data-view="integrados" aria-pressed="false"><svg><use href="#monitor"/></svg>Integrados</button>
             <button data-view="sites" aria-pressed="false"><svg><use href="#book"/></svg>Fontes</button>
           </div>
           <label class="search"><svg><use href="#glass"/></svg><input type="search" id="search" placeholder="Buscar jogo ou criador" aria-label="Buscar jogo, criador ou catálogo" maxlength="80" autocomplete="off"></label>
@@ -102,16 +107,41 @@
     </div>
     <div class="choice-copy">
       <h3>Onde jogar? <span id="site-total"></span></h3>
-      <p>Escolha um site para abrir a página do jogo em outra aba. A disponibilidade depende de cada site.</p>
+      <div class="modes" id="modes" role="group" aria-label="Como abrir o jogo" hidden>
+        <button id="mode-in" aria-pressed="false"><svg><use href="#monitor"/></svg>Player integrado<span id="in-count"></span></button>
+        <button id="mode-out" aria-pressed="false"><svg><use href="#link"/></svg>Nova aba<span id="out-count"></span></button>
+      </div>
+      <p id="choice-hint"></p>
       <div id="destinations"></div>
+      <p id="third-notice" hidden>Ao jogar, você se conecta ao site escolhido. Ele pode usar cookies e controla o progresso. Jogue apenas se tiver direito de acesso. <button id="more-info">Saiba mais</button></p>
       <div class="choice-links"><a id="creator-link" target="_blank" rel="noopener noreferrer" hidden></a>
         <button id="share">Copiar link</button><button id="flag">Informar problema</button></div>
+    </div>
+  </dialog>
+  <dialog id="remote" aria-labelledby="remote-title">
+    <div class="player-head">
+      <button class="square" id="remote-back" title="Voltar às opções" aria-label="Voltar às opções"><svg><use href="#back"/></svg></button>
+      <div class="remote-info"><h2 id="remote-title"></h2><span id="remote-host"></span></div>
+      <a id="remote-link" class="square" target="_blank" rel="noopener noreferrer nofollow" title="Abrir no site" aria-label="Abrir no site em nova aba"><svg><use href="#link"/></svg></a>
+      <button class="square" id="remote-full" aria-label="Tela cheia" title="Tela cheia"><svg><use href="#expand"/></svg></button>
+      <button class="square" id="remote-close" aria-label="Fechar jogo" title="Fechar jogo" autofocus><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="remote-stage">
+      <div id="remote-screen"></div>
+      <div id="remote-busy" role="status"><span></span><strong>Conectando ao servidor…</strong></div>
+      <button class="square" id="remote-exit" title="Sair da tela cheia" aria-label="Sair da tela cheia"><svg><use href="#reduce"/></svg></button>
+    </div>
+    <div class="remote-foot">
+      <span id="remote-tip" role="status">Clique ou toque no jogo para começar.</span>
+      <button id="remote-switch">Trocar servidor</button>
+      <a id="remote-fallback" target="_blank" rel="noopener noreferrer nofollow">Abrir no site <svg><use href="#link"/></svg></a>
     </div>
   </dialog>
   <dialog id="policy" aria-labelledby="policy-title">
     <form method="dialog"><button class="square" aria-label="Fechar regras"><svg><use href="#close"/></svg></button></form>
     <h2 id="policy-title">Regras e fontes</h2>
     <p><b>Jogos no Registra.</b> Os jogos em “Jogar aqui” usam o emulador binjgb. Consulte os <a href="retro/CREDITOS.txt" target="_blank" rel="noopener">créditos e as licenças</a> de cada obra. Favoritos, histórico e progresso ficam neste navegador.</p>
+    <p><b>Player integrado.</b> O jogo é executado pelo site escolhido dentro desta janela. Só carregamos o player após o seu clique. O provedor recebe dados da conexão, como endereço IP, e pode usar cookies, armazenamento e anúncios próprios. Controles e salvamentos dependem dele. Ao trocar de servidor ou fechar o jogo, você pode perder o progresso.</p>
     <p><b>Links externos.</b> O Registra organiza referências independentes. Cada site controla seu conteúdo, anúncios, cookies e salvamentos. Confira as condições do destino e use apenas jogos que você tem direito de acessar.</p>
     <p><b>Autoria.</b> Jogos, marcas e nomes pertencem aos respectivos titulares. As ilustrações do índice são próprias. Um link não indica parceria ou licença. Apoie os criadores pelos canais oficiais.</p>
     <p><b>Correções e retirada.</b> Titulares ou representantes podem pedir a remoção de um link ou jogo. Analisamos os pedidos e retiramos o material confirmado.</p>

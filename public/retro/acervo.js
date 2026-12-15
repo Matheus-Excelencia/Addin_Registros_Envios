@@ -18,13 +18,31 @@ const Acervo = (() => {
       return routes[source].test(a.pathname+a.hash)&&!/[.](?:zip|rom|gb|gbc|gba|exe|nes|nds|rar|bin|sfc|smc|iso|7z|md|n64|gen|gz|apk)\/?$/i.test(a.pathname);
     }catch{return false;}
   }
+  // Somente as rotas de player publicadas pelos provedores. Nenhuma URL vem da barra de endereço.
+  function embed(entry,ids={}){
+    if(!Array.isArray(entry)||typeof entry[1]!=='string')return null;
+    const [site,page]=entry;
+    if(/[\s\\]/.test(page))return null;
+    if(site===4){
+      const m=/^https:\/\/retrogamesnexus\.com\/games\/([a-zA-Z0-9-]+(?:\.\d+)?)$/.exec(page);
+      return m?'https://retrogamesnexus.com/embed/games/'+m[1]:null;
+    }
+    if(site===6&&ids&&Object.hasOwn(ids,page)){
+      const m=/^https:\/\/www\.retrogames\.cc\/[a-z0-9]+-games\/([a-z0-9-]+\.html)$/.exec(page);
+      const id=ids[page];
+      if(m&&Number.isSafeInteger(id)&&id>0)return 'https://www.retrogames.cc/embed/'+id+'-'+m[1];
+    }
+    return null;
+  }
   const format = code=>({GB:'Game Boy',GBC:'Game Boy Color',DS:'Nintendo DS',PS1:'PlayStation',N64:'Nintendo 64'}[code]||code);
   const featured = ['sonicadvance','pokemonemerald','supermarioworld','mariokartsupercircuit','tobutobugirldeluxe','europa-rescue','maxpirateeb','sushi-nights','pokemonfirered','sonicthehedgehog','donkeykongcountry','thelegendofzeldatheminishcap','sonicadvance2','pokemonleafgreen','supermariobros3','sonicrushadventure'];
-  function build(local,rows,sites) {
-    const games=local.map(g=>({...g,search:clean(g.title),author:clean(g.creator),links:[]}));
+  function build(local,rows,sites,ids={}) {
+    const games=local.map(g=>({...g,search:clean(g.title),author:clean(g.creator),links:[],integrated:[]}));
     for(const [id,[title,entries]] of Object.entries(rows)){
       const links=entries.filter(e=>allowed(e,sites));
-      if(links.length)games.push({id:'ext-'+id,title,links,search:clean(title),author:''});
+      if(!links.length)continue;
+      const integrated=links.filter(e=>embed(e,ids));
+      games.push({integrated,id:'ext-'+id,title,links,search:clean(title),author:''});
     }
     const rank=g=>{const n=featured.indexOf(g.id.replace(/^ext-/,''));return n>=0?n:g.links.length?100:50;};
     return games.sort((a,b)=>rank(a)-rank(b));
@@ -36,10 +54,12 @@ const Acervo = (() => {
       const positions=new Map(order.map((id,i)=>[id,i]));
       candidates=games.filter(g=>positions.has(g.id)).sort((a,b)=>positions.get(a.id)-positions.get(b.id));
     }
+    const match=e=>(!source||String(e[0])===source)&&(!platform||platform===e[2]);
     const result=candidates.filter(g=>{
       if(q&&!g.search.includes(q)&&!g.author.includes(q))return false;
+      if(view==='integrados')return g.integrated.some(match);
       if(!g.links.length)return !source&&(!platform||platform===g.platform)&&(!genre||genre===g.genre);
-      return view!=='jogos'&&!genre&&(!source&&!platform||g.links.some(e=>(!source||String(e[0])===source)&&(!platform||platform===e[2])));
+      return view!=='jogos'&&!genre&&(!source&&!platform||g.links.some(match));
     });
     if(q&&!order){
       const rank=g=>g.search===q?0:g.search.startsWith(q)?1:2;
@@ -66,6 +86,6 @@ const Acervo = (() => {
   function write(key,list) {
     try{localStorage.setItem('registra.retro.'+key,JSON.stringify(list));return true;}catch{return false;}
   }
-  return {build,select,groups,allowed,format,read,write,clean};
+  return {build,select,groups,allowed,embed,format,read,write,clean};
 })();
 if(typeof module!=='undefined')module.exports=Acervo;
