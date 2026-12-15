@@ -38,6 +38,40 @@ test('o menu e a coleção apontam para a sala com créditos, apoio e remoção'
   assert.ok(text('OFL.txt').includes('OPEN FONT LICENSE'));
 });
 
+test('catálogo único mantém o filtro acessível e as fontes no rodapé',()=>{
+  const page=text('../retro.html');
+  assert.doesNotMatch(page,/data-view="(?:todos|jogos|integrados|sites)"/);
+  assert.match(page,/<label class="in-page">\s*<input [^>]*type="checkbox" role="switch"[^>]*>\s*Jogar sem sair da página/);
+  assert.match(page,/<footer[^>]*>[\s\S]*?<a href="#catalogos">Fontes e créditos<\/a>[\s\S]*?<\/footer>/);
+  assert.match(page,/<section id="catalogos"[^>]*>[\s\S]*?href="retro\/CREDITOS.txt"[\s\S]*?id="source-list"/);
+});
+
+test('jogar sem sair da página reúne jogos locais e integrados sem duplicar títulos',()=>{
+  const filtered=select(collection,{inPage:true});
+  assert.deepEqual(filtered,collection.filter(g=>!g.links.length||g.integrated.length));
+  assert.equal(filtered.length,new Set(filtered.map(g=>g.id)).size);
+  assert.ok(filtered.length>games.length&&filtered.length<collection.length);
+  for(const inPage of [false,true]){
+    const local=select(collection,{source:'local',inPage});
+    assert.deepEqual(local.map(g=>g.id).sort(),games.map(g=>g.id).sort());
+    const matches=select(collection,{inPage,source:'local',genre:'Plataforma',query:'Tangram',platform:'GBC'});
+    assert.ok(matches.length&&matches.every(g=>g.creator==='Tangram Games'&&g.genre==='Plataforma'&&g.platform==='GBC'));
+  }
+});
+
+test('o filtro cruza console e site na mesma versão e mantém a ordem das coleções',()=>{
+  const sample=[
+    {id:'a',links:[[4,'','GB'],[6,'','GBA']],integrated:[[4,'','GB'],[6,'','GBA']]},
+    {id:'b',links:[[6,'','GB']],integrated:[]},
+    {id:'c',links:[],integrated:[],platform:'GB'}
+  ];
+  assert.deepEqual(select(sample,{source:'6',platform:'GB'}),[sample[1]]);
+  assert.deepEqual(select(sample,{inPage:true,source:'6',platform:'GB'}),[]);
+  assert.deepEqual(select(sample,{inPage:true,source:'4',platform:'GB'}),[sample[0]]);
+  assert.deepEqual(select(sample,{inPage:true,view:'favoritos',likes:['c','b','a']}),[sample[2],sample[0]]);
+  assert.deepEqual(select(sample,{inPage:true,view:'recentes',recent:['b','a','c']}),[sample[0],sample[2]]);
+});
+
 test('o conjunto de cartuchos corresponde aos arquivos com hash, créditos e capa', () => {
   const credits = text('CREDITOS.txt');
   const files = readdirSync(resolve(root,'jogos')).filter(f=>f.endsWith('.cart'));

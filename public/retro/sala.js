@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id);
   const count=n=>n.toLocaleString('pt-BR');
   const quantity=(n,s)=>count(n)+' '+s+(n===1?'':'s');
-  const state={view:'todos',query:'',genre:'',platform:'',source:'',likes:Acervo.read('favoritos'),recent:Acervo.read('recentes')};
+  const state={view:'todos',inPage:false,query:'',genre:'',platform:'',source:'',likes:Acervo.read('favoritos'),recent:Acervo.read('recentes')};
   const pageSize=24;
   let playerIds={};
   let games=[],sites=[],local=[],index,results=[],page=1,chosen,partial=false;
@@ -83,7 +83,7 @@
     const sub=node('span','sub');
     const integrated=Acervo.groups(g.integrated,'',state.platform).size;
     if(outside){
-      const providers=Acervo.groups(state.view==='integrados'?g.integrated:g.links,'',state.platform);
+      const providers=Acervo.groups(state.inPage?g.integrated:g.links,'',state.platform);
       const visible=[...providers.values()].flat();
       badge.textContent=state.platform?Acervo.format(state.platform):describe(visible);
       if(integrated&&badge.textContent==='Externo')badge.textContent='Online';
@@ -91,7 +91,7 @@
       if(integrated)article.classList.add('has-player');
     }else{
       badge.textContent=Acervo.format(g.platform);
-      sub.textContent=state.view==='jogos'?g.genre+' · '+g.creator:'Jogar aqui · '+g.genre;
+      sub.textContent=state.source==='local'?g.genre+' · '+g.creator:'Jogar aqui · '+g.genre;
     }
     cover.append(badge);
     const go=node('span','go');go.append(icon(outside&&!integrated?'link':'play'));
@@ -109,7 +109,7 @@
     const article=node('article','catalog'),head=node('div','cathead'),key=node('span','emblem');
     key.append(icon('chip'));
     const title=node('div');
-    title.append(node('h2','',s.name),node('span','catplatform',quantity(index.counts[i],'link')+' no índice'));
+    title.append(node('h3','',s.name),node('span','catplatform',quantity(index.counts[i],'link')+' no índice'));
     head.append(key,title);
     article.append(head,node('p','',s.coverage));
     const browse=node('button','browse','Ver jogos');browse.onclick=()=>select('todos',String(i));
@@ -117,6 +117,13 @@
     links.append(external('Visitar site',s.url));
     for(const [label,url] of [...s.sections,...s.policies])links.append(external(label,url));
     article.append(browse,links);return article;
+  }
+  function renderSources(){
+    const query=Acervo.clean($('source-search').value);
+    const matches=sites.filter(s=>Acervo.clean(s.name).includes(query));
+    $('source-list').replaceChildren(...matches.map(catalog));
+    $('source-feedback').hidden=!!matches.length;
+    $('source-feedback').textContent=sites.length?'Nenhum site encontrado.':'As fontes externas não carregaram. Atualize a página para tentar de novo.';
   }
   function gameUrl(g){
     const url=new URL(location.pathname,location.origin);
@@ -230,28 +237,33 @@
   $('report').onclick=$('policy-report').onclick=()=>report();
   $('flag').onclick=()=>report(chosen);
   $('rules').onclick=$('more-info').onclick=()=>$('policy').showModal();
-  $('see-sources').onclick=()=>{$('policy').close();$('chooser').close();select('sites');};
+  $('see-sources').onclick=()=>{
+    $('policy').close();
+    if($('chooser').open){
+      history.replaceState(null,'',gameUrl());
+      $('chooser').close();
+    }
+  };
   function warn(text){
     $('warning').hidden=false;$('warning').textContent=text;
   }
   function showPage(n){
     const last=Math.max(1,Math.ceil(results.length/pageSize));
     page=Math.min(last,Math.max(1,Math.trunc(n)||1));
-    $('list').replaceChildren(...results.slice((page-1)*pageSize,page*pageSize).map(state.view==='sites'?catalog:card));
+    $('list').replaceChildren(...results.slice((page-1)*pageSize,page*pageSize).map(card));
     $('page').value=page;$('page').max=last;$('total').textContent=count(last);
     $('pages').hidden=last===1;$('next').disabled=page===last;$('previous').disabled=page===1;
   }
   function render(reset=true){
-    const isSites=state.view==='sites';
-    results=isSites?sites.filter(s=>Acervo.clean(s.name).includes(Acervo.clean(state.query))):Acervo.select(games,state);
-    if(!isSites&&$('sort').value==='az')results.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
-    if(!isSites&&$('sort').value==='sites'){
-      for(const g of results)g.sources=Acervo.groups(state.view==='integrados'?g.integrated:g.links,'',state.platform).size;
+    results=Acervo.select(games,state);
+    if($('sort').value==='az')results.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
+    if($('sort').value==='sites'){
+      for(const g of results)g.sources=Acervo.groups(state.inPage?g.integrated:g.links,'',state.platform).size;
       results.sort((a,b)=>b.sources-a.sources);
     }
-    $('list').classList.toggle('catalogs',isSites);
-    $('external').hidden=!isSites;$('hearts').textContent=state.likes.length;
-    $('count').textContent=quantity(results.length,isSites?'fonte':'jogo');
+    $('hearts').textContent=state.likes.length;
+    $('count').textContent=quantity(results.length,'título');
+    $('reset').hidden=state.view==='todos'&&!state.query&&!state.source&&!state.platform&&!state.inPage&&!$('sort').value;
     $('feedback').hidden=!!results.length;
     if(!results.length){
       const message=state.view==='favoritos'&&!state.likes.length?'Use o coração nas capas para guardar seus jogos.':
@@ -260,36 +272,52 @@
       const clear=node('button','','Ver todos os jogos');clear.onclick=()=>select('todos');
       $('feedback').append(clear);
     }
-    $('random').disabled=!games.length;
+    $('random').disabled=!results.length;
     showPage(reset?1:page);
   }
-  function select(view,source='',scroll=true){
-    Object.assign(state,{view,query:'',platform:'',genre:'',source});
-    const isSites=view==='sites',inside=view==='jogos';
-    const integrated=view==='integrados';
-    $('source').options.length=1;
+  const platforms=[],playerSources=new Set(),playerSystems=new Set();
+  function updateFilters(){
+    const source=$('source'),system=$('system');
+    source.options.length=1;
+    if(local.length)source.add(new Option('Registra','local'));
     for(const [i,s] of sites.entries()){
-      if(!integrated||playerSources.has(i))$('source').add(new Option(s.name,String(i)));
+      if(!state.inPage||playerSources.has(i))source.add(new Option(s.name,String(i)));
     }
-    $('genre').value='';$('source').value=source;$('sort').value='';$('search').value='';
-    $('search').placeholder=isSites?'Buscar site':'Buscar jogo ou criador';
-    $('context').hidden=!['favoritos','recentes'].includes(view);
-    $('context').querySelector('h2').textContent=view==='favoritos'?'Meus favoritos':'Jogados recentemente';
-    $('genres').hidden=!inside;$('source').hidden=isSites||inside;
-    $('sort').hidden=isSites||inside||!$('context').hidden;
-    $('system').hidden=isSites;$('system').options.length=1;
-    const systemsInView=inside?['GB','GBC']:integrated?platforms.filter(c=>playerSystems.has(c)):platforms;
-    for(const code of systemsInView)$('system').add(new Option(Acervo.format(code),code));
+    source.value=state.source;
+    if(source.selectedIndex<0)source.selectedIndex=0;
+    state.source=source.value;
+    const localOnly=state.source==='local';
+    const codes=localOnly?new Set(local.map(g=>g.platform)):state.inPage?playerSystems:null;
+    system.options.length=1;
+    for(const code of platforms){
+      if(!codes||codes.has(code))system.add(new Option(Acervo.format(code),code));
+    }
+    system.value=state.platform;
+    if(system.selectedIndex<0)system.selectedIndex=0;
+    state.platform=system.value;
+    $('genre').hidden=!localOnly;
+    $('sort').hidden=localOnly||state.view!=='todos';
+    if(!localOnly)state.genre=$('genre').value='';
+    if($('sort').hidden)$('sort').value='';
+  }
+  function select(view,source='',scroll=true,inPage=false){
+    Object.assign(state,{view,inPage,query:'',platform:'',genre:'',source});
+    $('genre').value='';$('sort').value='';$('search').value='';
+    $('in-page').checked=inPage;
+    $('collection-title').textContent={todos:'Jogos',favoritos:'Favoritos',recentes:'Recentes'}[view];
+    $('reset').textContent=view==='todos'?'Limpar filtros':'Ver todos';
+    updateFilters();
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
     render();
     if(scroll){
-      if(location.hash&&!location.search)history.replaceState(null,'',location.pathname);
+      if(location.hash==='#catalogos')location.hash='acervo';
+      else if(location.hash&&!location.search)history.replaceState(null,'',location.pathname);
       $('acervo').scrollIntoView();
     }
   }
-  const platforms=[],playerSources=new Set(),playerSystems=new Set();
   function turn(n){showPage(n);$('acervo').scrollIntoView();}
   function setup(){
+    for(const g of local)playerSystems.add(g.platform);
     for(const g of games)for(const [id,,platform] of g.integrated){
       playerSources.add(id);playerSystems.add(platform);
     }
@@ -299,25 +327,34 @@
     for(const code of ['GBA','GB','GBC','DS','Mega Drive','SNES','NES','Arcade','Web',...[...codes].sort()]){
       if(codes.delete(code))platforms.push(code);
     }
-    for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>select(b.dataset.view);
+    for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>select(b.dataset.view,'',true,state.inPage);
     $('search').oninput=e=>{state.query=e.target.value.trim();render();};
-    for(const [id,key] of [['genre','genre'],['system','platform'],['source','source']]){
-      $(id).onchange=e=>{state[key]=e.target.value;render();};
-    }
+    $('source-search').oninput=renderSources;
+    renderSources();
+    $('in-page').disabled=false;
+    $('in-page').onchange=e=>{
+      state.inPage=e.target.checked;
+      if(location.hash==='#integrados')history.replaceState(null,'',location.pathname);
+      updateFilters();
+      render();
+    };
+    $('source').onchange=e=>{state.source=e.target.value;updateFilters();render();};
+    $('system').onchange=e=>{state.platform=e.target.value;render();};
+    $('genre').onchange=e=>{state.genre=e.target.value;render();};
     $('sort').onchange=()=>render();
     $('previous').onclick=()=>turn(page-1);$('next').onclick=()=>turn(page+1);
     $('page').onchange=()=>turn(Number($('page').value));
     $('page').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
     $('reset').onclick=()=>select('todos');
     $('random').onclick=()=>{
-      const pool=state.view!=='sites'&&results.length?results:local.length?games.filter(g=>!g.links.length):games;
+      const pool=results;
       let i=Math.floor(Math.random()*pool.length);
       if(pool[i].id===state.recent[0])i=(i+1)%pool.length;
       const g=pool[i];
       if(g.links.length)choose(g);else play(g);
     };
-    const initial=location.hash==='#catalogos'?'sites':location.hash==='#integrados'?'integrados':'todos';
-    select(initial,'',false);
+    select('todos','',false,location.hash==='#integrados');
+    if(location.hash==='#catalogos')$('catalogos').scrollIntoView();
     fromUrl();
   }
   async function fetchData(path){
