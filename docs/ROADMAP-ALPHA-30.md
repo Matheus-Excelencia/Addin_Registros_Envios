@@ -247,3 +247,6 @@ Autorizado exclusivamente em fixtures após aceite MAP-002 (254 testes, 25 crit�
 
 ## 26. MAP-003 incremento 02 — 03/12/2026
 Base 6732594, CI 47114360094: 266/266. Revalidação por duas observações limitadas, diagnóstico de bloqueios e divergências, identidade demo e metadados verificados, sem remapeamento ou escrita. [Plano e limitações](motor-planilhas/F2-MAP-003-PLANO.md). 14 testes novos propostos, CI deve confirmar. Office real e MAP-001/MAP-002 integral pendentes; sem UI, REV-002, F3/F4 ou publicação.
+
+## MAP-003 incremento 03 — 15/12/2026
+Revisão explícita de vínculos e demonstração local com cenários fictícios. Base 280/280. [Detalhes e roteiro](motor-planilhas/F2-MAP-003-PLANO.md). CI e homologação visual devem ser confirmados; sem persistência, escrita, F3/F4 ou publicação.
