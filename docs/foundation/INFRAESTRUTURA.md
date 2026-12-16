@@ -10,3 +10,6 @@ P0/P1 aprovados, P2 entregue ou faseamento autorizado, testes e segurança, comp
 
 ## Decisão vigente — 01/12/2026
 Responsável aprovou manter projeto e origem Vercel atuais, condicionados à conformidade dos termos antes de nova publicação. Substitui preferência anterior por migração para Netlify; Netlify e Cloudflare continuam contingências, não ações autorizadas. Não afirmar elegibilidade do plano atual, não contratar ou alterar domínio; INFRA-002 permanece gate. Confirmar termos vigentes, autorização corporativa e limites antes de qualquer promoção; se incompatível, bloquear nova publicação e submeter alternativas ao responsável. Homologação Office isolada permanece pendente; CI de fundação e demo local não são deploy. Não foi feita verificação nova de termos nesta decisão documental.
+
+## Complemento aprovado — 16/12/2026
+[INFRA-HML](INFRA-HML.md) e ADR-013 formalizam um repositório e dois projetos Vercel com Production Branch independentes (develop proposto, main preservada). Hobby confirmado pelo responsável; conformidade profissional permanece gate INFRA-002/INFRA-HML-003. Não usar Preview como host Office; não desativar proteção PRD. Auditoria/aceite MAP-003 precedem infraestrutura e homologação real, ambas antes da REV-002. Nenhuma implantação autorizada.
