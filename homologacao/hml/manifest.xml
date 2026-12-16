@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
+  <Id>c5a78e19-6792-4e98-9c25-c67eb6e7db21</Id>
+  <Version>3.0.0.0</Version>
+  <ProviderName>Excelência Cobrança</ProviderName>
+  <DefaultLocale>pt-BR</DefaultLocale>
+  <DisplayName DefaultValue="Registra HML"/>
+  <Description DefaultValue="Homologação somente leitura. Exclusivamente dados fictícios. SSO não configurado."/>
+  <IconUrl DefaultValue="https://registra-hml.vercel.app/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://registra-hml.vercel.app/assets/icon-80.png"/>
+  <SupportUrl DefaultValue="https://registra-hml.vercel.app/"/>
+  <AppDomains><AppDomain>https://registra-hml.vercel.app</AppDomain></AppDomains>
+  <Hosts><Host Name="Workbook"/></Hosts>
+  <Requirements><Sets DefaultMinVersion="1.4"><Set Name="ExcelApi" MinVersion="1.4"/></Sets></Requirements>
+  <DefaultSettings><SourceLocation DefaultValue="https://registra-hml.vercel.app/taskpane.html"/></DefaultSettings>
+  <Permissions>ReadDocument</Permissions>
+</OfficeApp>

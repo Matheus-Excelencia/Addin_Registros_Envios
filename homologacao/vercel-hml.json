@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "node scripts/build-hml.cjs",
+  "buildCommand": "node build.cjs",
   "outputDirectory": "hml-dist",
   "git": {
     "deploymentEnabled": false
@@ -33,5 +33,6 @@
         }
       ]
     }
-  ]
+  ],
+  "ignoreCommand": "exit 0"
 }
