@@ -271,3 +271,6 @@ Base e7fb93d, CI 49817301141 confirmado: 304/304, zero falhas/cancelados/ignorad
 
 ## 31. Auditoria final MAP-003 — 16/12/2026
 [Auditoria](motor-planilhas/F2-MAP-003-AUDITORIA.md): correções pontuais, base 304/304 e 18/18 visual declarado; sete regressões propostas, CI e reteste visual direcionado pendentes. Encerramento sujeito a aprovação; INFRA-HML e homologação real antes de REV-002. Sem writer, infraestrutura operacional ou publicação.
+
+## Evidência automatizada final — 16/12/2026
+CI 49825248857, job 153518311126, commit ba7f74c93bd952e5fb05cf7d8b22e188deeadf73: conclusão success; logs confirmam 311/311 testes, zero falhas, cancelados ou ignorados; npm audit zero vulnerabilidades conhecidas naquele momento. Typecheck, build, sincronização da demo, benchmark sintético e licenças concluídos. Sete regressões adicionadas, 304 testes anteriores preservados. Reteste visual direcionado e aprovação explícita do responsável ainda pendentes; não constitui encerramento técnico ou homologação Excel real. INFRA-HML/ADR-013 e sequência obrigatória preservados.

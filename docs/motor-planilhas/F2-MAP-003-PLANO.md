@@ -33,3 +33,6 @@ Base 80681d6, CI documental 49816820546 concluído com sucesso; 289 testes anter
 
 ## Auditoria final — 16/12/2026
 [Relatório de auditoria](F2-MAP-003-AUDITORIA.md): base 304/304 confirmada, correções pontuais no MAP-003, sete regressões propostas, CI e reteste visual direcionado pendentes; aceite técnico sujeito à aprovação. INFRA-HML e homologação real precedem REV-002. Sem alteração de escopo.
+
+## Evidência automatizada final — 16/12/2026
+CI 49825248857, job 153518311126, commit ba7f74c93bd952e5fb05cf7d8b22e188deeadf73: conclusão success; logs confirmam 311/311 testes, zero falhas, cancelados ou ignorados; npm audit zero vulnerabilidades conhecidas naquele momento. Typecheck, build, sincronização da demo, benchmark sintético e licenças concluídos. Sete regressões adicionadas, 304 testes anteriores preservados. Reteste visual direcionado e aprovação explícita do responsável ainda pendentes; não constitui encerramento técnico ou homologação Excel real. INFRA-HML/ADR-013 e sequência obrigatória preservados.
