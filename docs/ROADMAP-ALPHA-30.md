@@ -262,3 +262,6 @@ Rotinas e Agenda (STD-006/SUP-024) e preservação do Fliperama/Fliperama Retrô
 
 ## 28. Aceite visual MAP-003 incremento 03 — 16/12/2026
 Responsável aprovou 18/18 critérios na demo local, base 13af4a7; acumulado MAP-002/MAP-003 43/43. CI funcional 49533042658: 289/289. [Evidências e limites](motor-planilhas/F2-MAP-003-PLANO.md). Próxima ação: incremento 04 mediante autorização, somente contrato de revalidação em fixtures; auditoria final e encerramento MAP-003 ainda pendentes. Excel real e MAP-001/MAP-002 integral pendentes. Preservar WEB-015 em toda entrega que substitua o portal, sem antecipar integração ou renomeação. Sem alterações funcionais, main, manifesto, SSO, REV-002, publicação ou serviços.
+
+## 29. MAP-003 incremento 04 — 16/12/2026
+Contrato pré-gravação somente de leitura em fixtures, contexto versionado e revalidação de configuração/identidade/estrutura, bloqueio conservador, sem autorização ou atomicidade. CI documental anterior 49816820546 aprovado; base 289 testes e 18/18 critérios visuais. 15 testes novos propostos; CI deve confirmar. [Contrato e limitações](motor-planilhas/F2-MAP-003-PLANO.md). Próximo passo: auditoria final MAP-003, mediante autorização; Excel real e MAP-001/MAP-002 integral pendentes. Preservar Fliperama, agenda e demais gates. Sem writer, REV-002, F3/F4 ou publicação.
