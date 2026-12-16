@@ -37,7 +37,7 @@ async function schemaDemo(body){
  const result={ok:true,status:check.status,messages,original:base.value,current:current.value,diagnostics:diagnostics.value,fields};
  if(body.action==='inspect')return result;
  if(check.status!=='incompatible')return {ok:false,message:'Não há revisão pendente.'};
- if(!Array.isArray(body.choices)||body.choices.length!==fields.length)return {ok:false,message:'Escolha todas as colunas.'};
+ if(!Array.isArray(body.choices)||body.choices.length!==fields.length||body.choices.some(c=>!c||c.reviewedType!==true))return {ok:false,message:'Escolha todas as colunas.'};
  const revised=await reviewBindings(port,base.value,current.value,fields,body.choices);
  return revised.ok?{...result,status:'reviewed',revised:revised.value,message:'Vínculos revisados e estrutura revalidada. Nada foi gravado.'}:{...result,message:'Revise as escolhas: colunas únicas, tipos e confirmação explícita são necessários.'};
 }

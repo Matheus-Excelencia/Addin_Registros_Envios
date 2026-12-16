@@ -22,6 +22,6 @@
   if(x.revised)list('current',x.revised.bindings.map(b=>x.fields.find(f=>f.id===b.fieldId).label+': '+desc(x.revised.columns.find(c=>c.index===b.columnIndex))));
  }
  scenario.onchange=()=>{data=null;$('results').hidden=true;$('repair').hidden=true;status.textContent='';showError('')};
- $('inspect').onclick=async()=>{const x=await send('inspect');if(x?.ok)render(x);else{data=null;$('results').hidden=true;if(x)showError(x.message)}};
- $('confirm').onclick=async()=>{if(!data||busy)return;const choices=[];for(const f of data.fields){const s=$('column-'+f.id),c=$('review-'+f.id);if(s.value===''||!c.checked){showError('Escolha e confirme cada vínculo.');s.focus();return}choices.push({fieldId:f.id,columnIndex:Number(s.value),reviewedType:c.checked})}const x=await send('review',choices);if(x?.status==='reviewed'){render(x)}else if(x)showError(x.message)};
+ $('inspect').onclick=async()=>{if(busy)return;data=null;$('results').hidden=true;$('repair').hidden=true;status.textContent='';const x=await send('inspect');if(x?.ok)render(x);else if(x)showError(x.message)};
+ $('confirm').onclick=async()=>{if(!data||busy)return;const choices=[];for(const f of data.fields){const s=$('column-'+f.id),c=$('review-'+f.id);if(s.value===''||!c.checked){showError('Escolha e confirme cada vínculo.');s.focus();return}choices.push({fieldId:f.id,columnIndex:Number(s.value),reviewedType:c.checked})}const x=await send('review',choices);if(x?.status==='reviewed'){render(x);$('inspect').focus()}else if(x?.status==='blocked'){render(x);$('inspect').focus()}else if(x)showError(x.message);else{data=null;$('results').hidden=true;$('repair').hidden=true;status.textContent='';$('inspect').focus()}};
 })();

@@ -20,7 +20,7 @@ export function diagnoseQuestions(original:SchemaSnapshot,current:SchemaSnapshot
   return {ok:true,value:original.bindings.map(b=>{
     const old=original.columns.find(c=>c.index===b.columnIndex)!;
     const now=current.columns.find(c=>c.index===b.columnIndex)??null;
-    return {fieldId:b.fieldId,original:old,current:now,affected:moved||evidence(old)!==evidence(now)};
+    return {fieldId:b.fieldId,original:{...old,formats:[...old.formats]},current:now?{...now,formats:[...now.formats]}:null,affected:moved||evidence(old)!==evidence(now)};
   })};
 }
 /** Every question requires a deliberate choice; no implicit carry-over, no type coercion.
@@ -31,7 +31,7 @@ export async function reviewBindings(port:InventoryReadPort,original:SchemaSnaps
     const old=structuredCopy(original),displayed=structuredCopy(shown);
     const selected=new Map<string,ReviewChoice>();
     for(const c of choices){
-      if(!c||typeof c.fieldId!=='string'||!Number.isSafeInteger(c.columnIndex)||typeof c.reviewedType!=='boolean'||selected.has(c.fieldId)||!displayed.columns.some(x=>x.index===c.columnIndex))return failure('invalid-input');
+      if(!c||typeof c.fieldId!=='string'||!Number.isSafeInteger(c.columnIndex)||c.reviewedType!==true||selected.has(c.fieldId)||!displayed.columns.some(x=>x.index===c.columnIndex))return failure('invalid-input');
       selected.set(c.fieldId,{...c});
     }
     const revised:DraftField[]=[];

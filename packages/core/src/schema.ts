@@ -140,7 +140,10 @@ export type RevalidationResult =
   | { readonly status: 'incompatible'; readonly issues: readonly SchemaIssue[] }
   | { readonly status: 'blocked'; readonly issues: readonly ObservationIssue[] };
 type Observation = { readonly ok:true; readonly snapshot:SchemaSnapshot; readonly missingBindings:boolean } | { readonly ok:false; readonly issue:ObservationIssue };
-const blocked = (code:ObservationIssueCode,cause?:FailureCode):Observation => ({ok:false,issue:cause===undefined?{code}:{code,cause}});
+const safeCause=(v:unknown):FailureCode=>v==='permission-denied'||v==='invalid-input'||v==='schema-changed'||v==='conflict'||v==='unknown-outcome'||v==='unavailable'?v:'unavailable';
+const blocked = (code:ObservationIssueCode,cause?:FailureCode):Observation => ({ok:false,issue:cause===undefined?{code}:{code,cause:safeCause(cause)}});
+// Copy observed geometry before another adapter call can mutate a shared object.
+const geometry=(r:{startRow:number;startColumn:number;rowCount:number;columnCount:number})=>[r.startRow,r.startColumn,r.rowCount,r.columnCount];
 
 /** Two bounded observations; never expands the window or scans for a replacement header.
  * Uses only the selected sheet/table and the original absolute header row. */
@@ -154,8 +157,11 @@ async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<O
     if(!validMetadata(meta.value)||meta.value.id!==baseline.worksheetId)return blocked('invalid-metadata');
     const table=baseline.tableId===null?null:meta.value.tables.find(t=>t.id===baseline.tableId);
     if(baseline.tableId!==null&&!table)return blocked('destination-missing');
-    const region=table??meta.value.used;
-    if(!region)return blocked('destination-missing');
+    const source=table??meta.value.used;
+    if(!source)return blocked('destination-missing');
+    const region={...source};
+    const sheetName=meta.value.name, tableName=table?.name??null;
+    const beforeShape=JSON.stringify([meta.value.id,sheetName,table?.id??null,tableName,geometry(region)]);
     if(region.columnCount>SCHEMA_LIMITS.columns)return blocked('width-limit');
     const headerRow=table?table.startRow:baseline.headerRow;
     if(headerRow<region.startRow||headerRow>=region.startRow+region.rowCount)return blocked('header-unavailable');
@@ -163,6 +169,7 @@ async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<O
     if(table){
       const result=await inspectTable(port,baseline.worksheetId,table.id);
       if(!result.ok)return blocked(result.code==='schema-changed'?'unstable-observation':'read-failed',result.code);
+      if(JSON.stringify(geometry(result.value.table))!==JSON.stringify(geometry(region))||result.value.table.name!==tableName||result.value.table.id!==baseline.tableId)return blocked('unstable-observation');
       candidate=result.value.candidate;
     }else{
       const result=await inspectWindow(port,{worksheetId:baseline.worksheetId,startRow:headerRow,startColumn:region.startColumn,rowCount:Math.min(DISCOVERY_LIMITS.rows,region.startRow+region.rowCount-headerRow),columnCount:region.columnCount});
@@ -190,13 +197,13 @@ async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<O
       const r=t??m.used;
       return JSON.stringify([m.id,m.name,t?.id??null,t?.name??null,r&&[r.startRow,r.startColumn,r.rowCount,r.columnCount]]);
     };
-    if(shape(meta.value)!==shape(after.value))return blocked('unstable-observation');
+    if(beforeShape!==shape(after.value))return blocked('unstable-observation');
     const indices=new Set(columns.map(c=>c.index));
     const bindings=baseline.bindings.filter(b=>indices.has(b.columnIndex)).map(b=>({...b}));
     const missingBindings=bindings.length!==baseline.bindings.length;
     // A removed last binding cannot be encoded as a valid v1 schema. Fail closed.
     if(!bindings.length)return blocked('binding-unavailable');
-    const snapshot:SchemaSnapshot={version:SCHEMA_VERSION,scope:'demo',workbookId:baseline.workbookId,worksheetId:meta.value.id,worksheetName:meta.value.name,tableId:table?.id??null,tableName:table?.name??null,startRow:region.startRow,startColumn:region.startColumn,headerRow,columnCount:region.columnCount,columns,bindings};
+    const snapshot:SchemaSnapshot={version:SCHEMA_VERSION,scope:'demo',workbookId:baseline.workbookId,worksheetId:baseline.worksheetId,worksheetName:sheetName,tableId:baseline.tableId,tableName,startRow:region.startRow,startColumn:region.startColumn,headerRow,columnCount:region.columnCount,columns,bindings};
     if(!canonicalSchema(snapshot).ok)return blocked('invalid-metadata');
     return {ok:true,snapshot,missingBindings};
   }catch{return blocked('read-failed','unavailable');}
@@ -205,9 +212,13 @@ async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<O
 /** No retries, writes, persistence or remapping. Equal observations do not prove atomicity. */
 export async function revalidateSchema(port:InventoryReadPort,expected:SchemaSnapshot):Promise<RevalidationResult>{
   const stop=(issue:ObservationIssue):RevalidationResult=>({status:'blocked',issues:[issue]});
-  if(!canonicalSchema(expected).ok)return stop({code:'invalid-baseline'});
-  // Copy before any await: caller mutations cannot redefine the baseline mid-read.
-  const baseline:SchemaSnapshot={...expected,columns:expected.columns.map(c=>({...c,formats:[...c.formats]})),bindings:expected.bindings.map(b=>({...b}))};
+  let baseline:SchemaSnapshot;
+  try{
+    if(!canonicalSchema(expected).ok)return stop({code:'invalid-baseline'});
+    // Copy before any await: caller mutations cannot redefine the baseline mid-read.
+    baseline={...expected,columns:expected.columns.map(c=>({...c,formats:[...c.formats]})),bindings:expected.bindings.map(b=>({...b}))};
+    if(!canonicalSchema(baseline).ok)return stop({code:'invalid-baseline'});
+  }catch{return stop({code:'invalid-baseline'});}
   const first=await observe(port,baseline);
   if(!first.ok)return stop(first.issue);
   const second=await observe(port,baseline);
