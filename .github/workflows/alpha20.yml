@@ -1,10 +1,10 @@
 name: Registra validation
 on:
   push:
-    branches: [main, feat/alpha-2.0, feat/registra-3-foundation]
+    branches: [main, feat/alpha-2.0, feat/registra-3-foundation, develop]
   workflow_dispatch:
   pull_request:
-    branches: [main, feat/registra-3-foundation]
+    branches: [main, feat/registra-3-foundation, develop]
 permissions:
   contents: read
 jobs:
