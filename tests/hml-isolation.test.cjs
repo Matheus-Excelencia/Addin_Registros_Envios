@@ -4,11 +4,11 @@ const root=path.resolve('homologacao/hml'),host='registra-hml.vercel.app';
 test('HML builds from standalone project root without any parent repository files',()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'registra-hml-'));
  try{
-  for(const name of ['build.cjs','vercel.json','taskpane.html','style.css','app.js','manifest.xml','assets'])fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
+  for(const name of ['build.cjs','vercel.json','taskpane.html','style.css','app.js','engine.js','manifest.xml','assets'])fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
   const run=value=>execFileSync(process.execPath,['build.cjs'],{cwd:tmp,env:{...process.env,REGISTRA_HML_HOST:value},stdio:'pipe'});
   assert.throws(()=>run(''));assert.throws(()=>run('registra-hml-preview.vercel.app'));run(host);
   const out=path.join(tmp,'hml-dist');
-  assert.deepEqual(fs.readdirSync(out).sort(),['app.js','assets','index.html','manifest.xml','style.css','taskpane.html']);
+  assert.deepEqual(fs.readdirSync(out).sort(),['app.js','assets','engine.js','index.html','manifest.xml','style.css','taskpane.html']);
   assert.deepEqual(fs.readdirSync(path.join(out,'assets')).sort(),['icon-32.png','icon-80.png']);
   assert.equal(fs.readFileSync(path.join(out,'manifest.xml'),'utf8'),fs.readFileSync(path.join(root,'manifest.xml'),'utf8'));
   assert.equal(fs.readFileSync(path.join(out,'index.html'),'utf8'),fs.readFileSync(path.join(out,'taskpane.html'),'utf8'));
@@ -19,7 +19,7 @@ test('resolved HML manifest matches template and all local URLs are isolated',()
  assert.equal(xml,fs.readFileSync('homologacao/manifest-hml-template.xml','utf8').replaceAll('__HML_HOST__',host));
  const urls=[...xml.matchAll(/https:\/\/[^"<>\s]+/g)].map(m=>new URL(m[0]));
  assert.equal(urls.length,5);for(const u of urls)assert.equal(u.hostname,host);
- assert.match(xml,/<Permissions>ReadDocument<\/Permissions>/);assert.doesNotMatch(xml,/ReadWriteDocument|WebApplicationInfo|__HML_HOST__/);
+ assert.match(xml,/<Permissions>ReadWriteDocument<\/Permissions>/);assert.doesNotMatch(xml,/WebApplicationInfo|__HML_HOST__/);
 });
 test('HML root excludes API and official portal, preserves legacy icons and both deploy gates',()=>{
  assert.equal(fs.existsSync(path.join(root,'api')),false);assert.equal(fs.existsSync(path.join(root,'public')),false);

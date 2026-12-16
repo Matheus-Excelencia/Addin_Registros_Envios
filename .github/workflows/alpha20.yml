@@ -23,7 +23,9 @@ jobs:
       - run: npm audit --audit-level=moderate
       - run: npm run typecheck
       - run: npm run build:foundation
+      - run: node scripts/bundle-hml.cjs
       - run: node scripts/sync-demo.cjs --check
       - run: node --test tests/*.test.cjs
+      - run: node -e "console.log('HML_ENGINE_BASE64='+require('node:fs').readFileSync('homologacao/hml/engine.js').toString('base64'))"
       - run: node scripts/benchmark-foundation.cjs
       - run: npm ls --all && node -p "require('./node_modules/typescript/package.json').license"
