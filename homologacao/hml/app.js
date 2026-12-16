@@ -1,16 +1,6 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id), status=$('status'),error=$('error'), controls=['identify','sheet','metadata','inspect','table','inspect-table','window','row','column'].map($);
- const themeButton=$('theme-toggle');
- if(themeButton){
-  const key='registra.hml.theme';
-  const root=document.documentElement;
-  const apply=theme=>{root.dataset.theme=theme;themeButton.textContent=theme==='dark'?'☀ Claro':'☾ Escuro';themeButton.setAttribute('aria-label',theme==='dark'?'Ativar tema claro':'Ativar tema escuro')};
-  let saved;try{saved=localStorage.getItem(key)}catch{}
-  apply(saved==='dark'||saved==='light'?saved:(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'));
-  themeButton.hidden=false;
-  themeButton.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';apply(next);try{localStorage.setItem(key,next)}catch{}});
- }
  const engine=globalThis.RegistraInventory; let reader=null, busy=false, ready=false;
  const text=(id,value)=>{$(id).textContent=value};
  const clear=id=>$(id).replaceChildren();
