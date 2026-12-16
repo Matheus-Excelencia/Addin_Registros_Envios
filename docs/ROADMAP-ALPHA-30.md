@@ -259,3 +259,6 @@ Revisão explícita de vínculos e demonstração local com cenários fictícios
 
 ## 27. Ampliação de escopo aprovada — 15/12/2026
 Rotinas e Agenda (STD-006/SUP-024) e preservação do Fliperama/Fliperama Retrô (WEB-015): planejamento aprovado, implementação não iniciada. [Requisitos, critérios e faseamento](ROADMAP-AGENDA-FLIPERAMA.md). Não altera ordem de execução F2: MAP-003 incremento 03 com CI 49533042658, 289/289 aprovados, homologação visual pendente. MAP-001/MAP-002 integral no Excel real pendentes. Sem antecipar F3/F4/F5/F6, sem merge, deploy, dependências, serviços ou alterações funcionais. Main observada no início desta atualização documental: d9c89d5624ca3c92e7b35b622ae03d9cea1b400a.
+
+## 28. Aceite visual MAP-003 incremento 03 — 16/12/2026
+Responsável aprovou 18/18 critérios na demo local, base 13af4a7; acumulado MAP-002/MAP-003 43/43. CI funcional 49533042658: 289/289. [Evidências e limites](motor-planilhas/F2-MAP-003-PLANO.md). Próxima ação: incremento 04 mediante autorização, somente contrato de revalidação em fixtures; auditoria final e encerramento MAP-003 ainda pendentes. Excel real e MAP-001/MAP-002 integral pendentes. Preservar WEB-015 em toda entrega que substitua o portal, sem antecipar integração ou renomeação. Sem alterações funcionais, main, manifesto, SSO, REV-002, publicação ou serviços.
