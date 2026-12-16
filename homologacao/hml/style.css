@@ -1,2 +1,57 @@
-:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}body{margin:0}header{padding:1rem;background:#795719;color:white}header p{margin:.3rem 0}main{padding:1rem;max-width:48rem}button{font:inherit;padding:.65rem 1rem;min-height:44px}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}dt{font-weight:bold}dd{margin:0 0 .75rem}#error{font-weight:bold}h1{font-size:1.3rem}
-label:not(.consent),select,button,input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin:.5rem 0}select,input,button{font:inherit;min-height:44px;padding:.5rem}button:disabled{opacity:.6}details{margin:1rem 0;border:1px solid #8888;padding:.7rem;border-radius:.4rem}summary{cursor:pointer;font-weight:600}code{overflow-wrap:anywhere;font-size:.8rem}li{overflow-wrap:anywhere;margin:.4rem 0}input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}.consent{display:block;margin:.8rem 0}.consent input{margin-right:.4rem}
+/* Registra HML — isolated presentation using Alpha 2.1.5 brand tokens. */
+:root {
+  color-scheme: light dark;
+  font: 14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  --brand-bg:#f0f7f6; --brand-panel:#fff; --brand-ink:#14302f;
+  --brand-muted:#526b69; --brand-line:#cfe0df; --brand-accent:#087f72;
+  --brand-focus:#075e55; --brand-shadow:0 4px 14px #14302f0c;
+  --brand-error:#a12626; --brand-error-bg:#fce9e9;
+}
+@media(prefers-color-scheme:dark) {
+  :root { --brand-bg:#0b171c; --brand-panel:#152e35; --brand-ink:#e6f3f1;
+    --brand-muted:#a5bfbc; --brand-line:#345057; --brand-accent:#46d5be;
+    --brand-focus:#72e3d1; --brand-shadow:0 4px 14px #0003;
+    --brand-error:#ffb4b4; --brand-error-bg:#43272d; }
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--brand-bg); color:var(--brand-ink) }
+header { padding:16px 16px 16px 66px; border-bottom:1px solid var(--brand-line);
+  background:var(--brand-panel) url("./assets/icon-80.png") no-repeat 16px center / 38px 38px }
+header strong { font-size:20px; letter-spacing:-.4px }
+header p { margin:2px 0 0; font-size:11px; color:var(--brand-muted) }
+main { padding:16px; max-width:48rem; margin:auto; min-width:0 }
+h1 { font-size:21px; line-height:1.25; letter-spacing:-.4px; margin:0 0 8px }
+p { margin:8px 0 12px; overflow-wrap:anywhere }
+main>p { color:var(--brand-muted) }
+label:not(.consent) { display:block; font-weight:600; margin:16px 0 6px }
+select,button,input:not([type=checkbox]) { display:block; width:100%; margin:6px 0;
+  font:inherit; min-height:44px; padding:10px 12px; border:1px solid var(--brand-line);
+  border-radius:12px; background:var(--brand-panel); color:var(--brand-ink) }
+button { font-weight:600; cursor:pointer; transition:border-color .2s,background .2s }
+button:hover:not(:disabled) { border-color:var(--brand-accent) }
+#identify { background:#087f72; color:#fff; border-color:#087f72 }
+#identify:hover:not(:disabled) { background:#075e55 }
+button:disabled,select:disabled,input:disabled { opacity:.55; cursor:not-allowed }
+:where(button,input,select,summary):focus-visible { outline:3px solid var(--brand-focus); outline-offset:3px }
+.consent { display:flex; align-items:flex-start; gap:9px; padding:12px; margin:16px 0 10px;
+  border:1px solid var(--brand-line); border-radius:12px; background:var(--brand-panel) }
+.consent input { flex:none; width:18px; height:18px; margin:2px 0; accent-color:#087f72 }
+#status,#error { padding:12px; border:1px solid var(--brand-line); border-radius:12px;
+  background:var(--brand-panel); font-size:13px; color:var(--brand-ink) }
+#error { font-weight:600; color:var(--brand-error); background:var(--brand-error-bg); border-color:currentColor }
+[hidden] { display:none!important }
+details,#geometry:not(:empty),#candidates:not(:empty) { margin:14px 0; padding:12px;
+  border:1px solid var(--brand-line); border-radius:14px; background:var(--brand-panel);
+  box-shadow:var(--brand-shadow); min-width:0 }
+summary { cursor:pointer; font-weight:600; min-height:32px; padding:4px 0; overflow-wrap:anywhere }
+details[open]>summary { color:var(--brand-accent) }
+#candidates details { box-shadow:none; margin:8px 0 }
+#geometry p:last-child,#candidates p:last-child { margin-bottom:0 }
+.actions { display:grid; gap:4px }
+code { overflow-wrap:anywhere; font-size:12px }
+ul { padding-inline-start:20px }
+li { overflow-wrap:anywhere; margin:6px 0 }
+dt { font-weight:600 } dd { margin:0 0 12px }
+@media(min-width:480px) { .actions { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; animation:none!important } }
+@media(forced-colors:active) { :where(button,input,select,summary):focus-visible { outline:3px solid Highlight } }
