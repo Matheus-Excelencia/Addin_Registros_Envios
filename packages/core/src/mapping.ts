@@ -2,7 +2,7 @@ import type { FieldType, FieldDefinition, Result, WorkbookScope } from './workbo
 import { failure } from './errors';
 import { inspectSheet, inspectTable, inspectWindow, validRegion, validMetadata, DISCOVERY_LIMITS, type InventoryReadPort, type ColumnCandidate } from './inventory';
 
-/** MAP-002 increment 01: demo-only in-memory drafts, not publishable profiles. */
+/** MAP-002: in-memory drafts for demo or bound Office inventory, not publishable profiles. */
 export interface DestinationSelection {
   readonly scope: WorkbookScope;
   readonly worksheetId: string;
@@ -30,6 +30,7 @@ export interface MappingIssue { readonly code:MappingIssueCode; readonly fieldId
 export const FIELD_TYPES: readonly FieldType[] = Object.freeze(['text','long-text','integer','decimal','currency','percent','date','time','boolean','single-choice','multi-choice']);
 const nonempty=(x:unknown):x is string=>typeof x==='string'&&x.trim().length>0&&x.length<=1024;
 const stableId=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
+const validScope=(s:WorkbookScope):boolean=>!!s&&(s.kind==='demo'?stableId(s.id):s.kind==='office'&&typeof s.id==='string'&&/^[a-f0-9]{64}$/.test(s.id));
 const sameScope=(a:WorkbookScope,b:WorkbookScope)=>a.kind===b.kind&&a.id===b.id;
 const cloneColumn=(c:ColumnCandidate):ColumnCandidate=>({...c,alternatives:[...c.alternatives],formatKinds:[...c.formatKinds]});
 function cloneDestination(d:MappingDestination):MappingDestination {
@@ -38,7 +39,7 @@ function cloneDestination(d:MappingDestination):MappingDestination {
 /** Explicit row required; never accept a heuristic recommendation automatically. */
 export async function selectDestination(port:InventoryReadPort,s:DestinationSelection):Promise<Result<MappingDestination>> {
   try {
-    if(s.scope.kind!=='demo'||!stableId(s.scope.id)||!nonempty(s.worksheetId)||(s.tableId!==null&&!nonempty(s.tableId))||!Number.isSafeInteger(s.headerRow)||s.headerRow<0) return failure('invalid-input');
+    if(!validScope(s.scope)||!nonempty(s.worksheetId)||(s.tableId!==null&&!nonempty(s.tableId))||!Number.isSafeInteger(s.headerRow)||s.headerRow<0) return failure('invalid-input');
     const scope=await port.identify();if(!scope.ok)return scope;
     if(!sameScope(scope.value,s.scope))return failure('schema-changed');
     const meta=await port.describeSheet(s.worksheetId);if(!meta.ok)return meta;
@@ -74,7 +75,7 @@ export function validateDraft(draft:MappingDraft):readonly MappingIssue[] {
   // Typed callers may still supply deserialized or malformed runtime values.
   if(!d||!d.scope||!d.region||!Array.isArray(d.columns)||!Array.isArray(draft.fields))return [{code:'invalid-destination'}];
   if(d.columns.some(c=>!c||!Number.isSafeInteger(c.columnIndex)||c.columnIndex<d.region.startColumn||c.columnIndex>=d.region.startColumn+d.region.columnCount||(c.header!==null&&!nonempty(c.header))||typeof c.duplicate!=='boolean'||!Array.isArray(c.formatKinds)||!Array.isArray(c.alternatives)))return [{code:'invalid-destination'}];
-  if(d.scope.kind!=='demo'||!stableId(d.scope.id)||!nonempty(d.worksheetId)||!validRegion(d.region)||!Number.isSafeInteger(d.headerRow)||d.headerRow<d.region.startRow||d.headerRow>=d.region.startRow+d.region.rowCount||!d.columns.length||d.columns.length>DISCOVERY_LIMITS.columns||new Set(d.columns.map(c=>c.columnIndex)).size!==d.columns.length)issues.push({code:'invalid-destination'});
+  if(!validScope(d.scope)||!nonempty(d.worksheetId)||!validRegion(d.region)||!Number.isSafeInteger(d.headerRow)||d.headerRow<d.region.startRow||d.headerRow>=d.region.startRow+d.region.rowCount||!d.columns.length||d.columns.length>DISCOVERY_LIMITS.columns||new Set(d.columns.map(c=>c.columnIndex)).size!==d.columns.length)issues.push({code:'invalid-destination'});
   if(draft.fields.length>DISCOVERY_LIMITS.columns)return [{code:'invalid-field'}];
   if(!draft.fields.length)issues.push({code:'empty-form'});
   const ids=new Set<string>(),columns=new Set<number>();
