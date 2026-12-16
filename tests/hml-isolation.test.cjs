@@ -4,12 +4,13 @@ const root=path.resolve('homologacao/hml'),host='registra-hml.vercel.app';
 test('HML builds from standalone project root without any parent repository files',()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'registra-hml-'));
  try{
-  for(const name of ['build.cjs','vercel.json','taskpane.html','style.css','app.js','engine.js','manifest.xml','assets'])fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
+  for(const name of ['build.cjs','vercel.json','taskpane.html','style.css','theme.js','app.js','engine.js','manifest.xml','assets'])fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
   const run=value=>execFileSync(process.execPath,['build.cjs'],{cwd:tmp,env:{...process.env,REGISTRA_HML_HOST:value},stdio:'pipe'});
   assert.throws(()=>run(''));assert.throws(()=>run('registra-hml-preview.vercel.app'));run(host);
   const out=path.join(tmp,'hml-dist');
-  assert.deepEqual(fs.readdirSync(out).sort(),['app.js','assets','engine.js','index.html','manifest.xml','style.css','taskpane.html']);
+  assert.deepEqual(fs.readdirSync(out).sort(),['app.js','assets','engine.js','index.html','manifest.xml','style.css','taskpane.html','theme.js']);
   assert.deepEqual(fs.readdirSync(path.join(out,'assets')).sort(),['icon-32.png','icon-80.png']);
+  assert.equal(fs.readFileSync(path.join(out,'theme.js'),'utf8'),fs.readFileSync(path.join(root,'theme.js'),'utf8'));
   assert.equal(fs.readFileSync(path.join(out,'manifest.xml'),'utf8'),fs.readFileSync(path.join(root,'manifest.xml'),'utf8'));
   assert.equal(fs.readFileSync(path.join(out,'index.html'),'utf8'),fs.readFileSync(path.join(out,'taskpane.html'),'utf8'));
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
