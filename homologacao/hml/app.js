@@ -8,7 +8,7 @@
  const resetSelect=(id,label)=>{$(id).replaceChildren(new Option(label,''))};
  function clearDetails(){resetSelect('table','Selecione uma tabela');clear('geometry');clear('candidates')}
  function clearAll(){reader=null;text('scope','Não identificada');resetSelect('sheet','Selecione uma aba');clearDetails()}
- function refresh(){const has=ready&&!busy&&!!reader&&!!$('sheet').value;controls.forEach(el=>el.disabled=true);$('identify').disabled=!ready||busy;$('sheet').disabled=!ready||busy||!reader;for(const id of ['metadata','inspect','window','row','column'])$(id).disabled=!has;$('table').disabled=!has||$('table').options.length<2;$('inspect-table').disabled=$('table').disabled||!$('table').value}
+ function refresh(){const has=ready&&!busy&&!!reader&&!!$('sheet').value;controls.forEach(el=>el.disabled=true);$('consent').disabled=busy;$('identify').disabled=!ready||busy||!$('consent').checked;$('sheet').disabled=!ready||busy||!reader;for(const id of ['metadata','inspect','window','row','column'])$(id).disabled=!has;$('table').disabled=!has||$('table').options.length<2;$('inspect-table').disabled=$('table').disabled||!$('table').value}
  function fail(message){error.hidden=false;error.textContent=message;status.textContent='Consulta interrompida.';clearAll()}
  function result(r){if(!r.ok){fail(engine.failureMessage(r.code));return null}return r.value}
  async function action(fn){if(busy||!ready)return;busy=true;refresh();error.hidden=true;status.textContent='Consultando o Excel…';try{await fn()}catch{fail('Não foi possível identificar ou consultar a pasta. Salve uma cópia de teste, verifique as permissões e tente novamente.')}finally{busy=false;refresh()}}
@@ -49,7 +49,7 @@
   const v=result(await engine.inventoryWorkbook(reader));if(!v)return;
   text('scope',v.scope.id);for(const s of v.sheets)$('sheet').append(new Option(s.name,s.id));status.textContent=v.sheets.length+' aba(s) identificada(s). Selecione uma para continuar.';
  }));
- $('consent').addEventListener('change',()=>{if(!$('consent').checked&&!busy){clearAll();refresh()}});
+ $('consent').addEventListener('change',()=>{if(!$('consent').checked&&!busy)clearAll();refresh()});
  $('sheet').addEventListener('change',()=>{clearDetails();refresh()});
  $('table').addEventListener('change',()=>{clear('candidates');refresh()});
  const consult=fn=>action(async()=>{clear('candidates');if(!$('consent').checked||!reader){fail('Confirme a pasta de teste e identifique-a novamente.');return}await fn()});
