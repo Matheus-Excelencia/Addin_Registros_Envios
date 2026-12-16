@@ -1,11 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "node scripts/build-hml.cjs",
-  "outputDirectory": "hml-dist",
-  "git": {
-    "deploymentEnabled": false
-  },
+  "buildCommand": "node scripts/sync-demo.cjs --check",
+  "outputDirectory": "public",
   "headers": [
     {
       "source": "/manifest.xml",
@@ -19,19 +16,21 @@
           "value": "attachment; filename=\"manifest.xml\""
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/preview-alpha20",
+      "destination": "/demo/index.html",
+      "permanent": false
     },
     {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "no-referrer"
-        }
-      ]
+      "source": "/preview-alpha20/:path*",
+      "destination": "/:path*",
+      "permanent": false
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
