@@ -31,9 +31,10 @@ test('HML editor requires explicit selection, validates edits, confirms in memor
  const elements=Object.fromEntries(ids.map(([,tag,id])=>[id,new Element(tag)]));const $=id=>elements[id];
  function Option(label,value){const el=new Element('option');el.textContent=label;el.value=value;return el}
  const h=fixture(),reader=await ctx.RegistraInventory.createBoundInventory(h.runner.run,async()=>a,h.probe);
- const scope={kind:'office',id:a};let changed=false;
+ const scope={kind:'office',id:a};let changed=false, drift=false;
  ctx.RegistraInventory={...ctx.RegistraInventory,createBoundInventory:async()=>reader};
  const original=ctx.RegistraMapping;
+ const review=ctx.RegistraSchema;ctx.RegistraSchema={...review,revalidateSchema:async(...args)=>drift?{status:'incompatible',issues:[{code:'header-changed',columnIndex:1}]}:review.revalidateSchema(...args)};
  ctx.RegistraMapping={...original,confirmDraft:async(...args)=>changed?{ok:false,code:'schema-changed'}:original.confirmDraft(...args)};
  Object.assign(ctx,{document:{getElementById:$,createElement:tag=>new Element(tag)},Option,Excel:{run:h.runner.run},Office:{onReady:async()=>({host:'Excel'}),HostType:{Excel:'Excel'},context:{requirements:h.probe}}});
  new vm.Script(fs.readFileSync('homologacao/hml/app.js','utf8')).runInContext(ctx);await new Promise(resolve=>setImmediate(resolve));
@@ -49,9 +50,17 @@ test('HML editor requires explicit selection, validates edits, confirms in memor
  field('type').value='integer';await field('type').emit('change');assert.equal(field('review').checked,false);assert.equal($('mapping-confirm').disabled,true);
  field('type').value='text';await field('type').emit('change');field('review').checked=true;await field('review').emit('change');
  await $('mapping-confirm').emit('click');assert.match($('mapping-state').textContent,/confirmado/);assert.equal(field('label').disabled,true);assert.equal($('mapping-add').disabled,true);
- $('consent').checked=false;await $('consent').emit('change');assert.equal($('mapping').hidden,true);assert.equal($('mapping-fields').children.length,0);assert.equal($('scope').textContent,'Não identificada');
+ assert.equal($('review').hidden,false);assert.equal($('review-confirm').disabled,true);
+ assert.equal($('review-preview').children[1].disabled,true);
+ $('review-ack').checked=true;await $('review-ack').emit('change');assert.equal($('review-confirm').disabled,false);
+ await $('review-confirm').emit('click');assert.match($('review-state').textContent,/compatível nas duas consultas/);assert.equal($('review-confirm').disabled,true);
+ await $('review-edit').emit('click');assert.equal($('review').hidden,true);assert.equal($('mapping-fields').children[0].children[1].disabled,false);
+ await $('mapping-confirm').emit('click');assert.equal($('review').hidden,false);
+ $('consent').checked=false;await $('consent').emit('change');assert.equal($('mapping').hidden,true);assert.equal($('mapping-fields').children.length,0);assert.equal($('review').hidden,true);assert.equal($('review-preview').children.length,0);assert.equal($('scope').textContent,'Não identificada');
  $('consent').checked=true;await $('consent').emit('change');await $('identify').emit('click');$('sheet').value='s';await $('sheet').emit('change');await $('inspect').emit('click');await $('candidates').querySelectorAll('button')[0].emit('click');await $('mapping-add').emit('click');
  const second=$('mapping-fields').children[0];const find=id=>second.children.find(el=>el.id==='field-1-'+id);
  find('label').value='Código';await find('label').emit('input');find('column').value='1';await find('column').emit('change');find('review').checked=true;await find('review').emit('change');
- changed=true;await $('mapping-confirm').emit('click');assert.equal($('mapping').hidden,true);assert.equal($('error').hidden,false);assert.equal($('scope').textContent,'Não identificada');
+ await $('mapping-confirm').emit('click');assert.equal($('review').hidden,false);drift=true;$('review-ack').checked=true;await $('review-ack').emit('change');await $('review-confirm').emit('click');assert.equal($('mapping').hidden,true);assert.equal($('review').hidden,true);assert.equal($('error').hidden,false);assert.match($('error').textContent,/Cabeçalho alterado/);assert.equal($('scope').textContent,'Não identificada');
+ drift=false;changed=true;await $('identify').emit('click');$('sheet').value='s';await $('sheet').emit('change');await $('inspect').emit('click');await $('candidates').querySelectorAll('button')[0].emit('click');await $('mapping-add').emit('click');
+ const third=$('mapping-fields').children[0],lookup=id=>third.children.find(el=>el.id==='field-1-'+id);lookup('label').value='Código';await lookup('label').emit('input');lookup('column').value='1';await lookup('column').emit('change');lookup('review').checked=true;await lookup('review').emit('change');await $('mapping-confirm').emit('click');assert.equal($('mapping').hidden,true);assert.equal($('error').hidden,false);assert.equal($('scope').textContent,'Não identificada');
 });

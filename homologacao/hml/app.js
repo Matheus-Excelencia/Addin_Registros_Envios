@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id), status=$('status'),error=$('error'), controls=['identify','sheet','metadata','inspect','table','inspect-table','window','row','column'].map($);
- const engine=globalThis.RegistraInventory, mapping=globalThis.RegistraMapping; let reader=null, scope=null, draft=null, nextId=null, busy=false, ready=false;
+ const engine=globalThis.RegistraInventory, mapping=globalThis.RegistraMapping, schema=globalThis.RegistraSchema; let reader=null, scope=null, draft=null, baseline=null, nextId=null, busy=false, ready=false;
  const text=(id,value)=>{$(id).textContent=value};
  const clear=id=>$(id).replaceChildren();
  const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=String(value);return n};
@@ -46,13 +46,14 @@
 
  // MAP-002: ephemeral mapping, never a write authorization.
  const fieldTypes={...types,'long-text':'Texto longo','single-choice':'Escolha única','multi-choice':'Múltipla escolha'};
- function clearDraft(){draft=null;nextId=null;$('mapping').hidden=true;clear('mapping-fields');clear('mapping-issues');text('mapping-destination','');text('mapping-state','')}
+ function clearDraft(){clearReview();draft=null;nextId=null;$('mapping').hidden=true;clear('mapping-fields');clear('mapping-issues');text('mapping-destination','');text('mapping-state','')}
  function refreshEditor(){
   const active=!!draft&&!busy&&ready&&$('consent').checked, editable=active&&draft.state==='draft';
   for(const el of $('mapping-fields').querySelectorAll('input,select,button'))el.disabled=!editable;
   $('mapping-add').disabled=!editable||draft.fields.length>=draft.destination.columns.length;
   $('mapping-confirm').disabled=!editable||mapping.validateDraft(draft).length>0;
   $('mapping-discard').disabled=!active;
+  $('review-edit').disabled=!active||!baseline;$('review-ack').disabled=!active||!baseline;$('review-confirm').disabled=!active||!baseline||!$('review-ack').checked;
  }
  function validateEditor(){
   clear('mapping-issues');if(!draft)return;
@@ -105,7 +106,48 @@
  $('mapping-discard').addEventListener('click',()=>{if(busy||!draft)return;clearDraft();clear('candidates');status.textContent='Mapeamento descartado. Analise o destino novamente.';refresh()});
  $('mapping-confirm').addEventListener('click',()=>{
   if(!draft||draft.state!=='draft'||!reader||!$('consent').checked||mapping.validateDraft(draft).length)return;
-  return action(async()=>{const confirmed=result(await mapping.confirmDraft(reader,draft));if(!confirmed)return;draft=confirmed;validateEditor();status.textContent='Estrutura reconsultada e mapeamento confirmado somente em memória.'});
+  return action(async()=>{const confirmed=result(await mapping.confirmDraft(reader,draft));if(!confirmed)return;draft=confirmed;validateEditor();if(renderReview())status.textContent='Estrutura reconsultada e mapeamento confirmado somente em memória.'});
+ });
+
+ // MAP-003: structural evidence only; no storage, submit action or prewrite token.
+ function clearReview(){baseline=null;$('review').hidden=true;$('review-ack').checked=false;clear('review-preview');clear('review-bindings');text('review-state','')}
+ function renderReview(){
+  clearReview();const snap=schema.snapshotDraft(draft);
+  if(!snap.ok){fail('Não foi possível revisar toda a estrutura. Verifique se todos os cabeçalhos do destino são únicos e preenchidos.');return false}
+  baseline=snap.value;
+  for(const f of draft.fields){
+   const c=baseline.columns.find(c=>c.index===f.columnIndex);
+   $('review-bindings').append(node('li',f.label+' → coluna '+(c.index+1)+' · '+c.header+' · '+(fieldTypes[f.type]??f.type)+(f.required?' · obrigatória':' · opcional')));
+   const label=node('label',f.label+(f.required?' *':''));label.htmlFor='preview-'+f.id;
+   let input;
+   if(f.type==='long-text'){input=document.createElement('textarea');input.rows=3}
+   else if(['boolean','single-choice','multi-choice'].includes(f.type)){
+    input=document.createElement('select');
+    if(f.type==='boolean'){input.append(new Option('Selecione…',''),new Option('Sim','true'),new Option('Não','false'))}
+    else{input.append(new Option('Opções ainda não configuradas',''));input.multiple=f.type==='multi-choice'}
+   }else{
+    input=document.createElement('input');input.type=({integer:'number',decimal:'number',currency:'number',percent:'number',date:'date',time:'time'})[f.type]??'text';
+    if(f.type==='integer')input.step='1';else if(input.type==='number')input.step='any';
+    if(f.type==='currency')input.placeholder='R$';else if(f.type==='percent')input.placeholder='%';
+   }
+   input.id=label.htmlFor;input.disabled=true;$('review-preview').append(label,input);
+  }
+  $('review').hidden=false;text('review-state','Revise o formulário e confirme para realizar duas novas consultas independentes.');refreshEditor();return true;
+ }
+ $('review-edit').addEventListener('click',()=>{if(busy||!baseline||!draft)return;clearReview();draft=mapping.editDraft(draft,draft.fields);renderFields();status.textContent='Mapeamento reaberto para edição.'});
+ $('review-ack').addEventListener('change',()=>{text('review-state','Confirme a estrutura para obter uma nova verificação.');refreshEditor()});
+ $('review-confirm').addEventListener('click',()=>{
+  if(busy||!baseline||!draft||!reader||!$('consent').checked||!$('review-ack').checked)return;
+  return action(async()=>{
+   text('review-state','Revalidando a estrutura…');$('review-ack').checked=false;
+   const r=await schema.revalidateSchema(reader,baseline);
+   if(r.status!=='compatible'){
+    const messages=r.issues.map(i=>(r.status==='blocked'?schema.observationMessage(i.code):schema.schemaMessage(i.code))+(i.columnIndex===undefined?'':' Coluna '+(i.columnIndex+1)+'.'));
+    fail('Revisão interrompida. '+messages.join(' ')+' Identifique e mapeie novamente.');return;
+   }
+   text('review-state','Revisão concluída: estrutura compatível nas duas consultas. Resultado válido apenas como evidência desta sessão.');
+   status.textContent='MAP-003 revalidado. Nenhuma gravação realizada.';
+  });
  });
  $('identify').addEventListener('click',()=>action(async()=>{
   clearAll();if(!$('consent').checked){status.textContent='Confirme que a pasta contém apenas dados fictícios.';return}
@@ -121,6 +163,6 @@
  $('inspect').addEventListener('click',()=>consult(async()=>{clearDetails();const v=result(await engine.inspectSheet(reader,$('sheet').value));if(v){metadata(v.metadata);render(v.candidates,v.truncated);status.textContent='Cabeçalhos analisados.'}}));
  $('inspect-table').addEventListener('click',()=>consult(async()=>{const v=result(await engine.inspectTable(reader,$('sheet').value,$('table').value));if(v){render(v.candidate?[v.candidate]:[],v.truncated,$('table').value);status.textContent='Tabela analisada.'}}));
  $('window').addEventListener('click',()=>consult(async()=>{const row=Number($('row').value),col=Number($('column').value);if(!Number.isInteger(row)||!Number.isInteger(col)||row<1||row>1048576||col<1||col>16384){status.textContent='Informe linha e coluna válidas.';return}const v=result(await engine.inspectWindow(reader,{worksheetId:$('sheet').value,startRow:row-1,startColumn:col-1,rowCount:Math.min(32,1048577-row),columnCount:Math.min(64,16385-col)}));if(v){render(v,true);status.textContent='Janela analisada.'}}));
- refresh();if(typeof Office==='undefined'||!engine||!mapping){fail('Abra no Excel. Office.js ou motor indisponível.');return}
+ refresh();if(typeof Office==='undefined'||!engine||!mapping||!schema){fail('Abra no Excel. Office.js ou motor indisponível.');return}
  Office.onReady().then(info=>{if(info.host!==Office.HostType.Excel||typeof Excel==='undefined'||typeof Excel.run!=='function'||!probe.isSetSupported('ExcelApi','1.4')){fail('ExcelApi 1.4 indisponível.');return}ready=true;status.textContent='Excel conectado. Confirme a pasta de teste.';refresh()}).catch(()=>fail('Office indisponível.'));
 })();

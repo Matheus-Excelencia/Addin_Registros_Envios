@@ -24,7 +24,7 @@ export type PrewriteDecision =
 const validId=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
 const fail=(code:Extract<PrewriteDecision,{status:'blocked'}>['code'],cause?:FailureCode):PrewriteDecision=>cause===undefined?{status:'blocked',code}:{status:'blocked',code,cause};
 function valid(c:PrewriteContext):boolean{
-  return !!c&&c.version===PREWRITE_VERSION&&c.scope==='demo'&&validId(c.profileId)&&validId(c.formId)&&Number.isSafeInteger(c.revision)&&c.revision>=1&&canonicalSchema(c.schema).ok;
+  return !!c&&c.version===PREWRITE_VERSION&&c.scope==='demo'&&validId(c.profileId)&&validId(c.formId)&&Number.isSafeInteger(c.revision)&&c.revision>=1&&c.schema?.scope==='demo'&&canonicalSchema(c.schema).ok;
 }
 function copy(c:PrewriteContext):PrewriteContext{
   return {version:c.version,scope:c.scope,profileId:c.profileId,revision:c.revision,formId:c.formId,schema:{...c.schema,columns:c.schema.columns.map(x=>({...x,formats:[...x.formats]})),bindings:c.schema.bindings.map(x=>({...x}))}};

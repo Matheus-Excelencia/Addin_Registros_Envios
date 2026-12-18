@@ -808,9 +808,289 @@ function mappingMessage(code) {
 /** Local sequence, scoped to a draft editor. Deleted IDs are never reused in that editor. */
 function createFieldIdSequence() { let next = 0; return () => 'field-' + (++next); }
 
+},
+"core/src/schema":function(module,exports,load){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.SCHEMA_LIMITS = exports.SCHEMA_VERSION = void 0;
+exports.snapshotDraft = snapshotDraft;
+exports.canonicalSchema = canonicalSchema;
+exports.compareSchemas = compareSchemas;
+exports.captureSchema = captureSchema;
+exports.revalidateSchema = revalidateSchema;
+exports.observationMessage = observationMessage;
+exports.schemaMessage = schemaMessage;
+const errors_1 = load("core/src/errors");
+const inventory_1 = load("core/src/inventory");
+const mapping_1 = load("core/src/mapping");
+/** MAP-003 v1: structural evidence, not authorization or a write token. */
+exports.SCHEMA_VERSION = 1;
+exports.SCHEMA_LIMITS = Object.freeze({ columns: inventory_1.DISCOVERY_LIMITS.columns, fields: inventory_1.DISCOVERY_LIMITS.columns, canonicalChars: 262144, revalidationPasses: 2 });
+const text = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= inventory_1.DISCOVERY_LIMITS.textLength;
+const id = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+const validScope = (kind, value) => kind === 'demo' ? id(value) : kind === 'office' && typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+const normalize = (v) => v.normalize('NFKC').trim().toLowerCase();
+const types = ['empty', 'text', 'integer', 'decimal', 'boolean', 'mixed', 'currency', 'percent', 'date', 'time', 'datetime', 'duration'];
+const formats = ['number', 'currency', 'percent', 'date', 'time', 'datetime', 'duration', 'unknown'];
+const ordered = (values) => [...new Set(values)].sort();
+const byId = (a, b) => a.fieldId < b.fieldId ? -1 : a.fieldId > b.fieldId ? 1 : 0;
+/** Reject incomplete width and ambiguous headers, including unbound columns. */
+function snapshotDraft(draft) {
+    try {
+        if (draft.state !== 'confirmed' || (0, mapping_1.validateDraft)(draft).length)
+            return (0, errors_1.failure)('invalid-input');
+        return fromDraft(draft);
+    }
+    catch {
+        return (0, errors_1.failure)('invalid-input');
+    }
+}
+function fromDraft(draft) {
+    const d = draft.destination;
+    if (!validScope(d.scope.kind, d.scope.id) || d.region.columnCount > exports.SCHEMA_LIMITS.columns || d.columns.length !== d.region.columnCount || !(0, inventory_1.validRegion)(d.region))
+        return (0, errors_1.failure)('invalid-input');
+    const columns = [];
+    const seen = new Set();
+    for (let i = 0; i < d.columns.length; i++) {
+        const c = d.columns[i];
+        if (!c || c.columnIndex !== d.region.startColumn + i || !text(c.header) || c.duplicate || !types.includes(c.type) || !Array.isArray(c.formatKinds) || c.formatKinds.length > formats.length || c.formatKinds.some(f => !formats.includes(f)))
+            return (0, errors_1.failure)('invalid-input');
+        const key = normalize(c.header);
+        if (!text(key) || seen.has(key))
+            return (0, errors_1.failure)('invalid-input');
+        seen.add(key);
+        columns.push({ index: c.columnIndex, header: c.header, normalizedHeader: key, inferredType: c.type, formats: ordered(c.formatKinds) });
+    }
+    const s = { version: exports.SCHEMA_VERSION, scope: d.scope.kind, workbookId: d.scope.id, worksheetId: d.worksheetId, worksheetName: d.worksheetName, tableId: d.tableId, tableName: d.tableName, startRow: d.region.startRow, startColumn: d.region.startColumn, headerRow: d.headerRow, columnCount: d.region.columnCount, columns, bindings: draft.fields.map(f => ({ fieldId: f.id, columnIndex: f.columnIndex, type: f.type })).sort(byId) };
+    return canonicalSchema(s).ok ? { ok: true, value: s } : (0, errors_1.failure)('invalid-input');
+}
+/** Fixed positional encoding, no locale-dependent sort, no record values or labels.
+ * Full canonical text is compared in v1; no digest or persistence. */
+function canonicalSchema(s) {
+    try {
+        if (!s || s.version !== exports.SCHEMA_VERSION || !validScope(s.scope, s.workbookId) || !text(s.worksheetId) || !text(s.worksheetName) ||
+            (s.tableId === null ? s.tableName !== null : !text(s.tableId) || !text(s.tableName)) ||
+            !Number.isSafeInteger(s.headerRow) || s.headerRow < s.startRow || s.headerRow >= 1048576 ||
+            !(0, inventory_1.validRegion)({ startRow: s.startRow, startColumn: s.startColumn, rowCount: 1, columnCount: s.columnCount }) ||
+            s.columnCount > exports.SCHEMA_LIMITS.columns || !Array.isArray(s.columns) || s.columns.length !== s.columnCount ||
+            !Array.isArray(s.bindings) || !s.bindings.length || s.bindings.length > exports.SCHEMA_LIMITS.fields)
+            return (0, errors_1.failure)('invalid-input');
+        if (s.tableId !== null && s.headerRow !== s.startRow)
+            return (0, errors_1.failure)('invalid-input');
+        const names = new Set(), indices = new Set(), ids = new Set(), bound = new Set();
+        const columns = Array.from(s.columns, (c, i) => {
+            if (!c || c.index !== s.startColumn + i || !text(c.header) || !text(c.normalizedHeader) || c.normalizedHeader !== normalize(c.header) || names.has(c.normalizedHeader) || !types.includes(c.inferredType) || !Array.isArray(c.formats) || c.formats.length > formats.length || Array.from(c.formats).some(f => typeof f !== 'string' || !formats.includes(f)))
+                throw Error('invalid');
+            names.add(c.normalizedHeader);
+            indices.add(c.index);
+            return [c.index, c.header, c.normalizedHeader, c.inferredType, ordered(c.formats)];
+        });
+        const bindings = Array.from(s.bindings, b => {
+            if (!b || !id(b.fieldId) || ids.has(b.fieldId) || !indices.has(b.columnIndex) || bound.has(b.columnIndex) || !mapping_1.FIELD_TYPES.includes(b.type))
+                throw Error('invalid');
+            ids.add(b.fieldId);
+            bound.add(b.columnIndex);
+            return { fieldId: b.fieldId, columnIndex: b.columnIndex, type: b.type };
+        }).sort(byId).map(b => [b.fieldId, b.columnIndex, b.type]);
+        const value = JSON.stringify([exports.SCHEMA_VERSION, s.scope, s.workbookId, s.worksheetId, s.worksheetName, s.tableId, s.tableName, s.startRow, s.startColumn, s.headerRow, s.columnCount, columns, bindings]);
+        return value.length <= exports.SCHEMA_LIMITS.canonicalChars ? { ok: true, value } : (0, errors_1.failure)('invalid-input');
+    }
+    catch {
+        return (0, errors_1.failure)('invalid-input');
+    }
+}
+function compareSchemas(expected, current) {
+    const fail = (code) => ({ compatible: false, issues: [{ code }] });
+    if (!expected || !current)
+        return fail('invalid-snapshot');
+    if (expected.version !== exports.SCHEMA_VERSION || current.version !== exports.SCHEMA_VERSION)
+        return fail('unsupported-version');
+    const a = canonicalSchema(expected), b = canonicalSchema(current);
+    if (!a.ok || !b.ok)
+        return fail('invalid-snapshot');
+    if (expected.scope !== current.scope || expected.workbookId !== current.workbookId)
+        return fail('workbook-changed');
+    if (expected.worksheetId !== current.worksheetId || expected.worksheetName !== current.worksheetName)
+        return fail('worksheet-changed');
+    if (expected.tableId !== current.tableId || expected.tableName !== current.tableName)
+        return fail('table-changed');
+    if (a.value === b.value)
+        return { compatible: true, issues: [] };
+    const issues = [];
+    if (expected.startRow !== current.startRow || expected.startColumn !== current.startColumn || expected.headerRow !== current.headerRow || expected.columnCount !== current.columnCount)
+        issues.push({ code: 'geometry-changed' });
+    const old = new Map(expected.columns.map(c => [c.index, c])), now = new Map(current.columns.map(c => [c.index, c]));
+    for (const c of expected.columns) {
+        const n = now.get(c.index);
+        if (!n) {
+            issues.push({ code: 'column-removed', columnIndex: c.index });
+            continue;
+        }
+        if (c.header !== n.header)
+            issues.push({ code: 'header-changed', columnIndex: c.index });
+        if (c.inferredType !== n.inferredType)
+            issues.push({ code: 'type-changed', columnIndex: c.index });
+        if (JSON.stringify(ordered(c.formats)) !== JSON.stringify(ordered(n.formats)))
+            issues.push({ code: 'format-changed', columnIndex: c.index });
+    }
+    for (const c of current.columns)
+        if (!old.has(c.index))
+            issues.push({ code: 'column-added', columnIndex: c.index });
+    const bindingKey = (s) => JSON.stringify([...s.bindings].sort(byId).map(f => [f.fieldId, f.columnIndex, f.type]));
+    if (bindingKey(expected) !== bindingKey(current))
+        issues.push({ code: 'binding-changed' });
+    return { compatible: false, issues: issues.length ? issues : [{ code: 'invalid-snapshot' }] };
+}
+/** Bounded read using MAP-001/002. Captures evidence, not a confirmed profile.
+ * Type review is a separate MAP-002 decision; changed types must remain observable. */
+async function captureSchema(port, selection, fields) {
+    try {
+        if (!validScope(selection.scope.kind, selection.scope.id) || !Array.isArray(fields) || !fields.length || fields.length > exports.SCHEMA_LIMITS.fields)
+            return (0, errors_1.failure)('invalid-input');
+        const copied = fields.map(f => ({ ...f }));
+        const selected = await (0, mapping_1.selectDestination)(port, { ...selection, scope: { ...selection.scope } });
+        if (!selected.ok)
+            return selected;
+        const draft = (0, mapping_1.editDraft)((0, mapping_1.createDraft)(selected.value), copied);
+        if ((0, mapping_1.validateDraft)(draft).some(i => i.code !== 'review-type'))
+            return (0, errors_1.failure)('invalid-input');
+        return fromDraft(draft);
+    }
+    catch {
+        return (0, errors_1.failure)('unavailable');
+    }
+}
+const safeCause = (v) => v === 'permission-denied' || v === 'invalid-input' || v === 'schema-changed' || v === 'conflict' || v === 'unknown-outcome' || v === 'unavailable' ? v : 'unavailable';
+const blocked = (code, cause) => ({ ok: false, issue: cause === undefined ? { code } : { code, cause: safeCause(cause) } });
+// Copy observed geometry before another adapter call can mutate a shared object.
+const geometry = (r) => [r.startRow, r.startColumn, r.rowCount, r.columnCount];
+/** Two bounded observations; never expands the window or scans for a replacement header.
+ * Uses only the selected sheet/table and the original absolute header row. */
+async function observe(port, baseline) {
+    try {
+        const scope = await port.identify();
+        if (!scope.ok)
+            return blocked('read-failed', scope.code);
+        if (scope.value.kind !== baseline.scope || scope.value.id !== baseline.workbookId)
+            return blocked('identity-mismatch');
+        const meta = await port.describeSheet(baseline.worksheetId);
+        if (!meta.ok)
+            return blocked(meta.code === 'invalid-input' ? 'destination-missing' : 'read-failed', meta.code);
+        if (!(0, inventory_1.validMetadata)(meta.value) || meta.value.id !== baseline.worksheetId)
+            return blocked('invalid-metadata');
+        const table = baseline.tableId === null ? null : meta.value.tables.find(t => t.id === baseline.tableId);
+        if (baseline.tableId !== null && !table)
+            return blocked('destination-missing');
+        const source = table ?? meta.value.used;
+        if (!source)
+            return blocked('destination-missing');
+        const region = { ...source };
+        const sheetName = meta.value.name, tableName = table?.name ?? null;
+        const beforeShape = JSON.stringify([meta.value.id, sheetName, table?.id ?? null, tableName, geometry(region)]);
+        if (region.columnCount > exports.SCHEMA_LIMITS.columns)
+            return blocked('width-limit');
+        const headerRow = table ? table.startRow : baseline.headerRow;
+        if (headerRow < region.startRow || headerRow >= region.startRow + region.rowCount)
+            return blocked('header-unavailable');
+        let candidate;
+        if (table) {
+            const result = await (0, inventory_1.inspectTable)(port, baseline.worksheetId, table.id);
+            if (!result.ok)
+                return blocked(result.code === 'schema-changed' ? 'unstable-observation' : 'read-failed', result.code);
+            if (JSON.stringify(geometry(result.value.table)) !== JSON.stringify(geometry(region)) || result.value.table.name !== tableName || result.value.table.id !== baseline.tableId)
+                return blocked('unstable-observation');
+            candidate = result.value.candidate;
+        }
+        else {
+            const result = await (0, inventory_1.inspectWindow)(port, { worksheetId: baseline.worksheetId, startRow: headerRow, startColumn: region.startColumn, rowCount: Math.min(inventory_1.DISCOVERY_LIMITS.rows, region.startRow + region.rowCount - headerRow), columnCount: region.columnCount });
+            if (!result.ok)
+                return blocked(result.code === 'schema-changed' ? 'unstable-observation' : 'read-failed', result.code);
+            candidate = result.value.find(c => c.rowIndex === headerRow);
+        }
+        if (!candidate || candidate.rowIndex !== headerRow || candidate.columns.length !== region.columnCount)
+            return blocked('header-unavailable');
+        const columns = [];
+        const names = new Set();
+        for (const c of candidate.columns) {
+            if (!text(c.header) || c.duplicate)
+                return blocked('ambiguous-header');
+            const key = normalize(c.header);
+            if (names.has(key))
+                return blocked('ambiguous-header');
+            names.add(key);
+            columns.push({ index: c.columnIndex, header: c.header, normalizedHeader: key, inferredType: c.type, formats: ordered(c.formatKinds) });
+        }
+        const after = await port.describeSheet(baseline.worksheetId);
+        if (!after.ok)
+            return blocked('read-failed', after.code);
+        if (!(0, inventory_1.validMetadata)(after.value) || after.value.id !== baseline.worksheetId)
+            return blocked('invalid-metadata');
+        const afterScope = await port.identify();
+        if (!afterScope.ok)
+            return blocked('read-failed', afterScope.code);
+        if (afterScope.value.kind !== baseline.scope || afterScope.value.id !== baseline.workbookId)
+            return blocked('unstable-observation');
+        const shape = (m) => {
+            const t = baseline.tableId === null ? null : m.tables.find(x => x.id === baseline.tableId);
+            const r = t ?? m.used;
+            return JSON.stringify([m.id, m.name, t?.id ?? null, t?.name ?? null, r && [r.startRow, r.startColumn, r.rowCount, r.columnCount]]);
+        };
+        if (beforeShape !== shape(after.value))
+            return blocked('unstable-observation');
+        const indices = new Set(columns.map(c => c.index));
+        const bindings = baseline.bindings.filter(b => indices.has(b.columnIndex)).map(b => ({ ...b }));
+        const missingBindings = bindings.length !== baseline.bindings.length;
+        // A removed last binding cannot be encoded as a valid v1 schema. Fail closed.
+        if (!bindings.length)
+            return blocked('binding-unavailable');
+        const snapshot = { version: exports.SCHEMA_VERSION, scope: baseline.scope, workbookId: baseline.workbookId, worksheetId: baseline.worksheetId, worksheetName: sheetName, tableId: baseline.tableId, tableName, startRow: region.startRow, startColumn: region.startColumn, headerRow, columnCount: region.columnCount, columns, bindings };
+        if (!canonicalSchema(snapshot).ok)
+            return blocked('invalid-metadata');
+        return { ok: true, snapshot, missingBindings };
+    }
+    catch {
+        return blocked('read-failed', 'unavailable');
+    }
+}
+/** No retries, writes, persistence or remapping. Equal observations do not prove atomicity. */
+async function revalidateSchema(port, expected) {
+    const stop = (issue) => ({ status: 'blocked', issues: [issue] });
+    let baseline;
+    try {
+        if (!canonicalSchema(expected).ok)
+            return stop({ code: 'invalid-baseline' });
+        // Copy before any await: caller mutations cannot redefine the baseline mid-read.
+        baseline = { ...expected, columns: expected.columns.map(c => ({ ...c, formats: [...c.formats] })), bindings: expected.bindings.map(b => ({ ...b })) };
+        if (!canonicalSchema(baseline).ok)
+            return stop({ code: 'invalid-baseline' });
+    }
+    catch {
+        return stop({ code: 'invalid-baseline' });
+    }
+    const first = await observe(port, baseline);
+    if (!first.ok)
+        return stop(first.issue);
+    const second = await observe(port, baseline);
+    if (!second.ok)
+        return stop(second.issue);
+    if (!compareSchemas(first.snapshot, second.snapshot).compatible || first.missingBindings !== second.missingBindings)
+        return stop({ code: 'unstable-observation' });
+    const comparison = compareSchemas(baseline, second.snapshot);
+    return comparison.compatible && !second.missingBindings ? { status: 'compatible', issues: [] } : { status: 'incompatible', issues: comparison.issues };
+}
+function observationMessage(code) {
+    const messages = { 'invalid-baseline': 'Configuração estrutural inválida ou versão incompatível.', 'identity-mismatch': 'Pasta de trabalho diferente da configurada.', 'destination-missing': 'Destino original indisponível.', 'invalid-metadata': 'Informações da planilha inconsistentes.', 'width-limit': 'Não foi possível conferir todas as colunas.', 'header-unavailable': 'Cabeçalho original não encontrado.', 'ambiguous-header': 'Cabeçalhos vazios ou repetidos.', 'read-failed': 'Não foi possível consultar a estrutura.', 'unstable-observation': 'A estrutura mudou durante a consulta. Tente novamente.', 'binding-unavailable': 'Colunas vinculadas não estão disponíveis.' };
+    return messages[code];
+}
+function schemaMessage(code) {
+    const messages = { 'unsupported-version': 'Versão de esquema incompatível.', 'invalid-snapshot': 'Estrutura incompleta ou inválida.', 'workbook-changed': 'A pasta de trabalho mudou.', 'worksheet-changed': 'A aba mudou.', 'table-changed': 'A tabela mudou.', 'geometry-changed': 'A região de destino mudou.', 'column-added': 'Coluna adicionada.', 'column-removed': 'Coluna removida.', 'header-changed': 'Cabeçalho alterado.', 'type-changed': 'Tipo identificado alterado.', 'format-changed': 'Formato identificado alterado.', 'binding-changed': 'Vínculo alterado.' };
+    return messages[code];
+}
+
 }};
 const cache=Object.create(null);function load(id){if(!Object.hasOwn(modules,id))throw Error("Unknown module");if(!cache[id]){const m={exports:{}};cache[id]=m;modules[id](m,m.exports,load)}return cache[id].exports;}
-const core=load("core/src/inventory"),runtime=load("excel-adapter/src/office-runtime"),errors=load("core/src/errors"),mapping=load("core/src/mapping");
+const core=load("core/src/inventory"),runtime=load("excel-adapter/src/office-runtime"),errors=load("core/src/errors"),mapping=load("core/src/mapping"),schema=load("core/src/schema");
 global.RegistraInventory=Object.freeze({createBoundInventory:runtime.createBoundInventory,inventoryWorkbook:core.inventoryWorkbook,inspectSheet:core.inspectSheet,inspectTable:core.inspectTable,inspectWindow:core.inspectWindow,failureMessage:errors.failureMessage});
 global.RegistraMapping=Object.freeze({FIELD_TYPES:mapping.FIELD_TYPES,selectDestination:mapping.selectDestination,createDraft:mapping.createDraft,editDraft:mapping.editDraft,validateDraft:mapping.validateDraft,confirmDraft:mapping.confirmDraft,mappingMessage:mapping.mappingMessage,createFieldIdSequence:mapping.createFieldIdSequence});
+global.RegistraSchema=Object.freeze({snapshotDraft:schema.snapshotDraft,revalidateSchema:schema.revalidateSchema,schemaMessage:schema.schemaMessage,observationMessage:schema.observationMessage});
 })(globalThis);

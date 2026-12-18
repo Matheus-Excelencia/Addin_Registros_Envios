@@ -1,4 +1,4 @@
-import type { Result, FieldType, FailureCode } from './workbook';
+import type { Result, FieldType, FailureCode, WorkbookScope } from './workbook';
 import { failure } from './errors';
 import { DISCOVERY_LIMITS, validRegion, validMetadata, inspectWindow, inspectTable, type InventoryReadPort, type InferredType, type HeaderCandidate } from './inventory';
 import type { NumberFormatKind } from './number-format';
@@ -21,7 +21,7 @@ export interface SchemaBinding {
 }
 export interface SchemaSnapshot {
   readonly version: typeof SCHEMA_VERSION;
-  readonly scope: 'demo';
+  readonly scope: WorkbookScope['kind'];
   readonly workbookId: string;
   readonly worksheetId: string;
   readonly worksheetName: string;
@@ -39,6 +39,7 @@ export interface SchemaIssue { readonly code: SchemaIssueCode; readonly columnIn
 export interface SchemaComparison { readonly compatible: boolean; readonly issues: readonly SchemaIssue[]; }
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= DISCOVERY_LIMITS.textLength;
 const id = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+const validScope = (kind:unknown, value:unknown):boolean => kind==='demo'?id(value):kind==='office'&&typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const normalize = (v: string) => v.normalize('NFKC').trim().toLowerCase();
 const types: readonly InferredType[] = ['empty','text','integer','decimal','boolean','mixed','currency','percent','date','time','datetime','duration'];
 const formats: readonly NumberFormatKind[] = ['number','currency','percent','date','time','datetime','duration','unknown'];
@@ -54,7 +55,7 @@ export function snapshotDraft(draft: MappingDraft): Result<SchemaSnapshot> {
 }
 function fromDraft(draft: MappingDraft): Result<SchemaSnapshot> {
   const d=draft.destination;
-  if(d.scope.kind!=='demo'||d.region.columnCount>SCHEMA_LIMITS.columns||d.columns.length!==d.region.columnCount||!validRegion(d.region))return failure('invalid-input');
+  if(!validScope(d.scope.kind,d.scope.id)||d.region.columnCount>SCHEMA_LIMITS.columns||d.columns.length!==d.region.columnCount||!validRegion(d.region))return failure('invalid-input');
   const columns: SchemaColumn[]=[];
   const seen=new Set<string>();
   for(let i=0;i<d.columns.length;i++){
@@ -65,7 +66,7 @@ function fromDraft(draft: MappingDraft): Result<SchemaSnapshot> {
     seen.add(key);
     columns.push({index:c.columnIndex,header:c.header,normalizedHeader:key,inferredType:c.type,formats:ordered(c.formatKinds)});
   }
-  const s:SchemaSnapshot={version:SCHEMA_VERSION,scope:'demo',workbookId:d.scope.id,worksheetId:d.worksheetId,worksheetName:d.worksheetName,tableId:d.tableId,tableName:d.tableName,startRow:d.region.startRow,startColumn:d.region.startColumn,headerRow:d.headerRow,columnCount:d.region.columnCount,columns,bindings:draft.fields.map(f=>({fieldId:f.id,columnIndex:f.columnIndex,type:f.type})).sort(byId)};
+  const s:SchemaSnapshot={version:SCHEMA_VERSION,scope:d.scope.kind,workbookId:d.scope.id,worksheetId:d.worksheetId,worksheetName:d.worksheetName,tableId:d.tableId,tableName:d.tableName,startRow:d.region.startRow,startColumn:d.region.startColumn,headerRow:d.headerRow,columnCount:d.region.columnCount,columns,bindings:draft.fields.map(f=>({fieldId:f.id,columnIndex:f.columnIndex,type:f.type})).sort(byId)};
   return canonicalSchema(s).ok?{ok:true,value:s}:failure('invalid-input');
 }
 
@@ -73,7 +74,7 @@ function fromDraft(draft: MappingDraft): Result<SchemaSnapshot> {
  * Full canonical text is compared in v1; no digest or persistence. */
 export function canonicalSchema(s: SchemaSnapshot): Result<string> {
   try{
-    if(!s||s.version!==SCHEMA_VERSION||s.scope!=='demo'||!id(s.workbookId)||!text(s.worksheetId)||!text(s.worksheetName)||
+    if(!s||s.version!==SCHEMA_VERSION||!validScope(s.scope,s.workbookId)||!text(s.worksheetId)||!text(s.worksheetName)||
        (s.tableId===null?s.tableName!==null:!text(s.tableId)||!text(s.tableName))||
        !Number.isSafeInteger(s.headerRow)||s.headerRow<s.startRow||s.headerRow>=1048576||
        !validRegion({startRow:s.startRow,startColumn:s.startColumn,rowCount:1,columnCount:s.columnCount})||
@@ -100,7 +101,7 @@ export function compareSchemas(expected:SchemaSnapshot,current:SchemaSnapshot):S
   if(expected.version!==SCHEMA_VERSION||current.version!==SCHEMA_VERSION)return fail('unsupported-version');
   const a=canonicalSchema(expected),b=canonicalSchema(current);
   if(!a.ok||!b.ok)return fail('invalid-snapshot');
-  if(expected.workbookId!==current.workbookId)return fail('workbook-changed');
+  if(expected.scope!==current.scope||expected.workbookId!==current.workbookId)return fail('workbook-changed');
   if(expected.worksheetId!==current.worksheetId||expected.worksheetName!==current.worksheetName)return fail('worksheet-changed');
   if(expected.tableId!==current.tableId||expected.tableName!==current.tableName)return fail('table-changed');
   if(a.value===b.value)return {compatible:true,issues:[]};
@@ -123,7 +124,7 @@ export function compareSchemas(expected:SchemaSnapshot,current:SchemaSnapshot):S
  * Type review is a separate MAP-002 decision; changed types must remain observable. */
 export async function captureSchema(port:InventoryReadPort,selection:DestinationSelection,fields:readonly DraftField[]):Promise<Result<SchemaSnapshot>> {
   try{
-    if(selection.scope.kind!=='demo'||!Array.isArray(fields)||!fields.length||fields.length>SCHEMA_LIMITS.fields)return failure('invalid-input');
+    if(!validScope(selection.scope.kind,selection.scope.id)||!Array.isArray(fields)||!fields.length||fields.length>SCHEMA_LIMITS.fields)return failure('invalid-input');
     const copied=fields.map(f=>({...f}));
     const selected=await selectDestination(port,{...selection,scope:{...selection.scope}});
     if(!selected.ok)return selected;
@@ -151,7 +152,7 @@ async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<O
   try{
     const scope=await port.identify();
     if(!scope.ok)return blocked('read-failed',scope.code);
-    if(scope.value.kind!=='demo'||scope.value.id!==baseline.workbookId)return blocked('identity-mismatch');
+    if(scope.value.kind!==baseline.scope||scope.value.id!==baseline.workbookId)return blocked('identity-mismatch');
     const meta=await port.describeSheet(baseline.worksheetId);
     if(!meta.ok)return blocked(meta.code==='invalid-input'?'destination-missing':'read-failed',meta.code);
     if(!validMetadata(meta.value)||meta.value.id!==baseline.worksheetId)return blocked('invalid-metadata');
@@ -191,7 +192,7 @@ async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<O
     if(!validMetadata(after.value)||after.value.id!==baseline.worksheetId)return blocked('invalid-metadata');
     const afterScope=await port.identify();
     if(!afterScope.ok)return blocked('read-failed',afterScope.code);
-    if(afterScope.value.kind!=='demo'||afterScope.value.id!==baseline.workbookId)return blocked('unstable-observation');
+    if(afterScope.value.kind!==baseline.scope||afterScope.value.id!==baseline.workbookId)return blocked('unstable-observation');
     const shape=(m:typeof meta.value)=>{
       const t=baseline.tableId===null?null:m.tables.find(x=>x.id===baseline.tableId);
       const r=t??m.used;
@@ -203,7 +204,7 @@ async function observe(port:InventoryReadPort,baseline:SchemaSnapshot):Promise<O
     const missingBindings=bindings.length!==baseline.bindings.length;
     // A removed last binding cannot be encoded as a valid v1 schema. Fail closed.
     if(!bindings.length)return blocked('binding-unavailable');
-    const snapshot:SchemaSnapshot={version:SCHEMA_VERSION,scope:'demo',workbookId:baseline.workbookId,worksheetId:baseline.worksheetId,worksheetName:sheetName,tableId:baseline.tableId,tableName,startRow:region.startRow,startColumn:region.startColumn,headerRow,columnCount:region.columnCount,columns,bindings};
+    const snapshot:SchemaSnapshot={version:SCHEMA_VERSION,scope:baseline.scope,workbookId:baseline.workbookId,worksheetId:baseline.worksheetId,worksheetName:sheetName,tableId:baseline.tableId,tableName,startRow:region.startRow,startColumn:region.startColumn,headerRow,columnCount:region.columnCount,columns,bindings};
     if(!canonicalSchema(snapshot).ok)return blocked('invalid-metadata');
     return {ok:true,snapshot,missingBindings};
   }catch{return blocked('read-failed','unavailable');}

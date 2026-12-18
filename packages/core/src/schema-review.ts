@@ -11,7 +11,7 @@ export interface QuestionDiagnostic {
   readonly affected: boolean;
 }
 export interface ReviewChoice { readonly fieldId:string; readonly columnIndex:number; readonly reviewedType:boolean; }
-const sameDestination=(a:SchemaSnapshot,b:SchemaSnapshot)=>a.workbookId===b.workbookId&&a.worksheetId===b.worksheetId&&a.tableId===b.tableId;
+const sameDestination=(a:SchemaSnapshot,b:SchemaSnapshot)=>a.scope===b.scope&&a.workbookId===b.workbookId&&a.worksheetId===b.worksheetId&&a.tableId===b.tableId;
 const evidence=(c:SchemaColumn|null)=>JSON.stringify(c&&[c.index,c.header,c.inferredType,[...new Set(c.formats)].sort()]);
 /** Compare positions, not suggestions. Never select a replacement on behalf of the user. */
 export function diagnoseQuestions(original:SchemaSnapshot,current:SchemaSnapshot):Result<readonly QuestionDiagnostic[]> {
@@ -41,7 +41,7 @@ export async function reviewBindings(port:InventoryReadPort,original:SchemaSnaps
       if(!b||!c||seen.has(f.id)||columns.has(c.columnIndex)||f.columnIndex!==b.columnIndex||f.type!==b.type)return failure('invalid-input');
       seen.add(f.id);columns.add(c.columnIndex);revised.push({...f,columnIndex:c.columnIndex,reviewedType:c.reviewedType});
     }
-    const d=await selectDestination(port,{scope:{kind:'demo',id:old.workbookId},worksheetId:old.worksheetId,tableId:old.tableId,headerRow:displayed.headerRow});
+    const d=await selectDestination(port,{scope:{kind:old.scope,id:old.workbookId},worksheetId:old.worksheetId,tableId:old.tableId,headerRow:displayed.headerRow});
     if(!d.ok)return d;
     const confirmed=await confirmDraft(port,editDraft(createDraft(d.value),revised));
     if(!confirmed.ok)return confirmed;
