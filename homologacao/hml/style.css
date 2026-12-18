@@ -60,3 +60,14 @@ html[data-theme="dark"] { color-scheme:dark; --brand-bg:#0b171c; --brand-panel:#
 header { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
 header strong { overflow-wrap:anywhere }
 #theme-toggle { width:auto; min-height:34px; padding:6px 10px; margin:0; font-size:12px; white-space:nowrap }
+
+#mapping { margin:14px 0; padding:12px; border:1px solid var(--brand-line); border-radius:14px; background:var(--brand-panel); box-shadow:var(--brand-shadow) }
+#mapping h2 { font-size:18px; margin:0 0 8px }
+.mapping-field { min-width:0; padding:12px; border:1px solid var(--brand-line); border-radius:12px; margin:12px 0 }
+.mapping-field legend { font-weight:600; padding:0 6px }
+.mapping-field input[type=checkbox] { accent-color:#087f72; width:17px; height:17px; vertical-align:middle; margin:10px 6px 10px 0 }
+.mapping-field input[type=checkbox]+label { display:inline; font-weight:400; margin:0 }
+.mapping-field input[type=checkbox]+label::after { content:""; display:block }
+#mapping-confirm { background:#087f72; color:white; border-color:#087f72 }
+#mapping-issues { color:var(--brand-error) }
+#mapping-destination { font-weight:600; overflow-wrap:anywhere }

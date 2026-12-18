@@ -14,3 +14,44 @@ test('browser engine is generated from compiled foundation and exposes only read
 test('HML UI explicit user consent, real run, safe DOM and no persistence or writers',()=>{const app=fs.readFileSync('homologacao/hml/app.js','utf8'),html=fs.readFileSync('homologacao/hml/taskpane.html','utf8');new vm.Script(app);assert.match(app,/Excel\.run\(cb\)/);assert.match(app,/getFilePropertiesAsync/);assert.match(app,/SHA-256/);assert.match(app,/consent.*checked/);assert.match(html,/id="consent"/);assert.doesNotMatch(app,/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML|getAccessToken|\.values\s*=|\.saveAsync\(|\.set\(|\.add\(/)});
 
 test('HML browser mapping facade reuses bound inventory without write capability',async()=>{const ctx=vm.createContext({});new vm.Script(fs.readFileSync('homologacao/hml/engine.js','utf8')).runInContext(ctx);const m=ctx.RegistraMapping;assert.equal(Object.isFrozen(m),true);assert.equal(Object.isFrozen(m.FIELD_TYPES),true);assert.deepEqual(Object.keys(m).sort(),['FIELD_TYPES','confirmDraft','createDraft','createFieldIdSequence','editDraft','mappingMessage','selectDestination','validateDraft']);assert.equal(m.write,undefined);const h=fixture();const reader=await ctx.RegistraInventory.createBoundInventory(h.runner.run,async()=>a,h.probe);const dest=await m.selectDestination(reader,{scope:{kind:'office',id:a},worksheetId:'s',tableId:'t',headerRow:2});assert.equal(dest.ok,true);const draft=m.editDraft(m.createDraft(dest.value),[{id:m.createFieldIdSequence()(),label:'Código',type:'text',required:true,columnIndex:1,reviewedType:true}]);assert.equal(m.validateDraft(draft).length,0);const confirmed=await m.confirmDraft(reader,draft);assert.equal(confirmed.ok,true);assert.equal(confirmed.value.state,'confirmed');assert.equal(reader.write,undefined)});
+
+test('HML editor requires explicit selection, validates edits, confirms in memory and clears on revocation',async()=>{
+ const ctx=vm.createContext({});new vm.Script(fs.readFileSync('homologacao/hml/engine.js','utf8')).runInContext(ctx);
+ // Minimal DOM fixture exercising real event handlers, not an Excel simulation delivered to users.
+ class Element {
+  constructor(tag='div'){this.tag=tag;this.children=[];this.events={};this.value='';this.checked=false;this.hidden=false;this.disabled=false;this.textContent=''}
+  append(...children){this.children.push(...children)}
+  replaceChildren(...children){this.children=children;if(this.tag==='select')this.value=children[0]?.value??''}
+  get options(){return this.children}
+  querySelectorAll(selector){const tags=selector.split(',');return this.children.flatMap(c=>[...(tags.includes(c.tag)?[c]:[]),...c.querySelectorAll(selector)])}
+  addEventListener(name,cb){this.events[name]=cb}
+  async emit(name){return this.events[name]?.()}
+ }
+ const ids=[...fs.readFileSync('homologacao/hml/taskpane.html','utf8').matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)];
+ const elements=Object.fromEntries(ids.map(([,tag,id])=>[id,new Element(tag)]));const $=id=>elements[id];
+ function Option(label,value){const el=new Element('option');el.textContent=label;el.value=value;return el}
+ const h=fixture(),reader=await ctx.RegistraInventory.createBoundInventory(h.runner.run,async()=>a,h.probe);
+ const scope={kind:'office',id:a};let changed=false;
+ ctx.RegistraInventory={...ctx.RegistraInventory,createBoundInventory:async()=>reader};
+ const original=ctx.RegistraMapping;
+ ctx.RegistraMapping={...original,confirmDraft:async(...args)=>changed?{ok:false,code:'schema-changed'}:original.confirmDraft(...args)};
+ Object.assign(ctx,{document:{getElementById:$,createElement:tag=>new Element(tag)},Option,Excel:{run:h.runner.run},Office:{onReady:async()=>({host:'Excel'}),HostType:{Excel:'Excel'},context:{requirements:h.probe}}});
+ new vm.Script(fs.readFileSync('homologacao/hml/app.js','utf8')).runInContext(ctx);await new Promise(resolve=>setImmediate(resolve));
+ $('consent').checked=true;await $('consent').emit('change');await $('identify').emit('click');
+ $('sheet').value='s';await $('sheet').emit('change');await $('inspect').emit('click');
+ assert.equal($('mapping').hidden,true);const candidate=$('candidates').querySelectorAll('button')[0];assert.equal(candidate.disabled,false);await candidate.emit('click');
+ assert.equal($('mapping').hidden,false);assert.equal($('sheet').disabled,true);assert.equal($('mapping-confirm').disabled,true);
+ await $('mapping-add').emit('click');const card=$('mapping-fields').children[0];
+ const field=id=>card.children.find(el=>el.id==='field-1-'+id);
+ field('label').value='Código';await field('label').emit('input');
+ field('column').value='1';await field('column').emit('change');
+ field('review').checked=true;await field('review').emit('change');assert.equal($('mapping-confirm').disabled,false);
+ field('type').value='integer';await field('type').emit('change');assert.equal(field('review').checked,false);assert.equal($('mapping-confirm').disabled,true);
+ field('type').value='text';await field('type').emit('change');field('review').checked=true;await field('review').emit('change');
+ await $('mapping-confirm').emit('click');assert.match($('mapping-state').textContent,/confirmado/);assert.equal(field('label').disabled,true);assert.equal($('mapping-add').disabled,true);
+ $('consent').checked=false;await $('consent').emit('change');assert.equal($('mapping').hidden,true);assert.equal($('mapping-fields').children.length,0);assert.equal($('scope').textContent,'Não identificada');
+ $('consent').checked=true;await $('consent').emit('change');await $('identify').emit('click');$('sheet').value='s';await $('sheet').emit('change');await $('inspect').emit('click');await $('candidates').querySelectorAll('button')[0].emit('click');await $('mapping-add').emit('click');
+ const second=$('mapping-fields').children[0];const find=id=>second.children.find(el=>el.id==='field-1-'+id);
+ find('label').value='Código';await find('label').emit('input');find('column').value='1';await find('column').emit('change');find('review').checked=true;await find('review').emit('change');
+ changed=true;await $('mapping-confirm').emit('click');assert.equal($('mapping').hidden,true);assert.equal($('error').hidden,false);assert.equal($('scope').textContent,'Não identificada');
+});
